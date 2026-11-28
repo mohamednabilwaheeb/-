@@ -234,6 +234,7 @@ details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.b
 .gd{border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--card)}.gd summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14.5px;list-style:none;display:flex;gap:8px;align-items:center}.gd summary::-webkit-details-marker{display:none}.gd summary:after{content:'‹';margin-inline-start:auto;transition:.2s;color:var(--mute)}.gd[open] summary:after{transform:rotate(-90deg)}
 .gd>div{padding:0 14px 10px;font-size:13.5px;line-height:1.85}.gd ol,.gd ul{padding-inline-start:18px;margin:4px 0}.gd li{margin:3px 0}.gdh{font-weight:700;color:var(--acc);margin:12px 2px 4px;font-size:13px}
 .payg{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}.paygh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.paygh img{height:24px}.payr{display:grid;grid-template-columns:1fr auto;gap:4px 8px;border-top:1px dashed var(--line);padding:6px 0;font-size:13px}.payr small{display:block;color:var(--mute);font-size:11.5px}.paya{text-align:left}.paya .st{display:block;margin-top:2px}
+.pfil{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:light-dark(#fff7ed,#3a2410);border:1px solid #f59e0b;border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:700}.pfil .btn{margin-inline-start:auto}
 .dash{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.dh b{font-size:16px}.dh small{color:var(--mute);font-size:12px}
 .dg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.dt{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:right;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;font:inherit;color:var(--ink);cursor:pointer}
 .dt span{grid-row:1/4;font-size:20px}.dt small{color:var(--mute);font-size:11.5px}.dt b{font-size:18px;line-height:1.2}.dt em{font-style:normal;font-size:10.5px;color:var(--mute)}.dt.tg b{color:#15803d}.dt.tr{border-color:#fca5a5}.dt.tr b{color:#dc2626}.dt.to b{color:#ea580c}
@@ -1704,15 +1705,18 @@ function renderProg(){if(!$('#vProg').classList.contains('on')||!ROOF)return;
   $('#pQ').oninput=e=>{progQ=e.target.value.replace(/\D/g,'');colorProg();const hit=Object.keys(ROOF).filter(progVis);if(progQ&&hit.length===1)progFocus(hit[0])};
   $('#pBy').onchange=e=>{progBy=e.target.value;colorProg()};
   if($('#pMul'))$('#pMul').onclick=()=>{progMulti=!progMulti;progSel.clear();renderProg()};$('#pTab').onclick=progTable;$('#pMore').onclick=progMore;
-  const pipe=A.cnt.map((n,i)=>`<button class="pp ${progStg===i?'on':''}" data-ps="${i}"><b style="background:${PIPE[i]}">${n}</b><small>${stName(i)}</small></button>`).join('');
-  $('#progFoot').innerHTML=`<div class="pkp"><div><small>${contr?'إنجاز فللكم':'إنجاز الأسطح'}</small><b>${r1(A.pct)}%</b></div><div><small>المخطط حتى اليوم</small><b>${r1(pl)}%</b></div>
+  const sv=progStg;progStg=-1;const AP=aggr(progVis);progStg=sv;
+  const pipe=AP.cnt.map((n,i)=>`<button class="pp ${progStg===i?'on':''}" data-ps="${i}"><b style="background:${PIPE[i]}">${n}</b><small>${stName(i)}</small></button>`).join('');
+  const fl=[progStg>=0?`مرحلة «${stName(progStg)}»`:'',progFlag?'تحتاج متابعة':'',progLate?'متأخرة':'',progRoof?ROOFN[progRoof]:'',progCo&&!contr?PCOS[progCo]:'',progQ?'فيلا '+progQ:''].filter(Boolean);
+  $('#progFoot').innerHTML=(fl.length?`<div class="pfil">🔎 المعروض: ${fl.join(' · ')} — ${A.n} فيلا <button class="btn g sm" id="pFx">إلغاء الفلتر ✕</button></div>`:'')+`<div class="pkp"><div><small>${contr?'إنجاز فللكم':'إنجاز الأسطح'}</small><b>${r1(A.pct)}%</b></div><div><small>المخطط حتى اليوم</small><b>${r1(pl)}%</b></div>
       <div class="${dv>=0?'ok':'bad'}"><small>${dv>=0?'متقدم بـ':'متأخر بـ'}</small><b>${r1(Math.abs(dv))}%</b></div><div><small>أسطح منتهية</small><b>${A.done}<em>/${A.n}</em></b></div>
       <div class="${A.flags?'bad':''}"><small>تحتاج متابعة</small><b>${A.flags}</b></div>${durOn()?`<div class="${A.late?'bad':''}"><small>متأخرة</small><b style="${A.late?'color:#ea580c':''}">${A.late}</b></div>`:''}</div>
     <div class="pbox"><div class="pbh"><b>أين تقف الفلل الآن</b><small>اضغط على المرحلة لعرض فللها</small></div><div class="pipe">${pipe}</div></div>
     <div class="pmeta"><span>⚡ الكهرباء: <b>${A.elec}</b> / ${A.n}</span><span>🔧 الميكانيكا: <b>${A.mech}</b> / ${A.n}</span></div>
     ${(contr?[progMine]:Object.keys(PCO).filter(k=>!progCo||k===progCo)).map(k=>`<div class="pscale"><img src="${coMark(k)}" alt=""><span>0%</span><i style="background:linear-gradient(to left,${GSC[k].slice(1).join(',')})"></i><span>100%</span></div>`).join('')}
     <div class="rsum">كل فيلا بلون شركتها، وكلما زاد الإنجاز غمق اللون · <i class="rdot"></i> تحتاج متابعة ·${durOn()?' <i class="rdot" style="background:#f97316"></i> متأخرة ·':''} قرّب على المخطط لعرض تفاصيل كل فيلا${A.n!==Aall.n?` · المعروض ${A.n} من ${Aall.n} فيلا`:''}${progMulti?` · <b>${progSel.size}</b> فيلا محددة`:''}</div>`;
-  $('#progFoot').querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ps;progStg=progStg===i?-1:i;renderProg()});
+  $('#progFoot').querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ps;if(progStg!==i&&!AP.cnt[i]){toast(`لا توجد فلل في مرحلة «${stName(i)}» حالياً.`);return}progStg=progStg===i?-1:i;renderProg()});
+  if($('#pFx'))$('#pFx').onclick=()=>{progStg=-1;progFlag=false;progLate=false;progRoof='';progQ='';if(!progMine)progCo='';renderProg()};
   const nx=$('#progNext');nx.style.display=progMulti&&progSel.size?'':'none';nx.textContent=`تحديث ${progSel.size} فيلا ←`;
   colorProg()}
 function progFocus(c){const v=Object.values(P.villas).find(v=>v.code===c);if(!v||!progPZ)return;const xs=v.poly.map(p=>p[0]),ys=v.poly.map(p=>-p[1]);
