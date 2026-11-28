@@ -11,6 +11,26 @@
 @font-face{font-family:Cairo;font-weight:700;src:url(lib/cairo-arabic-700.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:Cairo;font-weight:700;src:url(lib/cairo-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
 #testRib{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom,0px));left:6px;z-index:60;background:#e8a400;color:#000;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.92}
+
+.pfold{display:block;width:100%;background:var(--card);border:0;border-top:1px solid var(--line);color:inherit;opacity:.8;font:600 13px Cairo,Arial;padding:5px}
+#vProg.fold #progFoot{display:none}
+#vProg.pfull{position:fixed;inset:0;z-index:950;background:var(--card)}
+#vProg.pfull #progTools,#vProg.pfull #progFoot,#vProg.pfull .pfold{display:none}
+.pfx{display:none;position:absolute;top:10px;right:10px;z-index:4;background:#2b2b30dd;color:#fff;border:0;border-radius:12px;padding:8px 14px;font:600 14px Cairo,Arial}
+#vProg.pfull .pfx{display:block}
+.ptime{position:absolute;top:8px;left:8px;right:8px;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 4px 14px #0002;display:flex;flex-direction:column;gap:6px}
+.ptime .ptr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ptime input[type=range]{width:100%}.ptime input[type=date]{padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
+.plat{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}.plat span{display:inline-flex;align-items:center;gap:4px}.plat i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid #0002}
+.pok{background:#dff3ea;color:#14532d;border-radius:10px;padding:8px 10px;margin:6px 0}
+.fcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--card)}
+.wkr{border-top:1px dashed var(--line);padding:6px 0}.wkr>b{display:block;margin-bottom:2px}.ovr,.ovr small{color:#a91a2c}
+.rtr{display:grid;grid-template-columns:1fr 110px 70px;gap:4px 8px;align-items:center;padding:4px 0;border-top:1px dashed var(--line)}.rtr small{grid-column:1/-1;opacity:.75}
+.sugc{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}.sugc .pth{display:flex;align-items:center;gap:8px}.sugc .pth small{opacity:.7}
+.prow.sug{background:#fff7d6;border-radius:8px}
+.tasks{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);margin-bottom:10px}.tasks .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.tk{display:flex;align-items:center;gap:8px;width:100%;text-align:right;background:transparent;border:0;border-top:1px solid var(--line);padding:8px 2px;color:inherit;font:inherit}.tk b{flex:1;font-weight:600;font-size:14px}.tk em{opacity:.5;font-style:normal}
+#cfm{position:fixed;inset:0;z-index:2000;background:#0007;display:none;align-items:center;justify-content:center;padding:16px}#cfm.on{display:flex}
+.cfmb{background:var(--card);color:inherit;border-radius:16px;padding:16px 18px;max-width:440px;width:100%;box-shadow:0 10px 40px #0005;max-height:80vh;overflow:auto}.cfmb h3{margin:0 0 8px;color:#0f8a83}.cfmt ul{margin:4px 0;padding-inline-start:20px}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -261,7 +281,7 @@ details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.b
 
 <section class="view on" id="vHome"><div class="home">
   <img class="hlogo" src="img/logo.png" alt="TAAM"><div class="hen">DHAHIAT SUMOU MAKKAH · BLOCK 5</div><h2 id="hHi"></h2>
-  <div class="cards"><div id="hDash"></div>
+  <div class="cards"><div id="hTask"></div><div id="hDash"></div>
     <div class="phc"><div class="phh"><b>المرحلة الأولى</b><span class="st ok">جارية</span></div>
       <div class="cards2"><button class="card" data-sec="snag" data-ph="1"><span class="ci">📍</span><b>Snag List</b><small id="hSnag">ملاحظات الفلل على اللوحات</small></button>
       <button class="card" data-sec="prog"><span class="ci">📊</span><b>الموقف التنفيذي</b><small id="hProg">إنجاز أعمال الأسطح</small></button></div></div>
@@ -283,9 +303,12 @@ details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.b
 
 <section class="view" id="vProg">
   <div class="tools rtools" id="progTools"></div>
-  <div class="stage"><svg class="main" id="progSvg" xmlns="http://www.w3.org/2000/svg"></svg>
-    <div class="zoom"><button data-pz="in">+</button><button data-pz="out">−</button><button data-pz="fit">⤢</button></div>
+  <div class="stage" id="progStage"><svg class="main" id="progSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="ptime" id="pTime" style="display:none"></div>
+    <div class="zoom"><button data-pz="full" aria-label="شاشة كاملة" title="شاشة كاملة">⛶</button><button data-pz="in">+</button><button data-pz="out">−</button><button data-pz="fit">⤢</button></div>
+    <button class="pfx" id="pFullX">✕ خروج من الشاشة الكاملة</button>
     <button class="btn rnext" id="progNext" style="display:none"></button></div>
+  <button class="pfold" id="pFold">▼ إخفاء الأرقام وتكبير المخطط</button>
   <div class="rfoot" id="progFoot"></div>
 </section>
 <section class="view" id="vRep">
@@ -1109,7 +1132,7 @@ $('#exp').onclick=()=>{
 
 /* ---------- android back ---------- */
 try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{
-  if($('#dlg').classList.contains('on'))close();else if(pending){pending=null;showHint();renderList()}
+  if($('#cfm')&&$('#cfm').classList.contains('on'))$('#cfN').click();else if($('#dlg').classList.contains('on'))close();else if(progFull)progFullT(false);else if(pending){pending=null;showHint();renderList()}
   else if($('#vVilla').classList.contains('on'))$('#back').click();else if(SECTION==='prog'&&ROLE()==='contractor')nav('rep');else if(SECTION!=='home'&&ROLE()!=='contractor')nav('home');else A.exitApp()})}catch(e){}
 /* ---------- welcome ---------- */
 function welcome(){const w=$('#wel'),tr=$('#wtrack'),n=tr.children.length;
@@ -1217,7 +1240,7 @@ function nav(sec){
   else if(sec==='rep'){$('#vRep').classList.add('on');$('#ttl').textContent=contr?'تقرير الأعمال اليومي':'تقارير المقاولين';$('#sub').textContent=contr?coName(myCo()):'Dhahiat Sumou – Block 5';$('#back').style.display=contr?'none':'';
     if(!repPZ)drawRepPlan();renderRep();setTimeout(()=>repPZ&&repPZ.refit(),30)}
 }
-function renderHome(){$('#hHi').textContent=greet();renderDash();{const hf=$('#hFin');if(hf){if(finOk()&&USER){const due=PAYS.filter(p=>!p.paid&&p.d<=todayS());hf.innerHTML=`<button class="card" id="hFinB"><span class="ci">💰</span><b>المستخلصات والدفعات</b><small>${due.length?`مستحقة الآن: ${due.length} دفعة`:'قسم خاص — يظهر لك وللمدير فقط'}</small></button>`;$('#hFinB').onclick=()=>finPanel('pay')}else hf.innerHTML=''}}if(ROOF&&Object.keys(PROG).length){{const a0=aggr();$('#hProg').textContent=`الإنجاز ${r1(a0.pct)}% — المخطط ${r1(plannedOf(a0.cs))}%`}}
+function renderHome(){$('#hHi').textContent=greet();renderDash();try{renderTasks();widgetPush()}catch(e){}{const hf=$('#hFin');if(hf){if(finOk()&&USER){const due=PAYS.filter(p=>!p.paid&&p.d<=todayS());hf.innerHTML=`<button class="card" id="hFinB"><span class="ci">💰</span><b>المستخلصات والدفعات</b><small>${due.length?`مستحقة الآن: ${due.length} دفعة`:'قسم خاص — يظهر لك وللمدير فقط'}</small></button>`;$('#hFinB').onclick=()=>finPanel('pay')}else hf.innerHTML=''}}if(ROOF&&Object.keys(PROG).length){{const a0=aggr();$('#hProg').textContent=`الإنجاز ${r1(a0.pct)}% — المخطط ${r1(plannedOf(a0.cs))}%`}}
   const t=Object.values(REPS).filter(r=>r.date===todayS()&&r.status==='sent').length,n=Object.values(COS).filter(c=>c.active!==false).length;
   $('#hRep').textContent=n?`اليوم: أرسل ${t} من أصل ${n} مقاولين تقاريرهم`:'التقارير اليومية والأسبوعية'}
 $('#vHome').onclick=e=>{const b=e.target.closest('[data-sec]');if(!b)return;const s=b.dataset.sec;if(b.dataset.ph&&phase!==+b.dataset.ph){const pb=$(`#phase [data-p="${b.dataset.ph}"]`);if(pb)pb.click()}
@@ -1239,7 +1262,7 @@ function stopRep(){[unsubCo,unsubW,unsubRep,unsubToday].forEach(u=>u&&u());unsub
 function notify(title,body,extra){toast(body,6000);
   try{const L=LN();if(L&&notifReady){L.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title,body,extra:extra||{},smallIcon:'ic_stat_notify'}]}).catch(()=>{});return}
     if(!NATIVE_APP&&'Notification' in window&&Notification.permission==='granted'&&document.hidden){const n=new Notification(title,{body,icon:'img/icon-192.png'});n.onclick=()=>{window.focus();if(extra&&extra.rep)openFromNotif(extra)}}}catch(e){}}
-function openFromNotif(x){if(x.rep==='sum'){morningSummary();return}if(x.rep==='pay'){payPanel();return}if(x.rep==='late'){progLate=true;nav('prog');return}nav('rep');if(x.rep==='week')weeklyPanel();else if(x.rep==='month')monthlyPanel()}
+function openFromNotif(x){if(x.rep==='pweek'){progWeekly();return}if(x.rep==='pmon'){progMonthAsk(addD(todayS(),-1).slice(0,7));return}if(x.rep==='wx'){wxPanel();return}if(x.rep==='sug'){sugPanel();return}if(x.rep==='sum'){morningSummary();return}if(x.rep==='pay'){payPanel();return}if(x.rep==='late'){progLate=true;nav('prog');return}nav('rep');if(x.rep==='week')weeklyPanel();else if(x.rep==='month')monthlyPanel()}
 function startTeamWatch(){if(unsubToday||!FS||!isTeam())return;let first=true;const seen=new Set();
   unsubToday=repCol().where('date','==',todayS()).onSnapshot(s=>{const now=Date.now();
     s.docs.forEach(d=>{const r=d.data();if(r.status!=='sent')return;if(seen.has(d.id))return;seen.add(d.id);if(first)return;
@@ -1416,11 +1439,12 @@ async function copyYesterday(){const cid=myCo();let s;busy('جارٍ تحميل 
 function sendReport(){const r=myRep();if(!r)return;const t=repTot(r);const late=isLate(repDate,Date.now());
   dlg(`<h3>إرسال تقرير اليوم</h3><p class="q">${dayLabel(repDate)}</p><div class="rsum big"><b>${t.v}</b> فيلا – <b>${t.w}</b> عامل – <b>${t.i}</b> بند</div>
     ${late?'<p class="q" style="color:#a91a2c">⏰ انقضى الموعد النهائي (10:00)، وسيُسجَّل التقرير متأخراً.</p>':''}
+    <p class="q">🚜 عدد المعدات في الموقف اليوم:</p><div class="row" style="margin:0"><input type="number" id="gEq" min="0" inputmode="numeric" value="${+r.eq||0}" style="max-width:110px"><input id="gEqn" placeholder="نوعها (اختياري) — مثال: خلاطة، رافعة" value="${esc(r.eqn||'')}" style="flex:1"></div>
     <p class="q">ملاحظة عامة على اليوم (اختياري):</p><textarea id="gNote" placeholder="مثال: تأخر توريد المواد">${esc(r.note||'')}</textarea>
     <p class="q">لا يمكن تعديل التقرير بعد إرساله.</p>
     <div class="row"><button class="btn" id="sOk">✓ تأكيد الإرسال</button><span class="sp"></span><button class="btn g" id="sX">رجوع</button></div>`);
   $('#sX').onclick=close;$('#sOk').onclick=async()=>{$('#sOk').disabled=true;const now=Date.now();
-    try{await repCol().doc(r.id).update({status:'sent',sentAt:now,sentBy:ME,late:isLate(repDate,now),note:$('#gNote').value.trim(),ut:now,ub:ME});close();toast('تم إرسال تقرير اليوم ✓',3000);scheduleReminders()}
+    try{await repCol().doc(r.id).update({status:'sent',sentAt:now,sentBy:ME,late:isLate(repDate,now),note:$('#gNote').value.trim(),eq:Math.max(0,+$('#gEq').value||0),eqn:$('#gEqn').value.trim().slice(0,120),ut:now,ub:ME});close();toast('تم إرسال تقرير اليوم ✓',3000);scheduleReminders()}
     catch(e){$('#sOk').disabled=false;toast('تعذّر الإرسال: '+(e.code||e.message)+(navigator.onLine?'':' — لا يوجد اتصال بالإنترنت'),4000)}}}
 
 /* ---------- work items (admin) ---------- */
@@ -1604,7 +1628,7 @@ async function loadRoof(){if(!ROOF){try{ROOF=await (await fetch('data/roof.json'
 const dN=s=>Math.round(parseD(s).getTime()/864e5);
 function vWin(c,i){if(!SCHED)return null;const z=SCHED.villa[c];if(!z)return null;const acts=SCHED.zones[z];const a=acts.find(x=>x[1].includes(i));if(a)return [a[2],a[3],a[0]];
   const first=Math.min(...acts.flatMap(x=>x[1]));if(i<first)return [addD(SCHED.data,-1),addD(SCHED.data,-1),'قبل بداية البرنامج'];return null}
-function vPlan(c,d){if(!SCHED||!SCHED.villa[c])return SCHED?100:planned(d);const t=dN(d||todayS());let S=0,W=0;
+function vPlan(c,d){if(!SCHED||!SCHED.villa[c])return SCHED?100:planned(d);const t=dN(d||refD());let S=0,W=0;
   PSTG.forEach((s,i)=>{const w=+PCFG.w[s.k]||0;W+=w;const win=vWin(c,i);if(!win){S+=w;return}const a=dN(win[0]),b=dN(win[1]);S+=w*Math.max(0,Math.min(1,(t-a+1)/(b-a+1)))});return W?S/W*100:0}
 function plannedOf(cs,d){if(!SCHED)return planned(d);if(!cs.length)return 0;return cs.reduce((a,c)=>a+vPlan(c,d),0)/cs.length}
 const pcol=()=>FS.collection(C('prog'));
@@ -1622,9 +1646,9 @@ const durOn=()=>!!SCHED||PSTG.some(s=>+(PCFG.dur||{})[s.k]>0);
 function vStart(c){const k=vStage(c);if(k>=PSTG.length)return '';if(k===0)return PCFG.start;const r=PROG[c]||{};let m='';
   for(let i=0;i<k;i++)for(const it of (PSTG[i].g||PSTG[i].it))if(!naOf(c).includes(it)&&(r['d_'+it]||'')>m)m=r['d_'+it];return m||'2026-11-28'}
 function vDue(c){const k=vStage(c);if(k>=PSTG.length)return '';const w=vWin(c,k);return w?w[1]:''}
-function vLate(c){const k=vStage(c);if(k>=PSTG.length)return 0;if(SCHED){const due=vDue(c);if(!due)return 0;const n=dN(todayS())-dN(due);return n>0?n:0}const d=+(PCFG.dur||{})[PSTG[k].k]||0;if(!d)return 0;const st=vStart(c);if(!st)return 0;
-  const n=Math.floor((parseD(todayS())-parseD(st))/864e5);return n>d?n-d:0}
-function planned(d){const s=parseD(PCFG.start),x=parseD(d||todayS());const n=Math.floor((x-s)/864e5)+1;return Math.max(0,Math.min(100,n/PCFG.days*100))}
+function vLate(c){const k=vStage(c);if(k>=PSTG.length)return 0;if(SCHED){const due=vDue(c);if(!due)return 0;const n=dN(refD())-dN(due);return n>0?n:0}const d=+(PCFG.dur||{})[PSTG[k].k]||0;if(!d)return 0;const st=vStart(c);if(!st)return 0;
+  const n=Math.floor((parseD(refD())-parseD(st))/864e5);return n>d?n-d:0}
+function planned(d){const s=parseD(PCFG.start),x=parseD(d||refD());const n=Math.floor((x-s)/864e5)+1;return Math.max(0,Math.min(100,n/PCFG.days*100))}
 function aggr(f){const cs=Object.keys(ROOF||{}).filter(c=>(!progMine||ROOF[c].co===progMine)&&(!f||f(c)));const n=cs.length;
   const o={n,cs,pct:0,done:0,flags:0,late:0,cnt:Array(PSTG.length+1).fill(0),st:{},elec:0,mech:0};if(!n)return o;
   for(const c of cs){o.pct+=vPct(c);const k=vStage(c);o.cnt[k]++;if(k>=PSTG.length)o.done++;if(vFlag(c))o.flags++;if(vLate(c))o.late++;if(iVal(c,'elec')>=100)o.elec++;if(iVal(c,'mech')>=100)o.mech++}
@@ -1638,14 +1662,14 @@ const segCol=(sp,co)=>{const g=GSC[co]||GSC[''];return sp>=99.95?g[7]:sp>0?g[4]:
 const PIPE=['#cbd5e1','#94a3b8','#7c8ba1','#64748b','#475569','#334155','#1e293b'];
 const canProg=()=>isTeam()&&(isAdmin()||!!(USER&&PCFG.editors.includes(USER.uid)));
 const progVis=c=>!!ROOF[c]&&(!progMine||ROOF[c].co===progMine)&&(!progCo||ROOF[c].co===progCo)&&(!progRoof||ROOF[c].roof===progRoof)&&(progStg<0||vStage(c)===progStg)&&(!progFlag||!!vFlag(c))&&(!progLate||vLate(c)>0)&&(!progQ||villaNo(c).startsWith(progQ));
-const valOf=c=>progBy==='all'?vPct(c):sPct(c,PSTG[+progBy]);
+const valOf=c=>progBy==='all'||progBy==='late'?vPct(c):sPct(c,PSTG[+progBy]);
 function myPco(){const c=COS[myCo()];return (c&&c.pco)||''}
 async function startProg(){if(unsubProg||!FS)return;await loadRoof();
   if(!isTeam()){progMine=myPco();if(!progMine)return}else progMine='';
   try{const s=await FS.collection(C('pcfg')).doc('main').get();if(s.exists)setPcfg(s.data())}catch(e){}
   let q=pcol();if(progMine)q=q.where('co','==',progMine);
   let first=true;
-  unsubProg=q.onSnapshot(s=>{PROG={};s.docs.forEach(d=>PROG[d.id]=d.data());if(first){first=false;maybeSeed();lateAlert()}if(SECTION==='prog')renderProg();if(SECTION==='home')renderHome()},e=>{if(SECTION==='prog')toast('تعذّر تحميل الموقف التنفيذي: '+(e.code||''),3500)});
+  unsubProg=q.onSnapshot(s=>{PROG={};s.docs.forEach(d=>PROG[d.id]=d.data());if(first){first=false;maybeSeed();lateAlert();wxCheck();loadSugs()}sugFilter();widgetPush();if(SECTION==='prog')renderProg();if(SECTION==='home')renderHome()},e=>{if(SECTION==='prog')toast('تعذّر تحميل الموقف التنفيذي: '+(e.code||''),3500)});
   unsubPcfg=FS.collection(C('pcfg')).doc('main').onSnapshot(s=>{if(s.exists)setPcfg(s.data());if(SECTION==='prog')renderProg()},()=>{})}
 function setPcfg(x){const w={...DEFW};if(x.w)for(const s of PSTG)if(x.w[s.k]!=null)w[s.k]=+x.w[s.k];PCFG={w,start:x.start||PCFG.start,days:+x.days||PCFG.days,editors:Array.isArray(x.editors)?x.editors:[],base:x.base||'',dur:x.dur||{}}}
 function stopProg(){[unsubProg,unsubPcfg].forEach(u=>u&&u());stopPay();unsubProg=unsubPcfg=null;PROG={};progMine=''}
@@ -1676,61 +1700,64 @@ function drawProgPlan(){const svg=$('#progSvg');
       `<g class="df" style="display:none"><circle cx="${x1-fs*0.65}" cy="${y0+fs*0.65}" r="${fs*0.48}" fill="#dc2626"/><text x="${x1-fs*0.65}" y="${y0+fs*0.84}" text-anchor="middle" font-size="${fs*0.6}" font-weight="700" fill="#fff">!</text></g></g></g>`}
   svg.innerHTML=h+'</g>';
   progPZ=PanZoom(svg,(x,y,e,t)=>{const g=t.closest&&t.closest('.pv');if(g)progTap(g.dataset.code)});
-  svg.addEventListener('vb',()=>{const b=progPZ&&progPZ.st.box;if(b)svg.classList.toggle('zm',progPZ.st.w<b[2]*0.42)});
-  const xs=P.segs.flatMap(s=>[s[0],s[2]]),ys=P.segs.flatMap(s=>[-s[1],-s[3]]);
-  setTimeout(()=>progPZ.fit([Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]),20)}
-$('#vProg').addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(!b||!progPZ)return;if(b.dataset.pz==='fit')progPZ.refit();else progPZ.zoom(b.dataset.pz==='in'?1/1.5:1.5)});
-function colorProg(){if(!ROOF)return;document.querySelectorAll('#pvillas .pv').forEach(g=>{const c=g.dataset.code,pg=g.querySelector('polygon');const has=!!ROOF[c]&&(!progMine||ROOF[c].co===progMine);
+  FULLBOX=fullBox();svg.addEventListener('vb',()=>{if(progPZ)svg.classList.toggle('zm',progPZ.st.w<FULLBOX[2]*0.42)});
+  setTimeout(progFitView,20)}
+$('#vProg').addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(!b||!progPZ)return;if(b.dataset.pz==='full'){progFullT();return}if(b.dataset.pz==='fit')progPZ.refit();else progPZ.zoom(b.dataset.pz==='in'?1/1.5:1.5)});
+function colorProg0(){if(!ROOF)return;document.querySelectorAll('#pvillas .pv').forEach(g=>{const c=g.dataset.code,pg=g.querySelector('polygon');const has=!!ROOF[c]&&(!progMine||ROOF[c].co===progMine);const cz=progCoNow();g.style.display=cz&&(!ROOF[c]||ROOF[c].co!==cz)?'none':'';
   const vis=has&&progVis(c),sel=progSel.has(c),p=has?valOf(c):0,k=has?vStage(c):0,fl=has&&(!!vFlag(c)||vLate(c)>0),fc=has&&vFlag(c)?'#dc2626':'#f97316';
-  const co=has?ROOF[c].co:'';pg.setAttribute('fill',vis?pctColor(p,co):'#f5f6f8');pg.setAttribute('stroke',sel?'#a91a2c':'#ffffff');pg.setAttribute('stroke-width',sel?'2':'0.8');
-  const ink=vis?pctInk(p):'#c5cbd3';g.querySelector('.vn').setAttribute('fill',ink);const vf=g.querySelector('.vf');vf.style.display=vis&&fl?'':'none';vf.setAttribute('fill',fc);
+  const co=has?ROOF[c].co:'',LT=progBy==='late'&&has?LATEC[lateIdx(c)]:null,cm=progCmp&&vis?cmpMap()[c]:null,up=cm&&vPct(c)>cm[0]+0.05;
+  pg.setAttribute('fill',vis?(LT?LT[0]:pctColor(p,co)):'#f5f6f8');pg.setAttribute('stroke',sel?'#a91a2c':up?'#0284c7':'#ffffff');pg.setAttribute('stroke-width',sel?'2':up?'2.4':'0.8');
+  const ink=vis?(LT?LT[1]:pctInk(p)):'#c5cbd3';g.querySelector('.vn').setAttribute('fill',ink);const vf=g.querySelector('.vf');vf.style.display=vis&&fl?'':'none';vf.setAttribute('fill',fc);
   const det=g.querySelector('.det');det.style.visibility=vis?'':'hidden';if(!vis)return;
   g.querySelector('.dn').setAttribute('fill',ink);const ds=g.querySelector('.ds');ds.setAttribute('fill',ink);ds.textContent=k>=PSTG.length?'منتهي':PSTG[k].sh;
-  const dp=g.querySelector('.dp');dp.setAttribute('fill',ink);dp.textContent=Math.round(vPct(c))+'%';
+  const dp=g.querySelector('.dp');dp.setAttribute('fill',ink);dp.textContent=Math.round(vPct(c))+'%'+(up?' ▲'+Math.round(vPct(c)-cm[0]):'');
   g.querySelectorAll('.sg').forEach((r,i)=>{const sp=sPct(c,PSTG[i]);r.setAttribute('fill',segCol(sp,co));r.setAttribute('stroke',p>=67?'#e5e7eb':'#64748b')});
   g.querySelector('.dl').setAttribute('href',coMark(ROOF[c].co));const df=g.querySelector('.df');df.style.display=fl?'':'none';df.querySelector('circle').setAttribute('fill',fc);df.querySelector('text').textContent=vFlag(c)?'!':'⏱'})}
-function renderProg(){if(!$('#vProg').classList.contains('on')||!ROOF)return;
+function renderProg0(){if(!$('#vProg').classList.contains('on')||!ROOF)return;
   const contr=!isTeam();
   if(contr&&!progMine){$('#progTools').innerHTML='';$('#progFoot').innerHTML='<div class="empty">لم تُربط شركتكم بفللها في الموقف التنفيذي بعد. يُرجى التواصل مع إدارة المشروع.</div>';colorProg();return}
-  const t=todayS(),A=aggr(progVis),Aall=aggr(),pl=plannedOf(A.cs,t),dv=A.pct-pl;
+  const t=refD(),A=aggr(progVis),Aall=aggr(),pl=plannedOf(A.cs,t),dv=A.pct-pl;
   const chip=(on,attr,lab)=>`<button class="pchip ${on?'on':''}" ${attr}>${lab}</button>`;
   $('#progTools').innerHTML=(contr?`<div class="pcoh" style="border-inline-start:5px solid ${GSC[progMine][6]}"><img src="${coLogo(progMine)}" alt=""><div><b>${esc(PCO[progMine])}</b><small>الموقف التنفيذي لأعمال الأسطح · اطّلاع</small></div></div>`:'')+
     `<div class="pchips">${contr?'':chip(!progCo,'data-pc=""','الكل')+Object.keys(PCO).map(k=>chip(progCo===k,`data-pc="${k}"`,`<img src="${coMark(k)}" alt="">${PCOS[k]}`)).join('')}
     ${chip(progRoof==='tile','data-pr="tile"','بلاط')}${chip(progRoof==='gravel','data-pr="gravel"','بحص')}${chip(progFlag,'data-pf','<i class="rdot"></i>تحتاج متابعة')}${durOn()?chip(progLate,'data-pl','<i class="rdot" style="background:#f97316"></i>متأخرة'):''}</div>
     <div class="pchips"><input class="pq2" id="pQ" inputmode="numeric" placeholder="🔍 رقم الفيلا" value="${esc(progQ)}">
-    <select class="sel" id="pBy"><option value="all">تلوين: الإنجاز الكلي</option>${PSTG.map((s,i)=>`<option value="${i}" ${progBy===String(i)?'selected':''}>تلوين: ${s.t}</option>`).join('')}</select>
+    <select class="sel" id="pBy"><option value="all">تلوين: الإنجاز الكلي</option>${durOn()?`<option value="late" ${progBy==='late'?'selected':''}>تلوين: التأخير عن الجدول</option>`:''}${PSTG.map((s,i)=>`<option value="${i}" ${progBy===String(i)?'selected':''}>تلوين: ${s.t}</option>`).join('')}</select>
     <span class="sp"></span>${canProg()?`<button class="btn g sm ${progMulti?'on':''}" id="pMul">${progMulti?'✓ تحديد متعدد':'☐ تحديد متعدد'}</button>`:''}
+    ${canProg()&&SUGS.length?`<button class="btn sm" id="pSug" title="اقتراحات من تقارير المقاولين">💡 ${SUGS.length}</button>`:''}<button class="btn g sm ${progDay||progCmp?'on':''}" id="pTm" title="الرجوع لتاريخ سابق والمقارنة">🕓 التاريخ</button><button class="btn g sm" id="pShot" title="صورة المخطط للواتساب">📷 صورة</button>
     <button class="btn g sm" id="pTab">📊 المصفوفة</button><button class="btn g sm" id="pMore">⋯</button></div>`;
   if(progBy==='all')$('#pBy').value='all';
-  const T=$('#progTools');T.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{progCo=b.dataset.pc;renderProg()});
+  const T=$('#progTools');T.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{progCo=b.dataset.pc;renderProg();setTimeout(progFitView,30)});
   T.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{progRoof=progRoof===b.dataset.pr?'':b.dataset.pr;renderProg()});
   T.querySelector('[data-pf]').onclick=()=>{progFlag=!progFlag;renderProg()};if(T.querySelector('[data-pl]'))T.querySelector('[data-pl]').onclick=()=>{progLate=!progLate;renderProg()};
   $('#pQ').oninput=e=>{progQ=e.target.value.replace(/\D/g,'');colorProg();const hit=Object.keys(ROOF).filter(progVis);if(progQ&&hit.length===1)progFocus(hit[0])};
-  $('#pBy').onchange=e=>{progBy=e.target.value;colorProg()};
-  if($('#pMul'))$('#pMul').onclick=()=>{progMulti=!progMulti;progSel.clear();renderProg()};$('#pTab').onclick=progTable;$('#pMore').onclick=progMore;
+  $('#pBy').onchange=e=>{progBy=e.target.value;renderProg()};
+  if($('#pMul'))$('#pMul').onclick=()=>{progMulti=!progMulti;progSel.clear();renderProg()};$('#pTab').onclick=progTable;$('#pMore').onclick=progMore;$('#pTm').onclick=()=>$('#pTime').style.display==='none'?progTimeOpen():($('#pTime').style.display='none');$('#pShot').onclick=progShot;if($('#pSug'))$('#pSug').onclick=sugPanel;
+  $('#pQ').onkeydown=e=>{if(e.key==='Enter'){const hit=Object.keys(ROOF).filter(progVis);if(hit.length===1){progFocus(hit[0]);progVilla(hit[0])}else if(!hit.length)toast('لا توجد فيلا بهذا الرقم.')}};
   const sv=progStg;progStg=-1;const AP=aggr(progVis);progStg=sv;
   const pipe=AP.cnt.map((n,i)=>`<button class="pp ${progStg===i?'on':''}" data-ps="${i}"><b style="background:${PIPE[i]}">${n}</b><small>${stName(i)}</small></button>`).join('');
-  const fl=[progStg>=0?`مرحلة «${stName(progStg)}»`:'',progFlag?'تحتاج متابعة':'',progLate?'متأخرة':'',progRoof?ROOFN[progRoof]:'',progCo&&!contr?PCOS[progCo]:'',progQ?'فيلا '+progQ:''].filter(Boolean);
-  $('#progFoot').innerHTML=(fl.length?`<div class="pfil">🔎 المعروض: ${fl.join(' · ')} — ${A.n} فيلا <button class="btn g sm" id="pFx">إلغاء الفلتر ✕</button></div>`:'')+`<div class="pkp"><div><small>${contr?'إنجاز فللكم':'إنجاز الأسطح'}</small><b>${r1(A.pct)}%</b></div><div><small>المخطط حتى اليوم</small><b>${r1(pl)}%</b></div>
+  const fl=[progDay?'يوم '+dayLabel(progDay):'',progStg>=0?`مرحلة «${stName(progStg)}»`:'',progFlag?'تحتاج متابعة':'',progLate?'متأخرة':'',progRoof?ROOFN[progRoof]:'',progCo&&!contr?PCOS[progCo]:'',progQ?'فيلا '+progQ:''].filter(Boolean);
+  $('#progFoot').innerHTML=(fl.length?`<div class="pfil">🔎 المعروض: ${fl.join(' · ')} — ${A.n} فيلا <button class="btn g sm" id="pFx">إلغاء الفلتر ✕</button></div>`:'')+progExtras(A)+`<div class="pkp"><div><small>${contr?'إنجاز فللكم':'إنجاز الأسطح'}</small><b>${r1(A.pct)}%</b></div><div><small>المخطط حتى اليوم</small><b>${r1(pl)}%</b></div>
       <div class="${dv>=0?'ok':'bad'}"><small>${dv>=0?'متقدم بـ':'متأخر بـ'}</small><b>${r1(Math.abs(dv))}%</b></div><div><small>أسطح منتهية</small><b>${A.done}<em>/${A.n}</em></b></div>
       <div class="${A.flags?'bad':''}"><small>تحتاج متابعة</small><b>${A.flags}</b></div>${durOn()?`<div class="${A.late?'bad':''}"><small>متأخرة</small><b style="${A.late?'color:#ea580c':''}">${A.late}</b></div>`:''}</div>
     <div class="pbox"><div class="pbh"><b>أين تقف الفلل الآن</b><small>اضغط على المرحلة لعرض فللها</small></div><div class="pipe">${pipe}</div></div>
     <div class="pmeta"><span>⚡ الكهرباء: <b>${A.elec}</b> / ${A.n}</span><span>🔧 الميكانيكا: <b>${A.mech}</b> / ${A.n}</span></div>
     ${(contr?[progMine]:Object.keys(PCO).filter(k=>!progCo||k===progCo)).map(k=>`<div class="pscale"><img src="${coMark(k)}" alt=""><span>0%</span><i style="background:linear-gradient(to left,${GSC[k].slice(1).join(',')})"></i><span>100%</span></div>`).join('')}
     <div class="rsum">كل فيلا بلون شركتها، وكلما زاد الإنجاز غمق اللون · <i class="rdot"></i> تحتاج متابعة ·${durOn()?' <i class="rdot" style="background:#f97316"></i> متأخرة ·':''} قرّب على المخطط لعرض تفاصيل كل فيلا${A.n!==Aall.n?` · المعروض ${A.n} من ${Aall.n} فيلا`:''}${progMulti?` · <b>${progSel.size}</b> فيلا محددة`:''}</div>`;
-  $('#progFoot').querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ps;if(progStg!==i&&!AP.cnt[i]){toast(`لا توجد فلل في مرحلة «${stName(i)}» حالياً.`);return}progStg=progStg===i?-1:i;renderProg()});
-  if($('#pFx'))$('#pFx').onclick=()=>{progStg=-1;progFlag=false;progLate=false;progRoof='';progQ='';if(!progMine)progCo='';renderProg()};
+  $('#progFoot').querySelectorAll('[data-wx]').forEach(b=>b.onclick=wxPanel);$('#progFoot').querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ps;if(progStg!==i&&!AP.cnt[i]){toast(`لا توجد فلل في مرحلة «${stName(i)}» حالياً.`);return}progStg=progStg===i?-1:i;renderProg()});
+  if($('#pFx'))$('#pFx').onclick=()=>{progDay='';progCmp='';$('#pTime').style.display='none';progStg=-1;progFlag=false;progLate=false;progRoof='';progQ='';if(!progMine)progCo='';renderProg()};
   const nx=$('#progNext');nx.style.display=progMulti&&progSel.size?'':'none';nx.textContent=`تحديث ${progSel.size} فيلا ←`;
   colorProg()}
 function progFocus(c){const v=Object.values(P.villas).find(v=>v.code===c);if(!v||!progPZ)return;const xs=v.poly.map(p=>p[0]),ys=v.poly.map(p=>-p[1]);
   const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);const box=progPZ.st.box;progPZ.fit([Math.min(...xs)-w*2.5,Math.min(...ys)-h*1.5,w*6,h*4]);progPZ.st.box=box;$('#progSvg').dispatchEvent(new Event('vb'))}
 function progMore(){const isT=isTeam();
   dlg(`<h3>الموقف التنفيذي</h3><div class="row" style="flex-direction:column">
-    ${isT?'<button class="btn g" id="pCmp">⚖️ مقارنة المقاولين</button><button class="btn g" id="pSum">☀️ ملخص الأمس</button><button class="btn g" id="pCur">📈 منحنى التقدّم (المخطط مقابل الفعلي)</button>':''}
+    ${isT?'<button class="btn g" id="pCmp">⚖️ مقارنة المقاولين والتقييم</button><button class="btn g" id="pWk">📋 التقرير الأسبوعي</button><button class="btn g" id="pDk">🎞 عرض الاجتماع الأسبوعي (PDF)</button><button class="btn g" id="pSum">☀️ ملخص الأمس</button><button class="btn g" id="pCur">📈 منحنى التقدّم (المخطط مقابل الفعلي)</button>':''}
+    <button class="btn g" id="pPl">📅 التخطيط: التوقع والمطلوب ومعدل الإنتاج</button><button class="btn g" id="pMo">🗓 التقرير الشهري${isT?' للمقاول':''}</button>${canProg()?`<button class="btn g" id="pSg">💡 اقتراحات من تقارير المقاولين (${SUGS.length})</button>`:''}<button class="btn g" id="pWx">🌧 الطقس وأعمال العزل</button>
     <button class="btn" id="pPdf">⬇ تقرير PDF</button><button class="btn g" id="pXl">⬇ تقرير Excel</button>
     ${canProg()?'<button class="btn g" id="pCfg">⚙ أوزان المراحل ومددها والبرنامج الزمني</button>':''}${isAdmin()?'<button class="btn g" id="pPerm">👥 تحديد المسؤولين عن التحديث</button><button class="btn g" id="pSeed">↺ إعادة إدخال موقف 28/11/2026</button>':''}
     <button class="btn g" id="pmX">إغلاق</button></div>`);
-  if($('#pCur'))$('#pCur').onclick=progCurve;if($('#pCmp'))$('#pCmp').onclick=progCompare;if($('#pSum'))$('#pSum').onclick=()=>morningSummary();$('#pXl').onclick=()=>progExportAsk('xlsx');$('#pPdf').onclick=()=>progExportAsk('pdf');
+  if($('#pCur'))$('#pCur').onclick=progCurve;if($('#pWk'))$('#pWk').onclick=()=>progWeekly();if($('#pDk'))$('#pDk').onclick=()=>{close();progDeck()};$('#pPl').onclick=()=>progPlan();$('#pMo').onclick=()=>progMonthAsk();if($('#pSg'))$('#pSg').onclick=sugPanel;$('#pWx').onclick=async()=>{await wxCheck();wxPanel()};if($('#pCmp'))$('#pCmp').onclick=progCompare;if($('#pSum'))$('#pSum').onclick=()=>morningSummary();$('#pXl').onclick=()=>progExportAsk('xlsx');$('#pPdf').onclick=()=>progExportAsk('pdf');
   if($('#pCfg'))$('#pCfg').onclick=progCfg;if($('#pPerm'))$('#pPerm').onclick=progPerms;if($('#pSeed'))$('#pSeed').onclick=async()=>{close();try{await seedBase(true)}catch(e){toast('تعذّر: '+(e.code||e.message),4000)}};$('#pmX').onclick=close}
 function progExportAsk(kind){if(!isTeam()){close();progExport(kind,progMine);return}
   dlg(`<h3>${kind==='pdf'?'تقرير PDF':'تقرير Excel'}</h3><p class="q">اختر نطاق التقرير.</p><div class="row" style="flex-direction:column">
@@ -1777,25 +1804,25 @@ async function progPerms(){close();let us=[];try{us=(await FS.collection('users'
     <div class="row"><button class="btn" id="ppOk">حفظ</button><span class="sp"></span><button class="btn g" id="ppX">إلغاء</button></div>`);
   $('#ppX').onclick=close;$('#ppOk').onclick=async()=>{const sel=[...$('#box').querySelectorAll('[data-u]')].filter(i=>i.checked).map(i=>i.dataset.u);
     try{await FS.collection(C('pcfg')).doc('main').set({editors:sel,by:ME,t:Date.now()},{merge:true});PCFG.editors=sel;close();renderProg();toast('تم حفظ المسؤولين عن التحديث ✓')}catch(e){toast('تعذّر الحفظ: '+(e.code||''))}}}
-function progEdit(codes){if(!canProg()){progVilla(codes[0]);return}const one=codes.length===1,c0=codes[0],r=one?(PROG[c0]||{}):{},inf=ROOF[c0]||{},na=one?naOf(c0):[];
+function progEdit(codes,pre){pre=pre||{};if(!canProg()){progVilla(codes[0]);return}const one=codes.length===1,c0=codes[0],r=one?(PROG[c0]||{}):{},inf=ROOF[c0]||{},na=one?naOf(c0):[];
   const title=one?`تحديث موقف فيلا ${villaNo(c0)}`:`تحديث ${codes.length} فلل: ${codes.map(villaNo).join('، ')}`;
   dlg(`<h3>${esc(title)}</h3>${one?`<p class="q">${esc(PCO[inf.co]||'')} · سطح ${ROOFN[inf.roof]||''} · الإنجاز الحالي <b>${r1(vPct(c0))}%</b></p>`:'<p class="q">حدّد البنود المراد تحديثها، وستُطبَّق النسبة على جميع الفلل المحددة.</p>'}
-    ${PSTG.map((s,i)=>`<div class="pegh">${i+1}. ${s.t}</div>`+s.it.map(it=>{const v=one?iVal(c0,it):0,nA=na.includes(it);return `<div class="prow" data-k="${it}">${one?'':`<label class="chk"><input type="checkbox" data-on></label>`}<b>${esc(one?itT(it,c0):(it==='fin'?'التشطيب النهائي':PIT[it]))}</b><span class="pv2">${nA?'—':v+'%'}</span>
-      <input type="range" min="0" max="100" step="5" value="${v}" data-r ${nA?'disabled':''}><div class="pq">${[0,25,50,75,100].map(q=>`<button data-q="${q}">${q}%</button>`).join('')}</div>
+    ${PSTG.map((s,i)=>`<div class="pegh">${i+1}. ${s.t}</div>`+s.it.map(it=>{const v0=one?iVal(c0,it):0,nA=na.includes(it),hl=(pre.hl||[]).includes(it),v=one&&pre.vals&&pre.vals[it]!=null&&!nA?pre.vals[it]:v0;return `<div class="prow ${hl?'sug':''}" data-k="${it}">${one?'':`<label class="chk"><input type="checkbox" data-on></label>`}<b>${esc(one?itT(it,c0):(it==='fin'?'التشطيب النهائي':PIT[it]))}</b><span class="pv2">${nA?'—':v+'%'}</span>
+      <input type="range" min="0" max="100" step="5" value="${v}" data-o="${v0}" data-na="${nA?1:0}" data-r ${nA?'disabled':''}><div class="pq">${[0,25,50,75,100].map(q=>`<button data-q="${q}">${q}%</button>`).join('')}</div>
       ${one&&NAOK.includes(it)?`<label class="chk pna"><input type="checkbox" data-na ${nA?'checked':''}> لا ينطبق على هذه الفيلا</label>`:''}</div>`}).join('')).join('')}
     <div class="row"><button class="btn" id="pgOk">حفظ</button><span class="sp"></span><button class="btn g" id="pgX">إلغاء</button></div>`);
   $('#box').querySelectorAll('.prow').forEach(rw=>{const rg=rw.querySelector('[data-r]'),lb=rw.querySelector('.pv2'),ck=rw.querySelector('[data-on]'),nb=rw.querySelector('[data-na]');
     const set=v=>{if(rg.disabled)return;rg.value=v;lb.textContent=v+'%';if(ck)ck.checked=true};rg.oninput=()=>set(rg.value);rw.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>set(b.dataset.q));
     if(nb)nb.onchange=()=>{rg.disabled=nb.checked;lb.textContent=nb.checked?'—':rg.value+'%'}});
-  $('#pgX').onclick=()=>one?progVilla(c0):close();
+  $('#pgX').onclick=()=>pre.sug?sugPanel():one?progVilla(c0):close();
   $('#pgOk').onclick=async()=>{const upd={};let nna=null;$('#box').querySelectorAll('.prow').forEach(rw=>{const ck=rw.querySelector('[data-on]');if(!ck||ck.checked)upd[rw.dataset.k]=+rw.querySelector('[data-r]').value});
     if(one)nna=[...$('#box').querySelectorAll('.prow')].filter(rw=>{const n=rw.querySelector('[data-na]');return n&&n.checked}).map(rw=>rw.dataset.k);
     if(!Object.keys(upd).length){toast('لم يُحدَّد أي بند.');return}$('#pgOk').disabled=true;const now=Date.now(),t=todayS();
-    try{const b=FS.batch();for(const c of codes){const old=PROG[c]||{},d={co:ROOF[c].co,ut:now,ub:ME},ch=[];const onA=nna||naOf(c);
-        for(const [k,v] of Object.entries(upd)){if(onA.includes(k))continue;const o=+old[k]||0;if(o===v)continue;d[k]=v;ch.push(`${PIT[k]} ${o}% ← ${v}%`);if(v>=100&&o<100)d['d_'+k]=t}
-        if(nna&&JSON.stringify([...nna].sort())!==JSON.stringify([...naOf(c)].sort())){d.na=nna;ch.push(nna.length?'لا ينطبق: '+nna.map(k=>PIT[k]).join('، '):'إلغاء «لا ينطبق»')}
-        if(!ch.length)continue;d.h=[...(old.h||[]),{t:now,by:ME,x:ch.join(' · ')}].slice(-40);b.set(pcol().doc(c),d,{merge:true});PROG[c]={...old,...d}}
-      await fsCommit(b.commit());progSel.clear();writeSnap();toast(`تم تحديث ${codes.length===1?'الفيلا':codes.length+' فيلا'} ✓`);if(one)progVilla(c0);else{close();renderProg()}}
+    try{const b=FS.batch();for(const c of codes){const old=PROG[c]||{},d={co:ROOF[c].co,ut:now,ub:ME},ch=[],cc={};let na0=null;const onA=nna||naOf(c);
+        for(const [k,v] of Object.entries(upd)){if(onA.includes(k))continue;const o=+old[k]||0;if(o===v)continue;d[k]=v;cc[k]=[o,v];ch.push(`${PIT[k]} ${o}% ← ${v}%`);if(v>=100&&o<100)d['d_'+k]=t}
+        if(nna&&JSON.stringify([...nna].sort())!==JSON.stringify([...naOf(c)].sort())){na0=naOf(c).slice();d.na=nna;ch.push(nna.length?'لا ينطبق: '+nna.map(k=>PIT[k]).join('، '):'إلغاء «لا ينطبق»')}
+        if(!ch.length)continue;d.h=[...(old.h||[]),{t:now,by:ME,x:ch.join(' · '),c:cc,...(na0?{na0}:{})}].slice(-40);b.set(pcol().doc(c),d,{merge:true});PROG[c]={...old,...d}}
+      await fsCommit(b.commit());progSel.clear();writeSnap();if(pre.sug){try{await fsCommit(psugCol().doc(pre.sug).set({st:'a',by:ME,t:Date.now(),c:c0}))}catch(e){}SUGR=SUGR.filter(x=>x.id!==pre.sug);sugFilter();if(SUGS.length){toast('تم اعتماد الاقتراح وتحديث الفيلا ✓');sugPanel();return}}toast(`تم تحديث ${codes.length===1?'الفيلا':codes.length+' فيلا'} ✓`);if(one)progVilla(c0);else{close();renderProg()}}
     catch(e){$('#pgOk').disabled=false;toast('تعذّر الحفظ: '+(e.code||e.message),4000)}}}
 function progTable(){const cs=Object.keys(ROOF).filter(progVis).sort((a,b)=>+villaNo(a)-+villaNo(b));
   const cell=(c,k)=>{if(naOf(c).includes(k))return '<td class="na">—</td>';const v=iVal(c,k);return `<td style="background:${pctColor(v,ROOF[c].co)};color:${pctInk(v)}">${v>=100?'✓':v||'·'}</td>`};
@@ -1925,6 +1952,356 @@ async function progPdf(co){const F=c=>!co||ROOF[c].co===co;const A=aggr(F),pl=pl
         {fs:[null,null,null,...(co?[]:[null]),null,...ss.map(v=>pctColor(v,ROOF[cd].co)),vFlag(cd)?'#fbe3e6':null,pctColor(p,ROOF[cd].co)],cs:[null,null,null,...(co?[]:[null]),null,...ss.map(pctInk),null,pctInk(p)]})});
     push(c)}
   return pdf.output('blob')}
+/* ================= الموقف التنفيذي — أدوات إضافية ================= */
+let progDay='',progCmp='',REFD='',PLIVE=null,progFull=false,FULLBOX=null,SUGS=[],WX=null,PAT={k:null,l:null,v:null},CMPC={k:null,v:null};
+function refD(){return REFD||todayS()}
+const PITR=Object.fromEntries(Object.entries(PIT).map(([k,v])=>[v,k]));
+/* ---------- the map on any past day: undo the villa history entries recorded after that day ---------- */
+function hUndo(rec,e){if(e.c){for(const [k,a] of Object.entries(e.c)){rec[k]=a[0];if(a[0]<100)delete rec['d_'+k]}if(e.na0)rec.na=e.na0;return}
+  String(e.x||'').split(' · ').forEach(p=>{const m=p.match(/^(.+) (\d+)% ← (\d+)%$/);if(m&&PITR[m[1]]){const k=PITR[m[1]];rec[k]=+m[2];if(+m[2]<100)delete rec['d_'+k]}})}
+function progAt(day){const live=PLIVE||PROG;if(PAT.k===day&&PAT.l===live)return PAT.v;const end=parseD(day).getTime()+864e5,out={};
+  for(const [c,r] of Object.entries(live)){const rec={...r},hs=r.h||[];
+    for(let i=hs.length-1;i>=0;i--){const e=hs[i];if(e.t<end)break;if(/^إدخال الموقف/.test(e.x||'')){PKEYS.forEach(k=>{rec[k]=0;delete rec['d_'+k]});break}hUndo(rec,e)}out[c]=rec}
+  PAT={k:day,l:live,v:out};return out}
+/* run fn as if today were `day` ('' = live) */
+function atDay(day,fn){const sP=PROG,sR=REFD,sL=PLIVE,live=PLIVE||PROG;try{PLIVE=day?live:null;PROG=day?progAt(day):live;REFD=day||'';return fn()}finally{PROG=sP;REFD=sR;PLIVE=sL}}
+const withDay=fn=>(REFD||!progDay)?fn():atDay(progDay,fn);
+function colorProg(){return withDay(colorProg0)}
+function renderProg(){return withDay(renderProg0)}
+function cmpMap(){const live=PLIVE||PROG,k=progCmp+'|'+(progDay||'');if(CMPC.k===k&&CMPC.l===live)return CMPC.v;
+  const v=atDay(progCmp,()=>Object.fromEntries(Object.keys(ROOF).map(c=>[c,[vPct(c),vStage(c)]])));CMPC={k,l:live,v};return v}
+
+/* ---------- map view: fit, contractor zoom, fold, full screen ---------- */
+function fullBox(){const xs=P.segs.flatMap(s=>[s[0],s[2]]),ys=P.segs.flatMap(s=>[-s[1],-s[3]]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]}
+function coBox(co){const xs=[],ys=[];for(const v of Object.values(P.villas)){if(!ROOF||!ROOF[v.code]||ROOF[v.code].co!==co)continue;v.poly.forEach(p=>{xs.push(p[0]);ys.push(-p[1])})}if(!xs.length)return null;
+  const x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0;return [x0-w*0.03,y0-h*0.03,w*1.06,h*1.06]}
+const progCoNow=()=>progCo||progMine;
+function progFitView(){if(!progPZ)return;const co=progCoNow();const b=(co&&coBox(co))||FULLBOX||fullBox();progPZ.fit(b)}
+function pzAspect(){const pz=progPZ,svg=$('#progSvg');if(!pz)return;const r=svg.getBoundingClientRect();if(!r.width||!r.height)return;const st=pz.st,cy=st.y+st.h/2,nh=st.w*r.height/r.width;
+  st.y=cy-nh/2;st.h=nh;svg.setAttribute('viewBox',`${st.x} ${st.y} ${st.w} ${st.h}`);svg.dispatchEvent(new Event('vb'))}
+function progFoldT(v){const on=v===undefined?!$('#vProg').classList.contains('fold'):v;$('#vProg').classList.toggle('fold',on);lsSet('snag5_pfold',on?'1':null);
+  $('#pFold').textContent=on?'▲ إظهار الأرقام والتفاصيل':'▼ إخفاء الأرقام وتكبير المخطط';setTimeout(pzAspect,60)}
+function progFullT(on){progFull=on===undefined?!progFull:on;$('#vProg').classList.toggle('pfull',progFull);
+  try{const de=document.documentElement;if(progFull&&de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen().catch(()=>{});else if(!progFull&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  setTimeout(pzAspect,80);setTimeout(pzAspect,400)}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&progFull)progFullT(false);else setTimeout(pzAspect,120)});
+window.addEventListener('resize',()=>{if(SECTION==='prog'){clearTimeout(pzAspect.t);pzAspect.t=setTimeout(pzAspect,150)}});
+if(lsGet('snag5_pfold')==='1'){$('#vProg').classList.add('fold');$('#pFold').textContent='▲ إظهار الأرقام والتفاصيل'}
+$('#pFold').onclick=()=>progFoldT();$('#pFullX').onclick=()=>progFullT(false);
+
+/* ---------- colouring by delay ---------- */
+const LATEC=[['#4ade80','#14532d','في الموعد'],['#facc15','#1f2937','متأخرة 1–3 أيام'],['#dc2626','#ffffff','متأخرة أكثر من 3 أيام'],['#166534','#ffffff','منتهية'],['#e5e7eb','#374151','بدون موعد']];
+function lateIdx(c){const k=vStage(c);if(k>=PSTG.length)return 3;if(!durOn()||(SCHED&&!vDue(c)))return 4;const n=vLate(c);return n>3?2:n>0?1:0}
+
+/* ---------- date bar: any past day + comparison of two days ---------- */
+function progTimeOpen(){const el=$('#pTime');const t=todayS(),n=Math.max(1,dN(t)-dN(BASE_D)),cur=progDay?dN(progDay)-dN(BASE_D):n;
+  let dc=addD(progDay||t,-7);if(dc<BASE_D)dc=BASE_D;
+  el.style.display='';el.innerHTML=`<div class="ptr"><b>🕓 الموقف في يوم:</b><span id="ptL"></span><span class="sp"></span><button class="btn g sm" id="ptX">✕ رجوع لليوم</button></div>
+    <input type="range" id="ptR" min="0" max="${n}" value="${cur}">
+    <div class="ptr"><label class="chk"><input type="checkbox" id="ptC" ${progCmp?'checked':''}> مقارنة مع يوم:</label><input type="date" id="ptD" min="${BASE_D}" max="${t}" value="${progCmp||dc}" ${progCmp?'':'disabled'}></div>`;
+  const lab=()=>{$('#ptL').textContent=progDay?dayLabel(progDay):'اليوم (الموقف الحالي)'};lab();
+  $('#ptR').oninput=e=>{const d=addD(BASE_D,+e.target.value);progDay=d>=t?'':d;lab();renderProg()};
+  $('#ptC').onchange=e=>{$('#ptD').disabled=!e.target.checked;progCmp=e.target.checked?$('#ptD').value:'';renderProg()};
+  $('#ptD').onchange=e=>{if($('#ptC').checked){progCmp=e.target.value||'';renderProg()}};
+  $('#ptX').onclick=()=>{progDay='';progCmp='';el.style.display='none';renderProg()}}
+
+/* ---------- drawing the coloured plan on a canvas (picture, reports, meeting deck) ---------- */
+function paintPlan(x,ax,ay,aw,ah,o){const box=o.box||FULLBOX||fullBox();const k=Math.min(aw/box[2],ah/box[3]);const ox=ax+(aw-box[2]*k)/2,oy=ay+(ah-box[3]*k)/2;const T=(px,py)=>[ox+(px-box[0])*k,oy+(-py-box[1])*k];
+  x.save();x.beginPath();x.rect(ax,ay,aw,ah);x.clip();x.strokeStyle='#d5dbe3';x.lineWidth=Math.max(1,k*0.35);x.beginPath();for(const s of P.segs){const [a,b]=T(s[0],s[1]),[c2,d]=T(s[2],s[3]);x.moveTo(a,b);x.lineTo(c2,d)}x.stroke();
+  for(const [n,v] of Object.entries(P.villas)){const cd=v.code;const st=o.style(cd);if(!st)continue;x.beginPath();v.poly.forEach((q,i)=>{const [a,b]=T(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();
+    x.fillStyle=st.bg;x.fill();x.strokeStyle=st.ol||'#ffffff';x.lineWidth=st.ol?Math.max(3,k*0.9):Math.max(1.5,k*0.4);x.stroke();
+    const pts=v.poly.map(q=>T(q[0],q[1]));const x0=Math.min(...pts.map(q=>q[0])),x1=Math.max(...pts.map(q=>q[0])),y0=Math.min(...pts.map(q=>q[1])),y1=Math.max(...pts.map(q=>q[1]));const W=x1-x0,H=y1-y0,cx=(x0+x1)/2,cy=(y0+y1)/2;
+    const fs=Math.max(9,Math.min(W/3.6,H/4.4,o.maxFs||34));x.fillStyle=st.ink;x.textAlign='center';x.textBaseline='middle';x.direction='ltr';x.font=`700 ${fs}px Cairo,Arial`;x.fillText(n,cx,st.sub?cy-H*0.18:cy);
+    if(st.sub){x.font=`700 ${fs*0.78}px Cairo,Arial`;x.fillText(st.sub,cx,cy+H*0.2)}
+    if(st.dot){x.fillStyle=st.dot;x.beginPath();x.arc(x1-fs*0.35,y0+fs*0.35,Math.max(3,fs*0.2),0,7);x.fill()}}
+  x.restore()}
+/* style of a villa on the current screen (filters, colour mode, comparison) */
+function progStyleFn(F,co){const LT=progBy==='late';const cm=progCmp?cmpMap():null;
+  return c=>{if(!ROOF[c]||(co&&ROOF[c].co!==co))return co?null:{bg:'#f5f6f8',ink:'#c5cbd3'};if(F&&!F(c))return {bg:'#f5f6f8',ink:'#c5cbd3'};
+    const p=valOf(c),vp=vPct(c);let bg,ink;if(LT){const L=LATEC[lateIdx(c)];bg=L[0];ink=L[1]}else{bg=pctColor(p,ROOF[c].co);ink=pctInk(p)}
+    let sub=Math.round(vp)+'%',ol='';if(cm&&cm[c]&&vp>cm[c][0]+0.05){sub+=' ▲'+Math.round(vp-cm[c][0]);ol='#0284c7'}
+    return {bg,ink,sub,ol,dot:vFlag(c)?'#dc2626':vLate(c)>0?'#f97316':''}}}
+function progFl(){const contr=!isTeam();return [progDay?'يوم '+dayLabel(progDay):'',progStg>=0?`مرحلة «${stName(progStg)}»`:'',progFlag?'تحتاج متابعة':'',progLate?'متأخرة':'',progRoof?'سطح '+ROOFN[progRoof]:'',progCo&&!contr?PCOS[progCo]:'',progQ?'فيلا '+progQ:''].filter(Boolean)}
+
+/* ---------- picture of the map for WhatsApp ---------- */
+async function progShot(){try{busy('جارٍ تجهيز الصورة…');await document.fonts.load('700 40px Cairo');const lg=await logoImg();const co=progCoNow();const mk=co?await loadImg(coMark(co)).catch(()=>null):null;
+  const W=1800,H=1500,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  withDay(()=>{const A=aggr(progVis),pl=plannedOf(A.cs,refD()),dv=A.pct-pl;
+    x.fillStyle='#fff';x.fillRect(0,0,W,H);if(lg){const lh=120;x.drawImage(lg,40,28,lh*lg.width/lg.height,lh)}
+    x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.fillStyle='#13294b';x.font='700 50px Cairo,Arial';x.fillText('الموقف التنفيذي لأعمال الأسطح',W-50,62);
+    x.font='600 32px Cairo,Arial';x.fillStyle='#4b5563';x.fillText(`Dhahiat Sumou Makkah — Block 5 · ${dayLabel(refD())}`,W-50,118);
+    let fl=progFl().filter(s=>!s.startsWith('يوم '));if(mk){x.drawImage(mk,W-50-56,138,52,52*mk.height/mk.width)}x.font='600 28px Cairo,Arial';x.fillStyle=co?GSC[co][6]:'#6b7280';x.fillText(fl.length?'المعروض: '+fl.join(' · '):'البلوك كاملاً — '+A.n+' فيلا',W-50-(mk?70:0),166);
+    x.fillStyle='#a91a2c';x.fillRect(40,198,W-80,6);
+    paintPlan(x,40,220,W-80,H-220-300,{box:co?coBox(co):null,style:progStyleFn(progVis,co),maxFs:40});
+    const ky=H-260,kw=(W-80-50)/6;const K=[['الإنجاز',r1(A.pct)+'%','#13294b'],['المخطط حتى اليوم',r1(pl)+'%','#13294b'],[dv>=0?'متقدم بـ':'متأخر بـ',r1(Math.abs(dv))+'%',dv>=0?'#0f8a83':'#a91a2c'],['أسطح منتهية',`${A.done}/${A.n}`,'#13294b'],['متأخرة',String(A.late),A.late?'#ea580c':'#13294b'],['تحتاج متابعة',String(A.flags),A.flags?'#dc2626':'#13294b']];
+    K.forEach((k,i)=>{const bx=W-40-(i+1)*kw-i*10;x.fillStyle='#f3f5f8';x.beginPath();x.roundRect?x.roundRect(bx,ky,kw,130,18):x.rect(bx,ky,kw,130);x.fill();x.textAlign='center';x.fillStyle='#6b7280';x.font='600 26px Cairo,Arial';x.fillText(k[0],bx+kw/2,ky+38);x.fillStyle=k[2];x.font='700 50px Cairo,Arial';x.direction='ltr';x.fillText(k[1],bx+kw/2,ky+92);x.direction='rtl'});
+    x.textAlign='right';x.font='400 24px Cairo,Arial';x.fillStyle='#4b5563';
+    if(progBy==='late'){let lx=W-50;LATEC.forEach(L=>{x.fillStyle=L[0];x.fillRect(lx-34,H-92,34,26);x.fillStyle='#374151';x.fillText(L[2],lx-44,H-78);lx-=60+x.measureText(L[2]).width})}
+    else x.fillText('كل فيلا بلون شركتها، وكلما زاد الإنجاز غمق اللون'+(progCmp?` · الإطار الأزرق = تقدّمت منذ ${shortD(progCmp)}`:'')+' · 🔴 تحتاج متابعة · 🟠 متأخرة',W-50,H-78);
+    x.fillStyle='#9ca3af';x.font='400 22px Cairo,Arial';x.fillText('Dhahiat Sumou Makkah TAAM — شركة تام للإنشاء والتعمير',W-50,H-32)});
+  busy();const blob=await new Promise(r=>c.toBlob(r,'image/png'));const fn=`Roof_Progress_${progDay||todayS()}${co?'_'+co:''}.png`;
+  if(!NATIVE_APP&&navigator.canShare){try{const f=new File([blob],fn,{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'الموقف التنفيذي'});return}}catch(e){if(e&&e.name==='AbortError')return}}
+  await downloads.save({filename:fn,data:blob})}catch(e){busy();toast('تعذّر تجهيز الصورة: '+(e.message||e),4000)}}
+
+/* ---------- planning: forecast, required next week, production rate, labour ---------- */
+function stDone(c,i){const s=PSTG[i];const g=(s.g||s.it).filter(k=>!naOf(c).includes(k));if(!g.length||sPct(c,s)<99.95)return '';let m='';for(const k of g){const d=(PROG[c]||{})['d_'+k]||'';if(d>m)m=d}return m}
+function stEvents(F){const ev=[];for(const c of Object.keys(ROOF||{})){if(progMine&&ROOF[c].co!==progMine)continue;if(F&&!F(c))continue;for(let i=0;i<PSTG.length;i++){const d=stDone(c,i);if(d&&d>BASE_D)ev.push({c,co:ROOF[c].co,i,d})}}return ev}
+const finD=()=>SCHED?SCHED.finish:addD(PCFG.start,PCFG.days-1);
+function coForecast(F){const t=todayS(),a=aggr(F);let from=addD(t,-14);if(from<BASE_D)from=BASE_D;const days=dN(t)-dN(from);const p0=atDay(from,()=>aggr(F).pct);
+  const rate=days>0?(a.pct-p0)/days:0,left=Math.max(0,100-a.pct),fin=finD(),dl=Math.max(1,dN(fin)-dN(t));let eta='';if(left<=0.05)eta=t;else if(rate>0.001)eta=addD(t,Math.ceil(left/rate));
+  return {pct:a.pct,p0,days,rate,need:left/dl,eta,fin,enough:days>=3}}
+function dueWeek(F){const t=todayS(),e=addD(t,7),out=[];if(!SCHED||!ROOF)return out;for(const c of Object.keys(ROOF)){if(progMine&&ROOF[c].co!==progMine)continue;if(F&&!F(c))continue;
+  for(let i=0;i<PSTG.length;i++){if(sPct(c,PSTG[i])>=99.95)continue;const w=vWin(c,i);if(w&&w[1]<=e)out.push({c,co:ROOF[c].co,i,due:w[1],over:w[1]<t})}}return out}
+const chips=a=>a.slice(0,60).map(c=>`<span class="vchip">${esc(villaNo(c))}</span>`).join('')+(a.length>60?` <small>و${a.length-60} أخرى</small>`:'');
+const coList=()=>progMine?[progMine]:Object.keys(PCO);
+async function repsRange(from,to){let r=[];try{if(isTeam())r=(await repCol().where('date','>=',from).get()).docs.map(d=>({id:d.id,...d.data()}));
+  else if(myCo())r=(await repCol().where('cid','==',myCo()).get()).docs.map(d=>({id:d.id,...d.data()}))}catch(e){}return r.filter(x=>x.date>=from&&x.date<=to)}
+const pcoOfCid=cid=>(COS[cid]||{}).pco||'';
+async function progPlan(tab){await loadRoof();if(!ROOF||!Object.keys(PROG).length){toast('لم يُحمَّل الموقف التنفيذي بعد.');return}tab=tab||'fc';const t=todayS();
+  const tabs=[['fc','📈 التوقع'],['wk','📅 المطلوب'],['rate','⚙ الإنتاج'],...(isTeam()?[['lab','👷 العمالة']]:[])];
+  let body='';
+  if(tab==='fc'){const rows=[[progMine?PCO[progMine]:'البلوك كاملاً',null],...(progMine?[]:Object.keys(PCO).map(k=>[PCO[k],c=>ROOF[c].co===k,k]))];
+    body=`<p class="q">يحسب البرنامج سرعة الإنجاز الفعلية في آخر 14 يوماً، ويتوقّع تاريخ انتهاء أعمال الأسطح بنفس السرعة، مقارنةً بنهاية الجدول الزمني (${dayLabel(finD())}).</p>`+
+      rows.map(([lab,F,k])=>{const f=coForecast(F);const late=f.eta&&f.eta>f.fin;
+        return `<div class="fcard" ${k?`style="border-inline-start:5px solid ${GSC[k][6]}"`:''}><div class="pth">${k?`<img src="${coMark(k)}" style="height:22px" alt=""> `:''}<b>${esc(lab)}</b><span>${r1(f.pct)}%</span></div>
+        ${!f.enough?`<p class="q">⏳ يظهر التوقع بعد تسجيل الموقف لمدة 3 أيام على الأقل (البيانات من ${dayLabel(BASE_D)}).</p>`:
+        `<div class="pmeta"><span>السرعة الحالية: <b>${r1(f.rate)}%</b> يومياً</span><span>السرعة المطلوبة للالتزام: <b>${r1(f.need)}%</b> يومياً</span></div>
+         <div class="${f.eta?(late?'pwarn':'pok'):'pwarn'}">${f.pct>=99.95?'✓ الأعمال منتهية':f.eta?`التوقع لانتهاء الأعمال: <b>${dayLabel(f.eta)}</b> — ${late?`بعد نهاية الجدول بـ ${dN(f.eta)-dN(f.fin)} يوم`:`قبل نهاية الجدول بـ ${dN(f.fin)-dN(f.eta)} يوم`}`:'لم يُسجَّل تقدّم خلال الفترة — لا يمكن التوقع'}</div>`}</div>`}).join('')}
+  else if(tab==='wk'){const L=dueWeek();if(!SCHED)body='<div class="empty">الجدول الزمني غير محمّل.</div>';else if(!L.length)body='<div class="empty">لا توجد مراحل مطلوب إنهاؤها خلال الأيام السبعة القادمة ✓</div>';
+    else body=`<p class="q">المراحل المطلوب إنهاؤها حتى ${dayLabel(addD(t,7))} حسب الجدول الزمني، والمتأخر عن موعده بالأحمر.</p>`+coList().map(k=>{const M=L.filter(x=>x.co===k);if(!M.length)return '';
+      return `<div class="fcard" style="border-inline-start:5px solid ${GSC[k][6]}"><div class="pth"><img src="${coMark(k)}" style="height:22px" alt=""> <b>${esc(PCO[k])}</b><span>${M.length} مرحلة</span></div>`+
+        PSTG.map((s,i)=>{const ov=M.filter(x=>x.i===i&&x.over).map(x=>x.c),nw=M.filter(x=>x.i===i&&!x.over).map(x=>x.c);if(!ov.length&&!nw.length)return '';
+          return `<div class="wkr"><b>${s.t}</b>${nw.length?`<div><small>مطلوب خلال الأسبوع (${nw.length}):</small> ${chips(nw)}</div>`:''}${ov.length?`<div class="ovr"><small>متأخرة عن موعدها (${ov.length}):</small> ${chips(ov)}</div>`:''}</div>`}).join('')+'</div>'}).join('')}
+  else if(tab==='rate'){const ev=stEvents();const from=addD(t,-6);const wk=ev.filter(e=>e.d>=from);
+    body=`<p class="q">عدد المراحل التي اكتملت (فيلا × مرحلة). يُحسب من تواريخ إنهاء المراحل المسجّلة في الموقف التنفيذي.</p>
+      <div class="ptwrap"><table class="wtab pcmp"><tr><th>آخر 7 أيام</th>${coList().map(k=>`<th><img src="${coMark(k)}" alt=""><br>${PCOS[k]}</th>`).join('')}</tr>
+      ${PSTG.map((s,i)=>`<tr><td>${s.t}</td>${coList().map(k=>{const n=wk.filter(e=>e.co===k&&e.i===i).length;return `<td>${n}<small> (${r1(n/7)}/يوم)</small></td>`}).join('')}</tr>`).join('')}
+      <tr class="sub"><td><b>الإجمالي</b></td>${coList().map(k=>{const n=wk.filter(e=>e.co===k).length;return `<td><b>${n}</b><small> (${r1(n/7)}/يوم)</small></td>`}).join('')}</tr></table></div>
+      <canvas id="rateCv" width="900" height="420" style="width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:8px"></canvas><p class="q">المراحل المكتملة أسبوعياً لكل مقاول (آخر 6 أسابيع).</p>`}
+  else if(tab==='lab'){body='<p class="q">جارٍ تحميل تقارير المقاولين…</p>'}
+  dlg(`<h3>📈 التخطيط والمتابعة</h3><div class="fintabs">${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" data-pt="${k}">${l}</button>`).join('')}</div><div id="plB">${body}</div>
+    <div class="row"><span class="sp"></span><button class="btn g" id="plX">إغلاق</button></div>`);
+  $('#plX').onclick=close;$('#box').querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>progPlan(b.dataset.pt));
+  if(tab==='rate')drawRate($('#rateCv').getContext('2d'),900,420,stEvents());
+  if(tab==='lab'){const from=addD(t,-13);const reps=(await repsRange(from,t)).filter(r=>r.status==='sent');const ev=stEvents();if(!$('#plB'))return;
+    const days=[];for(let d=t;d>=from;d=addD(d,-1))if(parseD(d).getDay()!==5)days.push(d);
+    const cell=(k,d)=>{const rs=reps.filter(r=>r.date===d&&pcoOfCid(r.cid)===k);const w=rs.reduce((a,r)=>a+repTot(r).w,0),eq=rs.reduce((a,r)=>a+(+r.eq||0),0),n=ev.filter(e=>e.co===k&&e.d===d).length;return {w,eq,n,has:rs.length>0}};
+    const sum=k=>{let W=0,E=0,N=0,D=0;days.forEach(d=>{const x=cell(k,d);if(x.has){W+=x.w;E+=x.eq;D++}N+=x.n});return {W,E,N,D}};
+    $('#plB').innerHTML=`<p class="q">العمالة والمعدات من تقارير المقاولين اليومية، والإنتاج = المراحل التي اكتملت في نفس اليوم. آخر 14 يوماً (بدون الجمعة).</p>
+      <div class="ptwrap"><table class="wtab pcmp"><tr><th></th>${Object.keys(PCO).map(k=>`<th><img src="${coMark(k)}" alt=""><br>${PCOS[k]}</th>`).join('')}</tr>
+      ${[['متوسط العمالة اليومي',s=>s.D?r1(s.W/s.D):'—'],['متوسط المعدات اليومي',s=>s.D?r1(s.E/s.D):'—'],['المراحل المكتملة (14 يوماً)',s=>s.N],['الإنتاج لكل 10 عمال يومياً',s=>s.W?r1(s.N/s.W*10):'—']].map(([l,f])=>`<tr><td>${l}</td>${Object.keys(PCO).map(k=>`<td>${f(sum(k))}</td>`).join('')}</tr>`).join('')}</table></div>
+      <div class="ptwrap" style="margin-top:8px"><table class="wtab ptab"><tr><th>اليوم</th>${Object.keys(PCO).map(k=>`<th>${PCOS[k]}<br><small>عمال · معدات · مراحل</small></th>`).join('')}</tr>
+      ${days.map(d=>`<tr><td>${dayLabel(d)}</td>${Object.keys(PCO).map(k=>{const x=cell(k,d);return `<td>${x.has?`👷 ${x.w} · 🚜 ${x.eq} · ✓ ${x.n}`:`<small class="q">لا يوجد تقرير</small>${x.n?` · ✓ ${x.n}`:''}`}</td>`}).join('')}</tr>`).join('')}</table></div>
+      ${Object.values(COS).some(c=>c.pco)?'':'<div class="pwarn">لم تُربط شركات المقاولين بفللها بعد، لذلك لا تظهر العمالة لكل مقاول.</div>'}`}}
+function drawRate(x,W,H,ev){const t=todayS(),ws=weekStart(t),weeks=[];for(let i=5;i>=0;i--)weeks.push(addD(ws,-7*i));const K=coList();const L=70,R=20,T=30,B=70;
+  const val=(k,w)=>ev.filter(e=>e.co===k&&e.d>=w&&e.d<=addD(w,6)).length;const mx=Math.max(4,...weeks.flatMap(w=>K.map(k=>val(k,w))));
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.font='16px Cairo,Arial';x.strokeStyle='#e3e7ee';x.fillStyle='#5b6b82';x.textAlign='right';
+  for(let i=0;i<=4;i++){const v=Math.round(mx*i/4),y=H-B-(H-T-B)*i/4;x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(v,L-8,y+5)}
+  const gw=(W-L-R)/weeks.length,bw=gw*0.7/K.length;weeks.forEach((w,j)=>{K.forEach((k,i)=>{const v=val(k,w),h=(H-T-B)*v/mx,bx=W-R-(j+1)*gw+gw*0.15+i*bw;x.fillStyle=GSC[k][5];x.fillRect(bx,H-B-h,bw-4,h);if(v){x.fillStyle='#1f2937';x.textAlign='center';x.fillText(v,bx+bw/2-2,H-B-h-6)}});
+    x.fillStyle='#5b6b82';x.textAlign='center';x.fillText(shortD(w),W-R-(j+0.5)*gw,H-B+24)});
+  x.textAlign='right';let lx=W-R;K.forEach(k=>{x.fillStyle=GSC[k][5];x.fillRect(lx-18,H-28,18,14);x.fillStyle='#374151';x.fillText(PCOS[k],lx-24,H-16);lx-=40+x.measureText(PCOS[k]).width})}
+
+/* ---------- monthly contractor rating (out of 100) ---------- */
+async function coRating(k,from,to){const F=c=>ROOF[c].co===k;const a=aggr(F),pl=plannedOf(a.cs);const P_=[];
+  const onT=durOn()?1-a.late/Math.max(1,a.n):1,vs=pl>0?Math.min(1,a.pct/pl):1;P_.push(['الالتزام بالجدول الزمني',25*onT+15*vs,40,`${a.late} فيلا متأخرة من ${a.n} · الإنجاز ${r1(a.pct)}% من المخطط ${r1(pl)}%`]);
+  const fr=1-a.flags/Math.max(1,a.n);let cr=null,o=0,cl=0;if(isTeam()&&typeof REC!=='undefined'&&REC){for(const [code,r] of Object.entries(REC)){if(!ROOF[code]||ROOF[code].co!==k)continue;for(const p of [1,2])for(const m of (((r.p||{})[p]||{}).marks||[])){if((m.st||'o')==='c')cl++;else o++}}if(o+cl)cr=cl/(o+cl)}
+  P_.push(['الجودة',30*(cr==null?fr:(0.5*fr+0.5*cr)),30,`${a.flags} فيلا بها مخالفة لتسلسل المراحل${cr==null?'':` · ملاحظات Snag مغلقة ${cl} من ${o+cl}`}`]);
+  const cids=isTeam()?Object.values(COS).filter(c=>c.pco===k).map(c=>c.id):(progMine===k?[myCo()]:[]);
+  if(cids.length){const rs=(await repsRange(from,to)).filter(r=>cids.includes(r.cid)&&r.status==='sent');let wd=0;for(let d=from;d<=to;d=addD(d,1))if(parseD(d).getDay()!==5)wd++;
+    const sd=new Set(rs.map(r=>r.date)).size,lr=rs.length?rs.filter(r=>r.late).length/rs.length:0;P_.push(['الانضباط في التقارير اليومية',15*Math.min(1,sd/Math.max(1,wd))*(1-0.5*lr),15,`${sd} تقرير من ${wd} يوم عمل · متأخرة ${rs.filter(r=>r.late).length}`]);
+    const W=rs.reduce((s,r)=>s+repTot(r).w,0),avg=sd?W/sd:0,act=a.cs.filter(c=>vStage(c)<PSTG.length).length;P_.push(['العمالة',15*Math.min(1,avg/Math.max(1,act*0.5)),15,`متوسط ${r1(avg)} عامل يومياً لـ ${act} فيلا جارية`])}
+  const got=P_.reduce((s,p)=>s+p[1],0),max=P_.reduce((s,p)=>s+p[2],0),tot=max?got/max*100:0;
+  return {tot,parts:P_,grade:tot>=85?'ممتاز':tot>=75?'جيد جداً':tot>=65?'جيد':tot>=50?'مقبول':'ضعيف'}}
+const monthEndD=ym=>{const [y,m]=ym.split('-').map(Number);return dstr(new Date(y,m,0))};
+
+/* ---------- weekly report (admin, every Thursday) ---------- */
+async function weekData(ws){const t=todayS();const we=addD(ws,5)>t?t:addD(ws,5);let d0=addD(ws,-1);if(d0<BASE_D)d0=BASE_D;const atEnd=we===t?'':we;
+  const ev=stEvents().filter(e=>e.d>=ws&&e.d<=we);const reps=isTeam()?(await repsRange(ws,we)).filter(r=>r.status==='sent'):[];
+  const one=F=>{const p0=atDay(d0,()=>aggr(F).pct);return atDay(atEnd,()=>{const a=aggr(F);return {p0,p1:a.pct,a,pl:plannedOf(a.cs,refD())}})};
+  const B=one(null),C={};for(const k of Object.keys(PCO)){const F=c=>ROOF[c].co===k;C[k]={...one(F),ev:ev.filter(e=>e.co===k).length,rep:reps.filter(r=>pcoOfCid(r.cid)===k).length}}
+  const fin=[...new Set(ev.map(e=>e.c))].filter(c=>vStage(c)>=PSTG.length&&PSTG.every((s,i)=>(stDone(c,i)||'')<=we)&&PSTG.some((s,i)=>(stDone(c,i)||'')>=ws));
+  const late=atDay(atEnd,()=>Object.keys(ROOF).filter(c=>vLate(c)>0).map(c=>({c,co:ROOF[c].co,s:vStage(c),n:vLate(c),due:vDue(c)})).sort((a,b)=>b.n-a.n));
+  const ks=Object.keys(PCO).filter(k=>C[k].a.n);const gain=k=>C[k].p1-C[k].p0;const best=ks.length>1?ks.reduce((a,b)=>gain(b)>gain(a)?b:a):'',worst=ks.length>1?ks.reduce((a,b)=>gain(b)<gain(a)?b:a):'';
+  const df=best&&worst&&Math.abs(gain(best)-gain(worst))>=0.05;return {ws,we,d0,B,C,ev,fin,late,best:df?best:'',worst:df?worst:''}}
+async function progWeekly(ws){await loadRoof();if(!ROOF||!Object.keys(PROG).length){toast('لم يُحمَّل الموقف التنفيذي بعد.');return}ws=ws||weekStart(todayS());
+  dlg('<h3>📋 التقرير الأسبوعي</h3><p class="q">جارٍ التجهيز…</p>');const W=await weekData(ws);if(!$('#dlg').classList.contains('on'))return;const g=x=>(x>=0?'+':'')+r1(x)+'%';
+  $('#box').innerHTML=`<h3>📋 التقرير الأسبوعي — الموقف التنفيذي</h3><p class="q">من ${dayLabel(W.ws)} إلى ${dayLabel(W.we)}</p>
+    <div class="pkp"><div><small>أول الأسبوع</small><b>${r1(W.B.p0)}%</b></div><div><small>آخر الأسبوع</small><b>${r1(W.B.p1)}%</b></div><div class="${W.B.p1-W.B.p0>0?'ok':''}"><small>التقدّم</small><b>${g(W.B.p1-W.B.p0)}</b></div>
+      <div><small>مراحل اكتملت</small><b>${W.ev.length}</b></div><div><small>أسطح انتهت</small><b>${W.fin.length}</b></div><div class="${W.late.length?'bad':''}"><small>متأخرة</small><b>${W.late.length}</b></div></div>
+    ${W.best?`<div class="pok">🏆 الأفضل هذا الأسبوع: <b>${esc(PCO[W.best])}</b> (${g(W.C[W.best].p1-W.C[W.best].p0)}) · الأقل تقدّماً: <b>${esc(PCO[W.worst])}</b> (${g(W.C[W.worst].p1-W.C[W.worst].p0)})</div>`:''}
+    <div class="ptwrap"><table class="wtab pcmp"><tr><th></th>${Object.keys(PCO).map(k=>`<th><img src="${coMark(k)}" alt=""><br>${PCOS[k]}</th>`).join('')}</tr>
+      ${[['الإنجاز أول الأسبوع',k=>r1(W.C[k].p0)+'%'],['الإنجاز آخر الأسبوع',k=>r1(W.C[k].p1)+'%'],['التقدّم خلال الأسبوع',k=>g(W.C[k].p1-W.C[k].p0)],['المخطط حتى آخر الأسبوع',k=>r1(W.C[k].pl)+'%'],['مراحل اكتملت',k=>W.C[k].ev],['فلل متأخرة',k=>W.late.filter(x=>x.co===k).length],['تقارير يومية مرسلة',k=>W.C[k].rep]].map(([l,f])=>`<tr><td>${l}</td>${Object.keys(PCO).map(k=>`<td>${f(k)}</td>`).join('')}</tr>`).join('')}</table></div>
+    ${W.fin.length?`<div class="sumsec"><b>🏁 أسطح انتهت هذا الأسبوع</b><div>${chips(W.fin)}</div></div>`:''}
+    <div class="sumsec"><b>⏱ الفلل المتأخرة (${W.late.length})</b>${W.late.length?W.late.slice(0,40).map(x=>`<div class="sline"><span class="vchip">${esc(villaNo(x.c))}</span> ${esc(PCOS[x.co])} · ${esc(stName(x.s))} · <b style="color:#ea580c">${x.n} يوم</b></div>`).join(''):'<p class="q">لا توجد فلل متأخرة ✓</p>'}</div>
+    <div class="row"><button class="btn" id="wkPdf">⬇ PDF</button><button class="btn g" id="wkP">← الأسبوع السابق</button>${addD(ws,7)<=todayS()?'<button class="btn g" id="wkN">الأسبوع التالي →</button>':''}<span class="sp"></span><button class="btn g" id="wkX">إغلاق</button></div>`;
+  $('#wkX').onclick=close;$('#wkP').onclick=()=>progWeekly(addD(ws,-7));if($('#wkN'))$('#wkN').onclick=()=>progWeekly(addD(ws,7));
+  $('#wkPdf').onclick=()=>deckRun(`Weekly_Report_${W.ws}`,P=>weeklyPages(P,W))}
+
+/* ---------- monthly report for a contractor ---------- */
+function progMonthAsk(ym){ym=ym||todayS().slice(0,7);if(!isTeam()){progMonthly(progMine,ym);return}
+  dlg(`<h3>📅 التقرير الشهري للمقاول</h3><p class="q">اختر المقاول.</p><div class="row" style="flex-direction:column">${Object.keys(PCO).map(k=>`<button class="btn g" data-mc="${k}"><img src="${coMark(k)}" style="height:20px;vertical-align:middle;margin-inline-end:6px">${PCO[k]}</button>`).join('')}<button class="btn g" id="mcX">إلغاء</button></div>`);
+  $('#mcX').onclick=close;$('#box').querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>progMonthly(b.dataset.mc,ym))}
+async function monthData(k,ym){const t=todayS(),from=ym+'-01',me=monthEndD(ym),to=me>t?t:me;let d0=addD(from,-1);if(d0<BASE_D)d0=BASE_D;const atEnd=to===t?'':to;const F=c=>ROOF[c].co===k;
+  const p0=atDay(d0,()=>aggr(F).pct);const R=atDay(atEnd,()=>{const a=aggr(F);return {a,pl:plannedOf(a.cs,refD()),late:a.cs.filter(c=>vLate(c)>0).map(c=>({c,s:vStage(c),n:vLate(c)})).sort((x,y)=>y.n-x.n)}});
+  const ev=stEvents(F).filter(e=>e.d>=from&&e.d<=to);const rt=await coRating(k,from,to);return {k,ym,from,to,p0,...R,ev,rt}}
+async function progMonthly(k,ym){if(!k)return;await loadRoof();dlg('<h3>📅 التقرير الشهري</h3><p class="q">جارٍ التجهيز…</p>');const M=await monthData(k,ym);if(!$('#dlg').classList.contains('on'))return;
+  const prevYm=addD(ym+'-01',-1).slice(0,7),nextYm=addD(monthEndD(ym),1).slice(0,7);
+  $('#box').innerHTML=`<div class="pvh"><img src="${coMark(k)}" alt=""><div><h3>التقرير الشهري — ${monthLabel(ym+'-01')}</h3><p class="q">${esc(PCO[k])} · من ${shortD(M.from)} إلى ${shortD(M.to)}</p></div></div>
+    <div class="pkp"><div><small>أول الشهر</small><b>${r1(M.p0)}%</b></div><div><small>الآن</small><b>${r1(M.a.pct)}%</b></div><div class="${M.a.pct-M.p0>0?'ok':''}"><small>التقدّم</small><b>+${r1(Math.max(0,M.a.pct-M.p0))}%</b></div><div><small>المخطط</small><b>${r1(M.pl)}%</b></div><div><small>مراحل اكتملت</small><b>${M.ev.length}</b></div><div class="${M.late.length?'bad':''}"><small>متأخرة</small><b>${M.late.length}</b></div></div>
+    <div class="fcard"><div class="pth"><b>⭐ التقييم الشهري</b><span style="font-size:20px">${Math.round(M.rt.tot)} / 100 — ${M.rt.grade}</span></div>${M.rt.parts.map(p=>`<div class="rtr"><span>${p[0]}</span><i class="mb"><u style="width:${p[1]/p[2]*100}%;background:${GSC[k][5]}"></u></i><b>${r1(p[1])} / ${p[2]}</b><small>${esc(p[3])}</small></div>`).join('')}</div>
+    <div class="sumsec"><b>⏱ الفلل المتأخرة</b>${M.late.length?M.late.slice(0,40).map(x=>`<div class="sline"><span class="vchip">${esc(villaNo(x.c))}</span> ${esc(stName(x.s))} · <b style="color:#ea580c">${x.n} يوم</b></div>`).join(''):'<p class="q">لا توجد فلل متأخرة ✓</p>'}</div>
+    <div class="row"><button class="btn" id="moPdf">⬇ PDF</button><button class="btn g" id="moXl">⬇ Excel</button><button class="btn g" id="moP">← الشهر السابق</button>${nextYm<=todayS().slice(0,7)?'<button class="btn g" id="moN">الشهر التالي →</button>':''}<span class="sp"></span><button class="btn g" id="moX">إغلاق</button></div>`;
+  $('#moX').onclick=close;$('#moP').onclick=()=>progMonthly(k,prevYm);if($('#moN'))$('#moN').onclick=()=>progMonthly(k,nextYm);$('#moXl').onclick=()=>progExport('xlsx',k);
+  $('#moPdf').onclick=()=>deckRun(`Monthly_Report_${k}_${ym}`,P=>monthlyPages(P,M))}
+
+/* ---------- canvas pages → PDF (weekly / monthly / meeting deck) ---------- */
+async function deckRun(name,build){try{busy('جارٍ تجهيز الملف…');await document.fonts.load('700 40px Cairo');const lg=await logoImg();const marks={};for(const k of Object.keys(PCO))marks[k]=await loadImg(coMark(k)).catch(()=>null);
+  const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:[338.67,190.5],compress:true});const W=2400,H=1350;let n=0;const date=todayS();
+  const P={W,H,marks,page(title,sub,co){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+      if(lg){const lh=96;x.drawImage(lg,50,30,lh*lg.width/lg.height,lh)}x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.fillStyle='#13294b';x.font='700 50px Cairo,Arial';x.fillText(title,W-60,62);
+      x.font='500 28px Cairo,Arial';x.fillStyle='#6b7280';x.fillText(sub||`Dhahiat Sumou Makkah — Block 5 · ${dayLabel(date)}`,W-60,112);if(co&&marks[co]){const m=marks[co];x.drawImage(m,W-60-x.measureText(sub||'').width-90,88,64,64*m.height/m.width)}
+      x.fillStyle=co?GSC[co][6]:'#a91a2c';x.fillRect(50,146,W-100,6);x.fillStyle='#9ca3af';x.font='400 22px Cairo,Arial';x.textAlign='left';x.fillText(`${++n}`,50,H-30);x.textAlign='right';x.fillText('Dhahiat Sumou Makkah TAAM — شركة تام للإنشاء والتعمير',W-60,H-30);
+      return {c,x,push:()=>{if(n>1)pdf.addPage([338.67,190.5],'landscape');pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,338.67,190.5,undefined,'FAST')}}}};
+  await build(P);busy();await downloads.save({filename:`${name}.pdf`,data:pdf.output('blob')})}catch(e){busy();toast('تعذّر تجهيز الملف: '+(e.message||e),4500)}}
+function dTxt(x,s,X,Y,f,col,al){x.font=f;x.fillStyle=col||'#1f2937';x.textAlign=al||'right';x.direction='rtl';x.fillText(s,X,Y)}
+function dKpis(x,K,X,Y,w,h){const kw=(w-(K.length-1)*20)/K.length;K.forEach((k,i)=>{const bx=X-(i+1)*kw-i*20;x.fillStyle='#f3f5f8';x.beginPath();x.roundRect?x.roundRect(bx,Y,kw,h,20):x.rect(bx,Y,kw,h);x.fill();
+  dTxt(x,k[0],bx+kw/2,Y+h*0.3,'600 28px Cairo,Arial','#6b7280','center');x.direction='ltr';x.font='700 56px Cairo,Arial';x.fillStyle=k[2]||'#13294b';x.textAlign='center';x.fillText(k[1],bx+kw/2,Y+h*0.68)})}
+function dTable(x,cols,rows,X,Y,rh,o={}){let y=Y;const draw=(vals,head,fills,inks)=>{let rx=X;vals.forEach((v,i)=>{const w=cols[i][1];x.fillStyle=head?(o.hc||'#13294b'):(fills&&fills[i])||'#ffffff';x.fillRect(rx-w,y,w,rh);x.strokeStyle='#d1d8e2';x.lineWidth=1.5;x.strokeRect(rx-w,y,w,rh);
+    dTxt(x,String(v),rx-w/2,y+rh/2+1,`${head?700:400} ${o.fs||26}px Cairo,Arial`,head?'#fff':(inks&&inks[i])||'#1f2937','center');rx-=w});y+=rh};
+  draw(cols.map(c=>c[0]),true);rows.forEach(r=>draw(r.v||r,false,r.f,r.i));return y}
+function dPlan(P,title,sub,co,styleFn){const {x,push}=P.page(title,sub,co);paintPlan(x,60,175,P.W-120,P.H-175-80,{box:co?coBox(co):null,style:styleFn,maxFs:30});push()}
+const progStyleAll=co=>c=>{if(!ROOF[c]||(co&&ROOF[c].co!==co))return co?null:{bg:'#f5f6f8',ink:'#c5cbd3'};const p=vPct(c);return {bg:pctColor(p,ROOF[c].co),ink:pctInk(p),sub:Math.round(p)+'%',dot:vFlag(c)?'#dc2626':vLate(c)>0?'#f97316':''}};
+function weeklyPages(P,W){const g=x=>(x>=0?'+':'')+r1(x)+'%';const sub=`من ${dayLabel(W.ws)} إلى ${dayLabel(W.we)}`;
+  {const {x,push}=P.page('التقرير الأسبوعي — الموقف التنفيذي لأعمال الأسطح',sub);dKpis(x,[['أول الأسبوع',r1(W.B.p0)+'%'],['آخر الأسبوع',r1(W.B.p1)+'%'],['التقدّم',g(W.B.p1-W.B.p0),'#0f8a83'],['مراحل اكتملت',String(W.ev.length)],['أسطح انتهت',String(W.fin.length)],['متأخرة',String(W.late.length),W.late.length?'#ea580c':null]],P.W-60,190,P.W-120,170);
+    const K=Object.keys(PCO);let y=dTable(x,[['البيان',620],...K.map(k=>[PCO[k],560])],[['الإنجاز أول الأسبوع',...K.map(k=>r1(W.C[k].p0)+'%')],['الإنجاز آخر الأسبوع',...K.map(k=>r1(W.C[k].p1)+'%')],['التقدّم خلال الأسبوع',...K.map(k=>g(W.C[k].p1-W.C[k].p0))],['المخطط حتى آخر الأسبوع',...K.map(k=>r1(W.C[k].pl)+'%')],['مراحل اكتملت',...K.map(k=>W.C[k].ev)],['فلل متأخرة',...K.map(k=>W.late.filter(l=>l.co===k).length)],['تقارير يومية مرسلة',...K.map(k=>W.C[k].rep)]],P.W-60,410,64);
+    if(W.best)dTxt(x,`🏆 الأفضل هذا الأسبوع: ${PCO[W.best]} (${g(W.C[W.best].p1-W.C[W.best].p0)}) · الأقل تقدّماً: ${PCO[W.worst]} (${g(W.C[W.worst].p1-W.C[W.worst].p0)})`,P.W-60,y+60,'700 32px Cairo,Arial','#0f8a83');push()}
+  dPlan(P,'المخطط الملوّن — الموقف آخر الأسبوع',sub,'',c=>atDay(W.we===todayS()?'':W.we,()=>progStyleAll('')(c)));
+  lateList(P,'الفلل المتأخرة والأسطح المنتهية',sub,W.late,W.fin)}
+function lateList(P,title,sub,late,fin,co){const {x,push}=P.page(title,sub,co);const rows=late.slice(0,15).map(l=>[villaNo(l.c),...(co?[]:[PCOS[l.co]]),stName(l.s),l.due?shortD(l.due):'',l.n+' يوم']);
+  let y=late.length?dTable(x,[['الفيلا',220],...(co?[]:[['المقاول',380]]),['المرحلة الحالية',520],['الموعد المخطط',300],['التأخير',240]],rows,P.W-60,190,58):190;
+  if(!late.length)dTxt(x,'لا توجد فلل متأخرة ✓',P.W-60,240,'700 36px Cairo,Arial','#0f8a83');else if(late.length>15)dTxt(x,`و ${late.length-15} فيلا أخرى متأخرة`,P.W-60,y+40,'600 28px Cairo,Arial','#6b7280');
+  if(fin&&fin.length){dTxt(x,`🏁 أسطح انتهت (${fin.length}): `+fin.slice(0,40).map(villaNo).join('، '),P.W-60,Math.max(y+110,1150),'600 30px Cairo,Arial','#13294b')}push()}
+function monthlyPages(P,M){const k=M.k,sub=`${PCO[k]} · ${monthLabel(M.ym+'-01')}`;
+  {const {x,push}=P.page('التقرير الشهري — الموقف التنفيذي لأعمال الأسطح',sub,k);dKpis(x,[['أول الشهر',r1(M.p0)+'%'],['الآن',r1(M.a.pct)+'%'],['التقدّم','+'+r1(Math.max(0,M.a.pct-M.p0))+'%','#0f8a83'],['المخطط',r1(M.pl)+'%'],['مراحل اكتملت',String(M.ev.length)],['متأخرة',String(M.late.length),M.late.length?'#ea580c':null]],P.W-60,190,P.W-120,170);
+    dTxt(x,`⭐ التقييم الشهري: ${Math.round(M.rt.tot)} من 100 — ${M.rt.grade}`,P.W-60,440,'700 42px Cairo,Arial',GSC[k][6]);
+    dTable(x,[['البند',560],['الدرجة',260],['التفاصيل',1300]],M.rt.parts.map(p=>[p[0],`${r1(p[1])} / ${p[2]}`,p[3]]),P.W-60,490,66,{hc:GSC[k][6]});push()}
+  dPlan(P,'المخطط الملوّن — فلل الشركة',sub,k,c=>atDay(M.to===todayS()?'':M.to,()=>progStyleAll(k)(c)));
+  lateList(P,'الفلل المتأخرة',sub,M.late,null,k)}
+
+/* ---------- ready deck for the weekly meeting ---------- */
+async function progDeck(){await loadRoof();if(!ROOF||!Object.keys(PROG).length){toast('لم يُحمَّل الموقف التنفيذي بعد.');return}const t=todayS();const W=await weekData(weekStart(t));const rts={};for(const k of Object.keys(PCO))rts[k]=await coRating(k,monthStart(t),t);
+  deckRun(`Meeting_${t}`,P=>{const A=aggr(),pl=plannedOf(A.cs),dv=A.pct-pl,K=Object.keys(PCO);
+    {const {x,push}=P.page('الاجتماع الأسبوعي — الموقف التنفيذي لأعمال الأسطح');dTxt(x,'المرحلة الأولى — أعمال الأسطح',P.W-60,260,'700 64px Cairo,Arial','#13294b');
+      dKpis(x,[['الإنجاز الفعلي',r1(A.pct)+'%'],['المخطط حتى اليوم',r1(pl)+'%'],[dv>=0?'متقدم بـ':'متأخر بـ',r1(Math.abs(dv))+'%',dv>=0?'#0f8a83':'#a91a2c'],['أسطح منتهية',`${A.done}/${A.n}`],['متأخرة',String(A.late),A.late?'#ea580c':null],['تحتاج متابعة',String(A.flags),A.flags?'#dc2626':null]],P.W-60,360,P.W-120,200);
+      const f=coForecast(null);dTxt(x,`التقدّم هذا الأسبوع: ${r1(W.B.p1-W.B.p0)}% · مراحل اكتملت: ${W.ev.length} · ${f.enough&&f.eta?`التوقع لانتهاء الأعمال: ${dayLabel(f.eta)} (نهاية الجدول ${dayLabel(f.fin)})`:'التوقع يظهر بعد 3 أيام من التسجيل'}`,P.W-60,650,'600 34px Cairo,Arial','#374151');
+      A.cnt.forEach((n,i)=>{const bw=(P.W-120)/A.cnt.length;const bx=P.W-60-(i+1)*bw;x.fillStyle=PIPE[i];x.fillRect(bx+8,760,bw-16,150);dTxt(x,String(n),bx+bw/2,815,'700 54px Cairo,Arial','#fff','center');dTxt(x,stName(i),bx+bw/2,875,'600 26px Cairo,Arial','#fff','center')});
+      dTxt(x,'أين تقف الفلل الآن (عدد الفلل في كل مرحلة)',P.W-60,960,'500 28px Cairo,Arial','#6b7280');push()}
+    dPlan(P,'المخطط الملوّن — الموقف الحالي','','',progStyleAll(''));
+    {const {x,push}=P.page('مقارنة المقاولين');const D=K.map(k=>{const F=c=>ROOF[c].co===k,a=aggr(F),p=plannedOf(a.cs),f=coForecast(F);return {k,a,p,f}});
+      dTable(x,[['البيان',700],...K.map(k=>[PCO[k],620])],[['عدد الفلل',...D.map(d=>d.a.n)],['الإنجاز',...D.map(d=>r1(d.a.pct)+'%')],['المخطط حتى اليوم',...D.map(d=>r1(d.p)+'%')],['الفرق عن المخطط',...D.map(d=>(d.a.pct-d.p>=0?'+':'')+r1(d.a.pct-d.p)+'%')],
+        ['التقدّم هذا الأسبوع',...D.map(d=>'+'+r1(Math.max(0,W.C[d.k].p1-W.C[d.k].p0))+'%')],['أسطح منتهية',...D.map(d=>d.a.done)],['فلل متأخرة',...D.map(d=>d.a.late)],['تحتاج متابعة',...D.map(d=>d.a.flags)],
+        ['السرعة الحالية / المطلوبة يومياً',...D.map(d=>d.f.enough?`${r1(d.f.rate)}% / ${r1(d.f.need)}%`:'—')],['التوقع لانتهاء الأعمال',...D.map(d=>d.f.enough&&d.f.eta?dayLabel(d.f.eta):'—')],['التقييم الشهري',...D.map(d=>`${Math.round(rts[d.k].tot)} / 100 — ${rts[d.k].grade}`)]],P.W-60,190,74);push()}
+    lateList(P,'الفلل المتأخرة','',W.late,W.fin);
+    {const {x,push}=P.page('المطلوب خلال الأسبوع القادم',`حتى ${dayLabel(addD(t,7))} حسب الجدول الزمني`);const L=dueWeek();let y=200;
+      if(!L.length)dTxt(x,'لا توجد مراحل مطلوب إنهاؤها خلال الأسبوع القادم ✓',P.W-60,y+40,'700 36px Cairo,Arial','#0f8a83');
+      for(const k of K){const M=L.filter(e=>e.co===k);if(!M.length)continue;dTxt(x,`${PCO[k]} — ${M.length} مرحلة`,P.W-60,y+30,'700 36px Cairo,Arial',GSC[k][6]);y+=80;
+        PSTG.forEach((s,i)=>{const a=M.filter(e=>e.i===i);if(!a.length||y>P.H-140)return;const ov=a.filter(e=>e.over).length;dTxt(x,`${s.t} (${a.length}${ov?` منها ${ov} متأخرة`:''}): `+a.slice(0,30).map(e=>villaNo(e.c)).join('، ')+(a.length>30?' …':''),P.W-90,y,'500 28px Cairo,Arial',ov?'#a91a2c':'#1f2937');y+=52});y+=20}push()}
+    {const {x,push}=P.page('معدل الإنتاج','المراحل المكتملة أسبوعياً لكل مقاول (آخر 6 أسابيع)');const cv=document.createElement('canvas');cv.width=2200;cv.height=1000;drawRate(cv.getContext('2d'),2200,1000,stEvents());x.drawImage(cv,100,200,2200,1000);push()}})}
+
+/* ---------- suggestions from the contractors' daily reports (approved by a Taam engineer, never automatic) ---------- */
+const psugCol=()=>FS.collection(C('psug'));
+function repKeys(n){if(/إزالة/.test(n))return /لياس/.test(n)?['remp']:/عزل/.test(n)?['remw']:[];if(/تجهيز/.test(n))return ['prep'];if(/كهرب/.test(n))return ['elec'];if(/سباك|ميكانيك|تكييف/.test(n))return ['mech'];
+  if(/لياس/.test(n))return ['plas'];if(/ميول/.test(n))return ['slope'];if(/رغو|فوم/.test(n))return ['foam'];if(/غمر/.test(n))return ['flood'];if(/حرار/.test(n))return ['th'];if(/عزل/.test(n)&&!/حمام/.test(n))return ['wp'];
+  if(/بحص|تشطيب|بلاط|سيراميك أرضيات/.test(n)&&!/حوائط/.test(n))return ['fin'];return []}
+async function loadSugs(){if(!canProg()||!ROOF){SUGS=[];return SUGS}const from=addD(todayS(),-7);let reps=[];const done=new Set();
+  try{reps=(await repCol().where('date','>=',from).get()).docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.status==='sent')}catch(e){}
+  try{(await psugCol().where('t','>=',Date.now()-20*864e5).get()).docs.forEach(d=>done.add(d.id))}catch(e){}
+  SUGR=[];for(const r of reps)for(const [c,e] of Object.entries(r.villas||{}))if(ROOF[c]&&!done.has(`${r.id}_${c}`))SUGR.push({id:`${r.id}_${c}`,c,cid:r.cid,date:r.date,e});
+  sugFilter();if(SECTION==='prog')renderProg();if(SECTION==='home')renderHome();return SUGS}
+let SUGR=[];
+/* keep only what is still ahead of the current progress */
+function sugFilter(){const out=[];for(const x of SUGR){const c=x.c,its=[];
+    for(const [n,i] of Object.entries(x.e.items||{}))for(const k of repKeys(n)){if(naOf(c).includes(k)||its.some(y=>y.k===k))continue;const cur=iVal(c,k);const pv=i.pct!==''&&i.pct!=null&&!isNaN(+i.pct)?Math.min(100,Math.round(+i.pct/5)*5):null;
+      if(pv!=null?pv>cur:cur<100)its.push({k,n,cur,pv,w:+i.w||0})}
+    if(its.length)out.push({id:x.id,c,cid:x.cid,date:x.date,its,note:x.e.note||''})}
+  SUGS=out.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:+villaNo(a.c)-+villaNo(b.c));return SUGS}
+function sugPanel(){if(!canProg()){toast('هذا القسم للمسؤولين عن تحديث الموقف.');return}
+  dlg(`<h3>💡 اقتراحات من تقارير المقاولين (${SUGS.length})</h3><p class="q">قرأ البرنامج الفلل والبنود من تقارير المقاولين خلال آخر 7 أيام. اضغط «اعتماد» لمراجعة النسب وحفظها، أو «تجاهل». لا يتحدّث الموقف إلا بعد اعتماد مهندس من تام.</p>
+    ${SUGS.length?SUGS.slice(0,80).map(s=>`<div class="sugc"><div class="pth">${coBadge(s.cid,26)} <b>فيلا ${esc(villaNo(s.c))}</b><small>${esc(coName(s.cid))} · ${dayLabel(s.date)}</small></div>
+      ${s.its.map(i=>`<div class="sline">• ${esc(PIT[i.k])}: ${i.pv!=null?`<b>${i.cur}% ← ${i.pv}%</b>`:`الحالي <b>${i.cur}%</b> — عمل بدون نسبة`}${i.w?` · 👷 ${i.w}`:''} <small class="q">(${esc(i.n)})</small></div>`).join('')}${s.note?`<p class="q">📝 ${esc(s.note)}</p>`:''}
+      <div class="row" style="margin:6px 0 0"><button class="btn sm" data-sa="${esc(s.id)}">✓ اعتماد</button><button class="btn g sm" data-sx="${esc(s.id)}" data-cfm="تجاهل اقتراح فيلا ${esc(villaNo(s.c))}">تجاهل</button></div></div>`).join(''):'<div class="empty">لا توجد اقتراحات جديدة ✓</div>'}
+    <div class="row"><span class="sp"></span><button class="btn g" id="sgX">إغلاق</button></div>`);
+  $('#sgX').onclick=close;
+  $('#box').querySelectorAll('[data-sa]').forEach(b=>b.onclick=()=>{const s=SUGS.find(x=>x.id===b.dataset.sa);if(!s)return;const vals={},hl=[];s.its.forEach(i=>{if(i.pv!=null)vals[i.k]=i.pv;hl.push(i.k)});progEdit([s.c],{vals,hl,sug:s.id})});
+  $('#box').querySelectorAll('[data-sx]').forEach(b=>b.onclick=async()=>{try{await fsCommit(psugCol().doc(b.dataset.sx).set({st:'x',by:ME,t:Date.now()}));SUGR=SUGR.filter(x=>x.id!==b.dataset.sx);sugFilter();sugPanel();renderHome();toast('تم تجاهل الاقتراح.')}catch(e){toast('تعذّر: '+(e.code||e.message))}})}
+
+/* ---------- weather alert for insulation and foam works ---------- */
+async function wxCheck(){if(WX&&WX.d===todayS())return WX;try{const j=await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=21.42&longitude=39.83&daily=precipitation_sum,precipitation_probability_max,temperature_2m_max,wind_speed_10m_max&timezone=Asia%2FRiyadh&forecast_days=3')).json();
+    const d=j.daily;const days=d.time.map((t,i)=>({d:t,p:+d.precipitation_probability_max[i]||0,mm:+d.precipitation_sum[i]||0,tx:+d.temperature_2m_max[i]||0,ws:+d.wind_speed_10m_max[i]||0}));
+    const risk=days.map(x=>{const r=[];if(x.p>=40||x.mm>=1)r.push(`أمطار متوقعة (${x.p}%${x.mm?` · ${r1(x.mm)} مم`:''})`);if(x.tx>=45)r.push(`حرارة ${Math.round(x.tx)}°`);if(x.ws>=40)r.push(`رياح ${Math.round(x.ws)} كم/س`);return {...x,r}}).filter(x=>x.r.length);
+    WX={d:todayS(),days,risk}}catch(e){WX={d:todayS(),days:[],risk:[],err:1}}
+  wxAlert();if(SECTION==='prog')renderProg();if(SECTION==='home')renderHome();return WX}
+const wxVillas=()=>Object.keys(ROOF||{}).filter(c=>(!progMine||ROOF[c].co===progMine)&&[3,4].includes(vStage(c)));
+function wxText(){if(!WX||!WX.risk.length||!ROOF)return '';const vs=wxVillas();if(!vs.length)return '';const r=WX.risk[0];return `${r.d===todayS()?'اليوم':r.d===addD(todayS(),1)?'غداً':dayLabel(r.d)}: ${r.r.join('، ')} — يُنصح بتأجيل أعمال العزل والرغوية في ${vs.length} فيلا`}
+function wxAlert(){const s=wxText();if(!s||lsGet('snag5_wx')===todayS())return;if(!(canProg()||!isTeam()))return;lsSet('snag5_wx',todayS());notify('🌧 تنبيه الطقس — أعمال العزل والرغوية',s,{rep:'wx'})}
+function wxPanel(){const vs=wxVillas();
+  dlg(`<h3>🌧 تنبيه الطقس — أعمال العزل والرغوية</h3>${WX&&WX.days.length?`<div class="ptwrap"><table class="wtab pcmp"><tr><th>اليوم</th><th>احتمال المطر</th><th>كمية المطر</th><th>العظمى</th><th>الرياح</th></tr>${WX.days.map(d=>`<tr class="${WX.risk.some(r=>r.d===d.d)?'ovr':''}"><td>${dayLabel(d.d)}</td><td>${d.p}%</td><td>${r1(d.mm)} مم</td><td>${Math.round(d.tx)}°</td><td>${Math.round(d.ws)} كم/س</td></tr>`).join('')}</table></div>`:'<p class="q">تعذّر تحميل توقعات الطقس.</p>'}
+    <p class="q">${wxText()||'لا توجد مخاطر طقس على أعمال العزل والرغوية خلال اليومين القادمين ✓'}</p>
+    ${vs.length?`<div class="sumsec"><b>فلل في مرحلة الميول والرغوية (${vs.filter(c=>vStage(c)===3).length})</b><div>${chips(vs.filter(c=>vStage(c)===3))}</div><b>فلل في مرحلة العزل (${vs.filter(c=>vStage(c)===4).length})</b><div>${chips(vs.filter(c=>vStage(c)===4))}</div></div>`:''}
+    <p class="q" style="font-size:12px">المصدر: Open-Meteo — توقعات مكة المكرمة.</p><div class="row"><span class="sp"></span><button class="btn g" id="wxX">إغلاق</button></div>`);$('#wxX').onclick=close}
+
+/* ---------- "my tasks today" on the home screen ---------- */
+function renderTasks(){const el=$('#hTask');if(!el)return;if(!USER){el.innerHTML='';return}const T=[],t=todayS(),fr=parseD(t).getDay()===5;const A=ROOF&&Object.keys(PROG).length?aggr():null;
+  if(ROLE()==='contractor'){const r=REPS[repId(t,myCo())];if(!fr&&!(r&&r.status==='sent'))T.push(['🏗','أرسل تقرير اليوم'+(new Date().getHours()<DEADLINE?' قبل الساعة 10:00':' (انقضى الموعد)'),'rep']);
+    if(A&&A.late)T.push(['⏱',`${A.late} فيلا متأخرة عن الجدول الزمني`,'late']);const dw=A?dueWeek().length:0;if(dw)T.push(['📅',`${dw} مرحلة مطلوب إنهاؤها خلال الأسبوع`,'wk'])}
+  else{if(isAdmin()&&REQ)T.push(['👥',`${REQ} طلب حساب بانتظار الاعتماد`,'users']);if(canProg()&&SUGS.length)T.push(['💡',`${SUGS.length} اقتراح من تقارير المقاولين بانتظار الاعتماد`,'sug']);
+    if(A&&A.late)T.push(['⏱',`${A.late} فيلا متأخرة عن الجدول الزمني`,'late']);if(A&&A.flags&&canProg())T.push(['⚠',`${A.flags} فيلا تحتاج متابعة في تسلسل المراحل`,'flag']);
+    if(!fr&&new Date().getHours()>=DEADLINE){const act=Object.values(COS).filter(c=>c.active!==false),sent=Object.values(REPS).filter(r=>r.date===t&&r.status==='sent');if(act.length>sent.length)T.push(['🏗',`${act.length-sent.length} مقاول لم يُرسل تقرير اليوم`,'rep'])}
+    let open=0;for(const r of Object.values(REC||{}))for(const p of [1,2])for(const m of ((r.p||{})[p]||{}).marks||[])if((m.st||'o')!=='c')open++;if(open)T.push(['📍',`${open} ملاحظة Snag مفتوحة`,'snag']);
+    if(finOk()){const due=PAYS.filter(p=>!p.paid&&p.d<=t);if(due.length)T.push(['💰',`${due.length} دفعة مستحقة`,'pay'])}}
+  const wx=wxText();if(wx)T.push(['🌧',wx,'wx']);
+  el.innerHTML=`<div class="tasks"><div class="dh"><b>📋 مهامي النهارده</b><small>${dayLabel(t)}</small></div>${T.length?T.map(([i,s,g])=>`<button class="tk" data-tk="${g}"><span>${i}</span><b>${esc(s)}</b><em>←</em></button>`).join(''):'<p class="q" style="margin:4px 0">لا توجد مهام عاجلة اليوم ✓</p>'}</div>`;
+  el.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>taskGo(b.dataset.tk))}
+function taskGo(g){if(g==='rep')nav('rep');else if(g==='late'){progLate=true;nav('prog')}else if(g==='flag'){progFlag=true;nav('prog')}else if(g==='wk')progPlan('wk');else if(g==='users')usersPanel();else if(g==='sug')sugPanel();
+  else if(g==='snag'){const pb=$('#phase [data-p="1"]');if(pb&&phase!==1)pb.click();nav('snag')}else if(g==='pay')payPanel();else if(g==='wx')wxPanel()}
+
+/* ---------- home-screen widget (Android): the figures are kept for the native widget ---------- */
+function widgetPush(){try{const Pf=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Preferences;if(!Pf||!ROOF||!Object.keys(PROG).length)return;const a=aggr(),pl=plannedOf(a.cs);
+  const v=JSON.stringify({pct:r1(a.pct),pl:r1(pl),late:a.late,flags:a.flags,done:a.done,n:a.n,co:progMine?PCOS[progMine]:'',t:`${shortD(todayS())} ${hm(Date.now())}`});
+  if(v===widgetPush.v)return;widgetPush.v=v;Pf.set({key:'w_prog',value:v}).catch(()=>{})}catch(e){}}
+
+/* ---------- periodic: weekly report (Thursday) and monthly report (1st) ---------- */
+function progTick(){if(!ROOF||!Object.keys(PROG).length||!USER)return;const now=new Date(),t=todayS(),h=now.getHours();
+  if(isAdmin()&&now.getDay()===4&&h>=WEEKLY_H){const ws=weekStart(t);if(lsGet('snag5_pweek')!==ws){lsSet('snag5_pweek',ws);notify('📋 التقرير الأسبوعي للموقف التنفيذي','ملخص الأسبوع جاهز: الإنجاز والمراحل المكتملة والمتأخر ومقارنة المقاولين. اضغط للعرض.',{rep:'pweek'})}}
+  if(now.getDate()===1&&h>=9&&(isAdmin()||!isTeam())){const ym=t.slice(0,7);if(lsGet('snag5_pmon')!==ym){lsSet('snag5_pmon',ym);notify('📅 التقرير الشهري للموقف التنفيذي',`تقرير شهر ${monthLabel(addD(t,-1))} جاهز. اضغط للعرض.`,{rep:'pmon'})}}}
+setInterval(()=>{try{progTick()}catch(e){}},60000);
+Object.assign(window,{progShot,progPlan,repsRange,coRating,weekData,progWeekly,monthData,progMonthly,deckRun,progDeck,loadSugs,wxCheck});
+window.__px={get PROG(){return PROG},get SUGS(){return SUGS},set:o=>{if('cmp' in o)progCmp=o.cmp;if('by' in o)progBy=o.by;if('co' in o)progCo=o.co;if('day' in o)progDay=o.day}};
+
+/* ================= confirm every change before it is saved ================= */
+const CFM_SEL=['#cOk','#cfOk','#eOk','#gOk','#ivOk','#mOk','#peOk','#pgOk','#ppOk','#wOk','#paOk','#nOk','#ivDel','#peDel','#eDel','#mDel','#pyI','#rCopy','#cLx',
+  'button[data-on]','button[data-off]','[data-pw]','[data-rqx]','[data-coff]','[data-cnew]','[data-pp]','#mSt [data-st]','[data-cfm]'].join(',');
+function cfmText(b){const ttl=(($('#box h3')||{}).textContent||'').trim();const lab=(b.dataset.cfm||b.textContent||'').trim();let det='';
+  try{if(b.id==='pgOk'){const L=[];$('#box').querySelectorAll('.prow').forEach(rw=>{const ck=rw.querySelector('[data-on]'),rg=rw.querySelector('[data-r]'),nb=rw.querySelector('[data-na]');const nm=rw.querySelector('b').textContent;
+        if(ck&&!ck.checked)return;const v=+rg.value,o=+(rg.dataset.o||0);if(nb&&nb.checked!==(rg.dataset.na==='1'))L.push(`${nm}: ${nb.checked?'لا ينطبق':'إلغاء «لا ينطبق»'}`);else if(ck||v!==o)L.push(`${nm}: ${ck?'':o+'% ← '}${v}%`)});
+      det=L.length?'<ul>'+L.map(s=>`<li>${esc(s)}</li>`).join('')+'</ul>':'<p>لا توجد تغييرات.</p>'}
+    else if(b.id==='ppOk'||b.id==='paOk'){const n=[...$('#box').querySelectorAll('input[type=checkbox]')].filter(i=>i.checked).map(i=>i.closest('label').textContent.trim());det=`<p>${n.length?'المحددون: '+n.map(esc).join('، '):'لن يكون لأي عضو صلاحية.'}</p>`}
+    else if(b.matches('#mSt [data-st]'))det=`<p>تغيير حالة الملاحظة إلى: <b>${esc(lab)}</b></p>`;
+    else{const row=b.closest('.urow,.payr,.coc2,.sugc,.rco,div');const nm=row&&row.querySelector('b');if(nm&&nm.textContent.trim()!==lab)det=`<p>${esc(nm.textContent.trim())}</p>`}}catch(e){}
+  return `<p><b>${esc(lab)}</b>${ttl?` — ${esc(ttl)}`:''}</p>${det}<p class="q">هل تؤكد حفظ هذا التعديل؟</p>`}
+function cfmAsk(html){return new Promise(res=>{let o=$('#cfm');if(!o){o=document.createElement('div');o.id='cfm';document.body.appendChild(o)}
+  o.innerHTML=`<div class="cfmb"><h3>✔ تأكيد التعديل</h3><div class="cfmt">${html}</div><div class="row"><button class="btn" id="cfY">✓ تأكيد</button><span class="sp"></span><button class="btn g" id="cfN">تراجع</button></div></div>`;o.classList.add('on');
+  const done=v=>{o.classList.remove('on');res(v)};$('#cfY').onclick=()=>done(true);$('#cfN').onclick=()=>done(false)})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(CFM_SEL);if(!b||b._cfm||b.disabled)return;
+  if(b.id==='mDel'&&!b.dataset.c)return;if(b.matches('#mSt [data-st]')&&b.classList.contains('on'))return;
+  e.preventDefault();e.stopImmediatePropagation();cfmAsk(cfmText(b)).then(ok=>{if(!ok)return;b._cfm=1;try{b.click()}finally{b._cfm=0}})},true);
+
+function progExtras(A){let h='';const wx=wxText();if(wx&&!progDay)h+=`<div class="pwarn" style="cursor:pointer" data-wx>🌧 ${esc(wx)} — اضغط للتفاصيل</div>`;
+  if(progDay)h+=`<div class="pinfo">🕓 تعرض موقف يوم ${dayLabel(progDay)} — ليس الموقف الحالي.</div>`;
+  if(progCmp){const cm=cmpMap();let a0=0,adv=0,stg=0;A.cs.forEach(c=>{const o=cm[c]||[0,0];a0+=o[0];if(vPct(c)>o[0]+0.05)adv++;stg+=Math.max(0,vStage(c)-o[1])});a0=A.n?a0/A.n:0;const d=A.pct-a0;
+    h+=`<div class="pok">📊 من ${dayLabel(progCmp)} إلى ${progDay?dayLabel(progDay):'اليوم'}: الإنجاز ${r1(a0)}% ← ${r1(A.pct)}% (${d>=0?'+':''}${r1(d)}%) · <b>${adv}</b> فيلا تقدّمت (بإطار أزرق) · <b>${stg}</b> مرحلة اكتملت</div>`}
+  if(progBy==='late'){const cnt=[0,0,0,0,0];A.cs.forEach(c=>cnt[lateIdx(c)]++);h+=`<div class="plat">${LATEC.map((L,i)=>`<span><i style="background:${L[0]}"></i>${L[2]}: <b>${cnt[i]}</b></span>`).join('')}</div>`}
+  return h}
 /* ---------- offline-aware writes ---------- */
 async function fsCommit(p){if(navigator.onLine){await p;return}offlineQueued();p.catch(()=>{})}
 function offlineQueued(){setWarn('📴 لا يوجد اتصال بالإنترنت — حُفظ التحديث على الجهاز، وسيُرفع تلقائياً عند عودة الاتصال.');
@@ -1943,6 +2320,7 @@ async function progCompare(){dlg('<h3>⚖️ مقارنة المقاولين</h3
   const K=Object.keys(PCO);const D2=K.map(k=>{const a=aggr(c=>ROOF[c].co===k);const prev=old&&old.co&&old.co[k]!=null?old.co[k]:null;
     const rs=reps.filter(r=>pcoOf(r.cid)===k&&r.status==='sent');const days=new Set(rs.map(r=>r.date)).size;
     return {k,a,speed:prev==null?null:a.pct-prev,late:rs.filter(r=>r.late).length,sent:rs.length,days}});
+  for(const d of D2){d.fc=coForecast(c=>ROOF[c].co===d.k);d.rt=await coRating(d.k,monthStart(t),t)}
   const best=(f,hi=true)=>{const v=D2.map(f).filter(x=>x!=null);if(v.length<2)return null;return hi?Math.max(...v):Math.min(...v)};
   const row=(lab,f,fmt,hi=true)=>{const b=best(f,hi);return `<tr><td>${lab}</td>${D2.map(d=>{const v=f(d);return `<td class="${v!=null&&v===b?'win':''}">${v==null?'—':fmt(v)}</td>`}).join('')}</tr>`};
   $('#box').innerHTML=`<h3>⚖️ مقارنة المقاولين</h3><p class="q">حتى ${dayLabel(t)} · الأفضل في كل بند مميَّز باللون الأخضر.</p>
@@ -1956,11 +2334,13 @@ async function progCompare(){dlg('<h3>⚖️ مقارنة المقاولين</h3
     ${row('نسبة الأسطح المنتهية',d=>r1(d.a.done/Math.max(1,d.a.n)*100),v=>v+'%')}
     ${row('تحتاج متابعة',d=>d.a.flags,v=>v,false)}
     ${durOn()?row('فلل متأخرة',d=>d.a.late,v=>v,false):''}
+    ${row('التوقع لانتهاء الأعمال',d=>d.fc.enough&&d.fc.eta?dN(d.fc.eta):null,v=>shortD(dstr(new Date(v*864e5))),false)}
+    ${row('التقييم الشهري (من 100)',d=>Math.round(d.rt.tot),v=>v+' — '+(v>=85?'ممتاز':v>=75?'جيد جداً':v>=65?'جيد':v>=50?'مقبول':'ضعيف'))}
     ${row('تقارير يومية مرسلة (7 أيام)',d=>d.sent,v=>v)}
     ${row('تقارير متأخرة (7 أيام)',d=>d.late,v=>v,false)}
     ${PSTG.map((s,i)=>`<tr class="sub"><td>في مرحلة: ${s.t}</td>${D2.map(d=>`<td>${d.a.cnt[i]}</td>`).join('')}</tr>`).join('')}
-    </table></div>${D2.some(d=>d.speed==null)?'<p class="q">يظهر «التقدّم خلال آخر 7 أيام» بعد مرور أسبوع على تسجيل الموقف اليومي.</p>':''}
-    <div class="row"><span class="sp"></span><button class="btn g" id="cmX">إغلاق</button></div>`;$('#cmX').onclick=close}
+    </table></div><div class="row" style="margin:6px 0">${D2.map(d=>`<button class="btn g sm" data-rt="${d.k}">⭐ تفاصيل تقييم ${PCOS[d.k]}</button>`).join('')}</div>${D2.some(d=>d.speed==null)?'<p class="q">يظهر «التقدّم خلال آخر 7 أيام» بعد مرور أسبوع على تسجيل الموقف اليومي.</p>':''}
+    <div class="row"><span class="sp"></span><button class="btn g" id="cmX">إغلاق</button></div>`;$('#cmX').onclick=close;$('#box').querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>progMonthly(b.dataset.rt,t.slice(0,7)))}
 
 /* ---------- morning summary (yesterday) ---------- */
 async function morningSummary(day){day=day||addD(todayS(),-1);dlg(`<h3>☀️ ملخص ${dayLabel(day)}</h3><p class="q">جارٍ التجهيز…</p>`);
