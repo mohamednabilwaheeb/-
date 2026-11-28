@@ -36,6 +36,10 @@ service cloud.firestore {
         || (signedIn() && request.resource.data.k in ['verify', 'change'] && request.resource.data.uid == request.auth.uid
              && request.resource.data.keys().hasOnly(['k', 'uid', 'to', 't', 'status'])));
     }
+    // Contractor payments — the admin only
+    match /{col}/{id} {
+      allow read, write: if (col == 'pay' || col == 't_pay') && isAdmin();
+    }
     // Server status (weekly backup etc.)
     match /sys/{id} {
       allow read: if isAdmin();

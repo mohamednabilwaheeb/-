@@ -233,6 +233,7 @@ details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.b
 .pmx th.v{writing-mode:vertical-rl;transform:rotate(180deg);height:96px;font-size:11px}.pmx td{text-align:center;min-width:26px}.pmx td.na{background:#f3f4f6;color:#9ca3af}
 .gd{border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--card)}.gd summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14.5px;list-style:none;display:flex;gap:8px;align-items:center}.gd summary::-webkit-details-marker{display:none}.gd summary:after{content:'‹';margin-inline-start:auto;transition:.2s;color:var(--mute)}.gd[open] summary:after{transform:rotate(-90deg)}
 .gd>div{padding:0 14px 10px;font-size:13.5px;line-height:1.85}.gd ol,.gd ul{padding-inline-start:18px;margin:4px 0}.gd li{margin:3px 0}.gdh{font-weight:700;color:var(--acc);margin:12px 2px 4px;font-size:13px}
+.payg{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}.paygh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.paygh img{height:24px}.payr{display:grid;grid-template-columns:1fr auto;gap:4px 8px;border-top:1px dashed var(--line);padding:6px 0;font-size:13px}.payr small{display:block;color:var(--mute);font-size:11.5px}.paya{text-align:left}.paya .st{display:block;margin-top:2px}
 .dash{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.dh b{font-size:16px}.dh small{color:var(--mute);font-size:12px}
 .dg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.dt{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:right;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;font:inherit;color:var(--ink);cursor:pointer}
 .dt span{grid-row:1/4;font-size:20px}.dt small{color:var(--mute);font-size:11.5px}.dt b{font-size:18px;line-height:1.2}.dt em{font-style:normal;font-size:10.5px;color:var(--mute)}.dt.tg b{color:#15803d}.dt.tr{border-color:#fca5a5}.dt.tr b{color:#dc2626}.dt.to b{color:#ea580c}
@@ -661,7 +662,7 @@ function afterProfile(){if(!USER)return;ME=(PROFILE&&PROFILE.name)||USER.email.s
   if(isAdmin()||(PROFILE&&PROFILE.approved)){
     if(PROFILE&&PROFILE.mustChange){stopSync();showAuth('newpw');return}
     const wasLocked=$('#auth').classList.contains('on');hideAuth();
-    if(ROLE()==='contractor'){startRepBase();scheduleReminders()}else{startSync();startAct();startReq();startRepBase();startTeamWatch();startProg();scheduleMorning()}
+    if(ROLE()==='contractor'){startRepBase();scheduleReminders()}else{startSync();startAct();startReq();startRepBase();startTeamWatch();startProg();scheduleMorning();startPay()}
     if(!navDone){navDone=true;if(!(cur&&$('#vVilla').classList.contains('on')))nav(ROLE()==='contractor'?'rep':'home')}
     accountChecks();setTimeout(()=>{if(!$('#dlg').classList.contains('on'))showWhatsNew()},3500);if(wasLocked)toast(greet(),3500)}
   else{stopSync();showAuth(PROFILE&&PROFILE.disabled?'disabled':'pending')}}
@@ -1234,7 +1235,7 @@ function stopRep(){[unsubCo,unsubW,unsubRep,unsubToday].forEach(u=>u&&u());unsub
 function notify(title,body,extra){toast(body,6000);
   try{const L=LN();if(L&&notifReady){L.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title,body,extra:extra||{},smallIcon:'ic_stat_notify'}]}).catch(()=>{});return}
     if(!NATIVE_APP&&'Notification' in window&&Notification.permission==='granted'&&document.hidden){const n=new Notification(title,{body,icon:'img/icon-192.png'});n.onclick=()=>{window.focus();if(extra&&extra.rep)openFromNotif(extra)}}}catch(e){}}
-function openFromNotif(x){if(x.rep==='sum'){morningSummary();return}if(x.rep==='late'){progLate=true;nav('prog');return}nav('rep');if(x.rep==='week')weeklyPanel();else if(x.rep==='month')monthlyPanel()}
+function openFromNotif(x){if(x.rep==='sum'){morningSummary();return}if(x.rep==='pay'){payPanel();return}if(x.rep==='late'){progLate=true;nav('prog');return}nav('rep');if(x.rep==='week')weeklyPanel();else if(x.rep==='month')monthlyPanel()}
 function startTeamWatch(){if(unsubToday||!FS||!isTeam())return;let first=true;const seen=new Set();
   unsubToday=repCol().where('date','==',todayS()).onSnapshot(s=>{const now=Date.now();
     s.docs.forEach(d=>{const r=d.data();if(r.status!=='sent')return;if(seen.has(d.id))return;seen.add(d.id);if(first)return;
@@ -1643,7 +1644,7 @@ async function startProg(){if(unsubProg||!FS)return;await loadRoof();
   unsubProg=q.onSnapshot(s=>{PROG={};s.docs.forEach(d=>PROG[d.id]=d.data());if(first){first=false;maybeSeed();lateAlert()}if(SECTION==='prog')renderProg();if(SECTION==='home')renderHome()},e=>{if(SECTION==='prog')toast('تعذّر تحميل الموقف التنفيذي: '+(e.code||''),3500)});
   unsubPcfg=FS.collection(C('pcfg')).doc('main').onSnapshot(s=>{if(s.exists)setPcfg(s.data());if(SECTION==='prog')renderProg()},()=>{})}
 function setPcfg(x){const w={...DEFW};if(x.w)for(const s of PSTG)if(x.w[s.k]!=null)w[s.k]=+x.w[s.k];PCFG={w,start:x.start||PCFG.start,days:+x.days||PCFG.days,editors:Array.isArray(x.editors)?x.editors:[],base:x.base||'',dur:x.dur||{}}}
-function stopProg(){[unsubProg,unsubPcfg].forEach(u=>u&&u());unsubProg=unsubPcfg=null;PROG={};progMine=''}
+function stopProg(){[unsubProg,unsubPcfg,unsubPay].forEach(u=>u&&u());unsubPay=null;PAYS=[];unsubProg=unsubPcfg=null;PROG={};progMine=''}
 const BASE_D='2026-11-28',BASE_V='2026-11-28b';
 async function maybeSeed(){if(!canProg()||PCFG.base===BASE_V)return;try{await seedBase(false)}catch(e){}}
 async function seedBase(ask){if(ask&&!confirm('سيُستبدل الموقف الحالي لجميع الفلل بموقف لوحتي 28/11/2026. هل تريد المتابعة؟'))return;
@@ -1986,19 +1987,56 @@ async function renderDash(){const el=$('#hDash');if(!el)return;if(!isAdmin()||!R
   el.innerHTML=`<div class="dash"><div class="dh"><b>لوحة المتابعة</b><small>${dayLabel(t)}</small></div><div class="dg">
     ${tile('📊','إنجاز الأسطح',r1(A.pct)+'%',`المخطط ${r1(pl)}% · ${dv>=0?'متقدم':'متأخر'} ${r1(Math.abs(dv))}%`,'prog',dv<0?'tr':'tg')}
     ${tile('🏠','أسطح منتهية',`${A.done}/${A.n}`,`تحتاج متابعة: ${A.flags}`,'prog',A.flags?'to':'')}
-    ${durOn()?tile('⏱','فلل متأخرة',A.late,'عن مدد المراحل','late',A.late?'tr':''):''}
+    ${durOn()?tile('⏱','فلل متأخرة',A.late,SCHED?'عن الجدول الزمني':'عن مدد المراحل','late',A.late?'tr':''):''}
     ${tile('🏗','تقارير اليوم',fr?'—':`${sent.length}/${act.length}`,fr?'الجمعة':(after&&sent.length<act.length?`لم يُرسل ${act.length-sent.length} ⏰`:'الموعد 10:00 صباحاً'),'rep',!fr&&after&&sent.length<act.length?'tr':'')}
     ${tile('📍','ملاحظات Snag مفتوحة',open,'','snag',open?'to':'')}
     ${tile('👥','طلبات الحسابات',REQ||0,'','users',REQ?'to':'')}
+    ${(()=>{const t=todayS(),due=PAYS.filter(p=>!p.paid&&p.d<=t),nx=PAYS.find(p=>!p.paid&&p.d>t);return tile('💰','دفعات المقاولين',due.length?`${due.length} مستحقة`:nx?shortD(nx.d):(PAYS.length?'—':'استيراد'),due.length?fmtSAR(due.reduce((a,p)=>a+(+p.amt||0),0)):nx?`القادمة: ${fmtSAR(nx.amt)}`:'','pay',due.length?'tr':'')})()}
     ${tile('☀️','ملخص الأمس','عرض','','sum','')}${tile('⚖️','مقارنة المقاولين','عرض','','cmp','')}</div><div id="dBk"></div></div>`;
   FS.collection('sys').doc('backup').get().then(d=>{const x=d.exists?d.data():{},bk=$('#dBk');if(!bk)return;
     if(x.status==='unverified')bk.innerHTML=`<div class="pwarn" style="cursor:pointer" id="dBkM">✉️ لم تُرسَل النسخة الاحتياطية الأسبوعية لأن بريدك الإلكتروني غير مؤكَّد. اضغط هنا لإضافة بريدك وتأكيده.</div>`;
     else if(x.status==='sent')bk.innerHTML=`<p class="q" style="margin:8px 0 0">💾 آخر نسخة احتياطية أُرسلت إلى <span dir="ltr">${esc(x.to||'')}</span> — ${new Date(x.t).toLocaleDateString('en-GB')}</p>`;
     if($('#dBkM'))$('#dBkM').onclick=()=>emailPrompt()}).catch(()=>{});
   el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='prog')nav('prog');else if(g==='late'){progLate=true;nav('prog')}else if(g==='rep')nav('rep');
-    else if(g==='snag'){const pb=$('#phase [data-p="1"]');if(pb&&phase!==1)pb.click();nav('snag')}else if(g==='users')usersPanel();else if(g==='sum')morningSummary();else if(g==='cmp')progCompare()})}
+    else if(g==='snag'){const pb=$('#phase [data-p="1"]');if(pb&&phase!==1)pb.click();nav('snag')}else if(g==='users')usersPanel();else if(g==='sum')morningSummary();else if(g==='pay')payPanel();else if(g==='cmp')progCompare()})}
 
-window.__progX={cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,seedBase,get PROG(){return PROG},aggr};
+/* ---------- contractor payments (admin only; data kept in Firestore, readable by the admin only) ---------- */
+const PAYENC={"s": "6CuPA6wrCJ3S+MgoTCQLsw==", "i": "GalgqqFYkN1abNBQ", "c": "ThTVW+zkv4ZzDdFe8Mmg91psLAR9SL47A/gbVQwz7jAcKWfYB8Ph84qpsFDrrUP56WNqj8IFoLUpeK04YuVoBBdzNkAzNwU6HGJICnr7XVUAk/G0SW2mRPYZnwfCa64pEtCMq4+uOrm4FP96+T2whob8dWcVJUQidtduyuq4OmNPFCuy7YU85xhk45mppvU9lzVa2mxupQUGTxYSAtgqTpEtQZ+jkTTsyCqlyWkDKaVBSUdOaGDviC+ishMWHIf2zpTEMVLNrcxpjUZ8TXd2yUv41izWGTwgprPrP7mPvgnhGFZJN4wO+74N6JLY4X6kgq02TseS+n8WX69ym5k4YTqf/lmvf0jnwhoqD3UG3fbtWmjyRy6q4MI5INQW6DzI6Bl4qfs2vV7/jDKIl5IPc30y7M89HXQeMktV4Vg1Zzu2Uz81jXyDdt5eoPpOKrwXJkHw0sApmiXDuoguBBLUUSkB+UD/gJOqPYu9tTMfVZ3rF2MpnT58fpTHf0rAihk0BMHGOwmz1FUjqe1LDXKN41C2YzaCAS5M5a50uYiZBXstglM8I9d/uSgSBMEROmyilCcdEyF8EqASBAOBLULJN+IE9c658QlwNPNCfr/it9T9slAidlYVDCcD4pI3t2d41nE552EQuSTRHq1u9vvZyZrXcbKL/w/QXIVau9SXj7VdcBWYfycmwhWei/NEyM294hByf9KRD8XhEL1WrxSFm8+zoFE+HxUxWFMvdsf/a0tozlp9XlLXfEhWoG+L1U2b3xVhTq+MGX+ze7JDdK/RviBY0lphxo/OC+sdPJBNrEduLvLerglGrvfFvHcEaXlFXYrwjLDCnoe2aoKikj9uNZZ3KIroco6aXGootKIp/WLc7FU6+ceZdBPyt5It6rGi4veHMrgdbWN139lwIRxYIXbXqXUNScEqJL8vLDiFTOC5NZ2SB2OpNu6X4BAxrFa9dgWR4KxOfAEYCe6mRsVF2wn9Me6D8eeAX5bppXW/MG9ALe1hyuiNOcg4vcrG8Xr2uYejrKh33ARxKche3yG2Tb0lKM4iI871TtYWpkPydexjL8AsnUP76HB79CDAICHRY0FVy8qXjbZvWkQTk6ytNYy4phGDm4GISzcY00b3yL2zAG9KJXYQFz8nNHGgIInrCEBfSSUv19yxsX+Gt1OnyFn9rRJkgeFdu5Gv+hYZYdGIFQcSeSD6sq8iEEh+ueeWTIcpPjgCcr8e/91umSpbvOSQAiqBAaDNayY+oLwpA44DCVZgURZNizbsSrMrYxmSjp+nButFB8u8IkDp0BwEmvNvdz3b3b+/5o+8hjbFzxl7vCQvO4o9XYvOn1xJrvsv/t8dt4Nj+nVyn4AftCwIU6CCE0k4iDEsYp1rIjp+3P7W+ql8UzU13FlBjmmjLWfZG0jiaPy5UWeed4866QEeR2mvvhSnF+nEiLpeQ/XAbkkgT0zmYGczI2NEqh4icWtAUIORcONXkP4S+ne7KOkNOUCijsJ71vEMv+0nYgFdX6hC7NHPWdTRCdrSYMilt6ghaoYnkkK5G6RwZ+n37M0Z2tDxAtJaJN2huQviXE/NoNkybHdF7cMyjykaSnjLnQbxpkbV2wKEVRbdBUzfLtCEuFIdFO3xdGfsLB1lnU9B7lgYfSvpEo5sDQA1lz7/8L7KP6dcPaWzpMz4UrUjdFyqxEhwT1siFpYJdD3mXbVyHfobHEVUEtlMN/82zAXNRGzJ38CLCAr7CwNk433LCmz+YxcfrQPPFCkszYZ7kFKVnKHz0sACg7dyC/OKuM6skot1yBFbntIxpfuXE/o7xiWnvFoEx8hC2yEFAncWFLbwTTP9lewfS/dLvXWsE/i+tMLZeC7RiAPAU2ajan1tT3p7ck03b6IE1yzei5nRMjBSWkM6H3Pe3Ru6rtgTYWtKqCZx403sT3FFrf9mUI+4NkUElm0F3xQs6h/HD8nIvQ=="};
+let PAYS=[],unsubPay=null;
+const payCol=()=>FS.collection(C('pay'));
+const fmtSAR=n=>Number(n||0).toLocaleString('en-US')+' ريال';
+function startPay(){if(unsubPay||!FS||!isAdmin())return;unsubPay=payCol().onSnapshot(s=>{PAYS=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.co<b.co?-1:1));if(SECTION==='home')renderDash();payAlert()},()=>{})}
+function payState(p){if(p.paid)return ['تم الصرف','ok'];const t=todayS();if(p.d<t)return ['متأخرة','bad'];if(p.d===t)return ['مستحقة اليوم','bad'];if(p.d<=addD(t,3))return ['خلال 3 أيام','wait'];return ['قادمة','']}
+function payAlert(){if(!isAdmin()||!PAYS.length||lsGet('snag5_pay')===todayS())return;const t=todayS(),soon=PAYS.filter(p=>!p.paid&&p.d<=addD(t,1));if(!soon.length)return;lsSet('snag5_pay',todayS());
+  notify('الدفعات — Dhahiat Sumou',`${soon.length} دفعة مستحقة ${soon.some(p=>p.d<t)?'أو متأخرة ':''}بإجمالي ${fmtSAR(soon.reduce((a,p)=>a+(+p.amt||0),0))}. اضغط للعرض.`,{rep:'pay'})}
+async function payImport(){const code=(prompt('أدخل رمز استيراد دفعات الجدول الزمني:')||'').trim().toUpperCase();if(!code)return;
+  try{const b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(PAYENC.s),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+    const list=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(PAYENC.i)},key,b(PAYENC.c))));
+    const bt=FS.batch();list.forEach((p,i)=>bt.set(payCol().doc(`${p.co}-${p.d}-${i}`),{...p,paid:false,src:'الجدول الزمني',by:ME,ts:Date.now()}));await bt.commit();toast(`تم استيراد ${list.length} دفعة ✓`,3000);setTimeout(payPanel,400)}
+  catch(e){toast(e&&e.code?'تعذّر الحفظ: '+e.code:'الرمز غير صحيح.',4000)}}
+function payPanel(){if(!isAdmin())return;const t=todayS();
+  const grp=k=>{const L=PAYS.filter(p=>p.co===k);if(!L.length)return '';const tot=L.reduce((a,p)=>a+(+p.amt||0),0),pd=L.filter(p=>p.paid).reduce((a,p)=>a+(+p.amt||0),0);
+    return `<div class="payg"><div class="paygh"><img src="${coMark(k)}" alt=""><b>${PCO[k]}</b>${L.some(p=>p.as)?'<span class="st wait">مفترضة</span>':''}</div>
+      <div class="pmeta"><span>الإجمالي: <b>${fmtSAR(tot)}</b></span><span>المصروف: <b>${fmtSAR(pd)}</b></span><span>المتبقي: <b>${fmtSAR(tot-pd)}</b></span></div>
+      ${L.map(p=>{const [st,cl]=payState(p);return `<div class="payr"><div><b>${esc(p.t)}</b><small>${dayLabel(p.d)}</small></div><div class="paya"><b>${fmtSAR(p.amt)}</b><span class="st ${cl}">${st}</span></div>
+        <div class="row" style="grid-column:1/-1;margin:0"><button class="btn g sm" data-pp="${esc(p.id)}">${p.paid?'↺ إلغاء الصرف':'✓ تم الصرف'}</button><button class="btn g sm" data-pe="${esc(p.id)}">تعديل</button></div></div>`}).join('')}</div>`};
+  const due=PAYS.filter(p=>!p.paid&&p.d<=t);
+  dlg(`<h3>💰 دفعات المقاولين</h3><p class="q">تظهر لمدير النظام فقط. ${due.length?`<b style="color:#dc2626">مستحقة الآن: ${due.length} دفعة بإجمالي ${fmtSAR(due.reduce((a,p)=>a+(+p.amt||0),0))}</b>`:''}</p>
+    ${PAYS.length?Object.keys(PCO).map(grp).join(''):'<div class="empty">لا توجد دفعات مسجلة بعد.</div><button class="btn" id="pyI" style="width:100%">📥 استيراد دفعات الجدول الزمني</button>'}
+    <div class="row"><button class="btn g" id="pyA">+ إضافة دفعة</button><span class="sp"></span><button class="btn g" id="pyX">إغلاق</button></div>`);
+  $('#pyX').onclick=close;$('#pyA').onclick=()=>payEdit(null);if($('#pyI'))$('#pyI').onclick=payImport;
+  $('#box').querySelectorAll('[data-pp]').forEach(b=>b.onclick=async()=>{const p=PAYS.find(x=>x.id===b.dataset.pp);try{await payCol().doc(p.id).update({paid:!p.paid,paidAt:p.paid?null:Date.now(),paidBy:p.paid?'':ME});setTimeout(payPanel,300)}catch(e){toast('تعذّر: '+(e.code||''))}});
+  $('#box').querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>payEdit(b.dataset.pe))}
+function payEdit(id){const p=id?{...PAYS.find(x=>x.id===id)}:{co:'TAAJ',d:todayS(),t:'',amt:0};
+  dlg(`<h3>${id?'تعديل دفعة':'إضافة دفعة'}</h3><label class="fl">المقاول<select id="peC" class="sel">${Object.keys(PCO).map(k=>`<option value="${k}" ${p.co===k?'selected':''}>${PCO[k]}</option>`).join('')}</select></label>
+    <label class="fl">البيان<input id="peT" value="${esc(p.t)}" placeholder="المستخلص رقم …"></label><label class="fl">التاريخ<input type="date" id="peD" value="${p.d}"></label><label class="fl">المبلغ (ريال)<input type="number" id="peA" min="0" value="${+p.amt||0}"></label>
+    <div class="row"><button class="btn" id="peOk">حفظ</button>${id?'<button class="btn g" id="peDel">حذف</button>':''}<span class="sp"></span><button class="btn g" id="peX">رجوع</button></div>`);
+  $('#peX').onclick=payPanel;$('#peOk').onclick=async()=>{const d={co:$('#peC').value,t:$('#peT').value.trim(),d:$('#peD').value,amt:+$('#peA').value||0,by:ME,t2:Date.now()};if(!d.t||!d.d){toast('يُرجى إدخال البيان والتاريخ.');return}
+    try{if(id)await payCol().doc(id).update(d);else await payCol().doc().set({...d,paid:false});payPanel()}catch(e){toast('تعذّر الحفظ: '+(e.code||''))}};
+  if($('#peDel'))$('#peDel').onclick=async()=>{if(!confirm('حذف هذه الدفعة؟'))return;try{await payCol().doc(id).delete();payPanel()}catch(e){toast('تعذّر: '+(e.code||''))}}}
+
+window.__progX={pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,seedBase,get PROG(){return PROG},aggr};
 
 }
 </script>
