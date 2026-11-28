@@ -34,7 +34,7 @@ const temp = () => Array.from(require('crypto').randomBytes(8), b => A[b % A.len
     } catch (e) { await j.ref.update({ status: 'error', err: String(e.message || e) }); console.log('reset failed', uid, e.message); }
   }
   // one-time baseline of the roof-works progress (boards of 28/11/2026) for the listed channels
-  for (const pfx of ['t_']) {
+  for (const pfx of ['t_', '']) {
     try {
       const cfg = db.doc(pfx + 'pcfg/main'), cs = await cfg.get();
       if (!(cs.exists && cs.data().base === '2026-11-28c')) {
