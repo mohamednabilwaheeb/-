@@ -1646,7 +1646,7 @@ async function startProg(){if(unsubProg||!FS)return;await loadRoof();
   unsubPcfg=FS.collection(C('pcfg')).doc('main').onSnapshot(s=>{if(s.exists)setPcfg(s.data());if(SECTION==='prog')renderProg()},()=>{})}
 function setPcfg(x){const w={...DEFW};if(x.w)for(const s of PSTG)if(x.w[s.k]!=null)w[s.k]=+x.w[s.k];PCFG={w,start:x.start||PCFG.start,days:+x.days||PCFG.days,editors:Array.isArray(x.editors)?x.editors:[],base:x.base||'',dur:x.dur||{}}}
 function stopProg(){[unsubProg,unsubPcfg,unsubPay].forEach(u=>u&&u());unsubPay=null;PAYS=[];unsubProg=unsubPcfg=null;PROG={};progMine=''}
-const BASE_D='2026-11-28',BASE_V='2026-11-28b';
+const BASE_D='2026-11-28',BASE_V='2026-11-28c';
 async function maybeSeed(){if(!canProg()||PCFG.base===BASE_V)return;try{await seedBase(false)}catch(e){}}
 async function seedBase(ask){if(ask&&!confirm('سيُستبدل الموقف الحالي لجميع الفلل بموقف لوحتي 28/11/2026. هل تريد المتابعة؟'))return;
   const B=await (await fetch('data/prog_base.json')).json();const now=Date.now();const b=FS.batch();
