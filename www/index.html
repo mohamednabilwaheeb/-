@@ -2021,7 +2021,7 @@ async function payImport(){const code=(prompt('أدخل رمز استيراد د
   catch(e){toast(e&&e.code?'تعذّر الحفظ: '+e.code:'الرمز غير صحيح.',4000)}}
 function payPanel(){if(!isAdmin())return;const t=todayS();
   const grp=k=>{const L=PAYS.filter(p=>p.co===k);if(!L.length)return '';const tot=L.reduce((a,p)=>a+(+p.amt||0),0),pd=L.filter(p=>p.paid).reduce((a,p)=>a+(+p.amt||0),0);
-    return `<div class="payg"><div class="paygh"><img src="${coMark(k)}" alt=""><b>${PCO[k]}</b>${L.some(p=>p.as)?'<span class="st wait">مفترضة</span>':''}</div>
+    return `<div class="payg"><div class="paygh"><img src="${coMark(k)}" alt=""><b>${PCO[k]}</b></div>
       <div class="pmeta"><span>الإجمالي: <b>${fmtSAR(tot)}</b></span><span>المصروف: <b>${fmtSAR(pd)}</b></span><span>المتبقي: <b>${fmtSAR(tot-pd)}</b></span></div>
       ${L.map(p=>{const [st,cl]=payState(p);return `<div class="payr"><div><b>${esc(p.t)}</b><small>${dayLabel(p.d)}</small></div><div class="paya"><b>${fmtSAR(p.amt)}</b><span class="st ${cl}">${st}</span></div>
         <div class="row" style="grid-column:1/-1;margin:0"><button class="btn g sm" data-pp="${esc(p.id)}">${p.paid?'↺ إلغاء الصرف':'✓ تم الصرف'}</button><button class="btn g sm" data-pe="${esc(p.id)}">تعديل</button></div></div>`}).join('')}</div>`};
