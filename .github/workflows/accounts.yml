@@ -24,6 +24,7 @@ jobs:
         env:
           FB_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          PAY_CODE: ${{ secrets.PAY_CODE }}
           FORCE_BACKUP: ${{ github.event.inputs.backup }}
         run: |
           mkdir -p /tmp/acc && cp tools/accounts.js tools/mail.js tools/logo.png tools/*.json /tmp/acc/ && cd /tmp/acc

@@ -45,6 +45,20 @@ const temp = () => Array.from(require('crypto').randomBytes(8), b => A[b % A.len
       }
     } catch (e) { console.log('seed failed', pfx, e.message); }
   }
+  // one-time import of the contractor payments (encrypted file; the passphrase is the PAY_CODE secret)
+  if (process.env.PAY_CODE) {
+    try {
+      const E = require('./pay.enc.json'), cr = require('crypto'), b = x => Buffer.from(x, 'base64');
+      const key = cr.pbkdf2Sync(process.env.PAY_CODE.trim().toUpperCase(), b(E.s), 200000, 32, 'sha256');
+      const raw = b(E.c), d = cr.createDecipheriv('aes-256-gcm', key, b(E.i)); d.setAuthTag(raw.subarray(raw.length - 16));
+      const list = JSON.parse(Buffer.concat([d.update(raw.subarray(0, raw.length - 16)), d.final()]).toString());
+      for (const pfx of ['', 't_']) {
+        const ex = await db.collection(pfx + 'pay').limit(1).get(); if (!ex.empty) continue;
+        const bt = db.batch(); list.forEach((p, i) => bt.set(db.doc(`${pfx}pay/${p.co}-${p.d}-${i}`), { ...p, paid: false, src: 'الجدول الزمني', by: 'النظام', ts: Date.now() }));
+        await bt.commit(); console.log('payments imported', pfx || 'prod', list.length);
+      }
+    } catch (e) { console.log('payments import failed', e.message); }
+  }
   try { await require('./mail.js')(db, auth); } catch (e) { console.log('mail', e.message); }
   const old = await db.collection('pwreset').where('status', '==', 'done').get();
   for (const j of old.docs) if (Date.now() - (j.data().doneAt || 0) > 2 * 864e5) await j.ref.delete();
