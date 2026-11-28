@@ -8,6 +8,14 @@ on:
         description: 'Send the weekly backup now (1)'
         required: false
         default: ''
+      weekly:
+        description: 'Send the weekly progress report now (1)'
+        required: false
+        default: ''
+      monthly:
+        description: 'Send the monthly contractor reports now (1)'
+        required: false
+        default: ''
       adminreset:
         description: 'E-mail a temporary admin password to this address'
         required: false
@@ -16,7 +24,7 @@ concurrency: accounts
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,7 +39,9 @@ jobs:
           PAY_CODE: ${{ secrets.PAY_CODE }}
           FORCE_BACKUP: ${{ github.event.inputs.backup }}
           ADMIN_RESET_TO: ${{ github.event.inputs.adminreset }}
+          FORCE_WEEKLY: ${{ github.event.inputs.weekly }}
+          FORCE_MONTHLY: ${{ github.event.inputs.monthly }}
         run: |
-          mkdir -p /tmp/acc && cp tools/accounts.js tools/mail.js tools/adminreset.js tools/logo.png tools/*.json /tmp/acc/ && cd /tmp/acc
+          mkdir -p /tmp/acc && cp tools/accounts.js tools/mail.js tools/report.js tools/adminreset.js tools/logo.png tools/coM_*.png tools/*.json /tmp/acc/ && cd /tmp/acc
           npm init -y >/dev/null && npm i --no-audit --no-fund firebase-admin@12 nodemailer@6 exceljs@4 >/dev/null
           node accounts.js
