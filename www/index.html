@@ -502,7 +502,7 @@ async function checkUpdate(manual){
     const body=j.body||'';const m=body.match(/\{[^{}]*"build"[^{}]*\}/);const info=m?JSON.parse(m[0]):{build:+(String(j.tag_name).replace(/\D/g,''))||0,native:NATIVE};
     const asset=n=>(j.assets||[]).find(a=>a.name===n);
     if(info.build>BUILD){NEWREL={...info,notes:body.replace(m?m[0]:'','').trim(),zip:asset('bundle.zip'),apk:(j.assets||[]).find(a=>/\.apk$/i.test(a.name)),page:j.html_url};
-      NEWREL.items=wnItems(NEWREL.notes);$('#updT').textContent=`يتوفر تحديث جديد (الإصدار ${info.build})`;$('#updW').style.display=NEWREL.items.length?'':'none';$('#upd').classList.add('on')}
+      NEWREL.items=wnItems(NEWREL.notes);$('#updT').textContent=`يتوفر تحديث جديد (الإصدار ${info.build})`;$('#updW').style.display='none';$('#upd').classList.add('on')}
     else if(manual)toast('لديك أحدث إصدار ✓ ('+BUILD+')')}
   catch(e){if(manual)toast('تعذّر التحقق من التحديثات. يُرجى التحقق من الاتصال بالإنترنت.')}}
 const NATIVE_APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
@@ -665,7 +665,7 @@ function afterProfile(){if(!USER)return;ME=(PROFILE&&PROFILE.name)||USER.email.s
     const wasLocked=$('#auth').classList.contains('on');hideAuth();
     if(ROLE()==='contractor'){startRepBase();scheduleReminders()}else{startSync();startAct();startReq();startRepBase();startTeamWatch();startProg();scheduleMorning();startPay()}
     if(!navDone){navDone=true;if(!(cur&&$('#vVilla').classList.contains('on')))nav(ROLE()==='contractor'?'rep':'home')}
-    accountChecks();setTimeout(()=>{if(!$('#dlg').classList.contains('on'))showWhatsNew()},3500);if(wasLocked)toast(greet(),3500)}
+    accountChecks();if(wasLocked)toast(greet(),3500)}
   else{stopSync();showAuth(PROFILE&&PROFILE.disabled?'disabled':'pending')}}
 function startFirebase(){
   firebase.initializeApp(CFG);FS=firebase.firestore();try{FS.enablePersistence({synchronizeTabs:false}).catch(()=>{})}catch(e){}
@@ -682,8 +682,8 @@ function userMenu(){const bio=lsGet('snag5_bio')==='1';const lg=USER&&legacyMail
   <div class="row" style="flex-direction:column">${TEST&&isTeam()?'<button class="btn g" id="mCopy">📋 نسخ البيانات الفعلية إلى النسخة التجريبية</button>':''}${isAdmin()?`<button class="btn" id="mUsers">👥 إدارة المستخدمين${REQ?` (${REQ} بانتظار الإجراء)`:''}</button>`:''}
   ${lg?'<button class="btn g" id="mMail">✉️ إضافة البريد الإلكتروني</button>':''}
   <button class="btn g" id="mBio">${bio?'إلغاء الدخول بالبصمة':'تفعيل الدخول بالبصمة'}</button>
-  <button class="btn g" id="mDua">${lsGet('snag5_dua')==='0'?'تشغيل الأذكار':'إيقاف الأذكار'}</button><button class="btn g" id="mTheme">${{auto:'🌗 المظهر: تلقائي حسب الجهاز',light:'☀️ المظهر: فاتح',dark:'🌙 المظهر: داكن'}[lsGet('snag5_theme')||'auto']}</button><button class="btn g" id="mUpd">🔄 البحث عن تحديث</button><button class="btn g" id="mWn">📝 ما الجديد في هذا الإصدار</button><button class="btn g" id="mOut">تسجيل الخروج</button><button class="btn g" id="mX">إغلاق</button></div><p class="q" style="text-align:center;margin-top:10px">الإصدار ${BUILD}</p>`);
-  $('#mUpd').onclick=()=>{close();checkUpdate(true)};$('#mTheme').onclick=()=>{const o=['auto','light','dark'],c=lsGet('snag5_theme')||'auto';lsSet('snag5_theme',o[(o.indexOf(c)+1)%3]);applyTheme();userMenu()};$('#mWn').onclick=()=>{close();showWhatsNew(true)};$('#mDua').onclick=()=>{lsSet('snag5_dua',lsGet('snag5_dua')==='0'?'1':'0');close();toast(lsGet('snag5_dua')==='0'?'تم إيقاف الأذكار.':'تم تشغيل الأذكار.');if(lsGet('snag5_dua')!=='0')showDua()};
+  <button class="btn g" id="mDua">${lsGet('snag5_dua')==='0'?'تشغيل الأذكار':'إيقاف الأذكار'}</button><button class="btn g" id="mTheme">${{auto:'🌗 المظهر: تلقائي حسب الجهاز',light:'☀️ المظهر: فاتح',dark:'🌙 المظهر: داكن'}[lsGet('snag5_theme')||'auto']}</button><button class="btn g" id="mUpd">🔄 البحث عن تحديث</button><button class="btn g" id="mOut">تسجيل الخروج</button><button class="btn g" id="mX">إغلاق</button></div><p class="q" style="text-align:center;margin-top:10px">الإصدار ${BUILD}</p>`);
+  $('#mUpd').onclick=()=>{close();checkUpdate(true)};$('#mTheme').onclick=()=>{const o=['auto','light','dark'],c=lsGet('snag5_theme')||'auto';lsSet('snag5_theme',o[(o.indexOf(c)+1)%3]);applyTheme();userMenu()};$('#mDua').onclick=()=>{lsSet('snag5_dua',lsGet('snag5_dua')==='0'?'1':'0');close();toast(lsGet('snag5_dua')==='0'?'تم إيقاف الأذكار.':'تم تشغيل الأذكار.');if(lsGet('snag5_dua')!=='0')showDua()};
   if(isAdmin())$('#mUsers').onclick=usersPanel;if($('#mMail'))$('#mMail').onclick=()=>emailPrompt();
   if(TEST&&isTeam())$('#mCopy').onclick=async()=>{close();busy('جارٍ نسخ البيانات الفعلية…');try{const s=await FS.collection('v').get();for(const d of s.docs)await FS.collection('t_v').doc(d.id).set(d.data());busy();toast(`تم نسخ بيانات ${s.docs.length} فيلا إلى النسخة التجريبية ✓ (لم تتأثر النسخة الأصلية)`,4500)}catch(e){busy();toast('تعذّر النسخ: '+(e.code||e.message),4000)}};
   $('#mBio').onclick=async()=>{if(bio){try{await BIO()&&BIO().deleteCredentials({server:BIO_SRV})}catch(e){}lsSet('snag5_bio',null);toast('تم إلغاء الدخول بالبصمة.');close()}
