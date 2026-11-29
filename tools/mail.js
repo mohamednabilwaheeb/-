@@ -6,14 +6,19 @@ const FROM_USER = 'dhahiatsumoumakkahtaam@gmail.com', FROM_NAME = 'Dhahiat Sumou
 const ADMIN_EMAIL = 'haithamfawzy@dhahiat-sumou.app';
 const legacy = m => /@dhahiat-sumou\.app$/i.test(m || '');
 
-module.exports = async function (db, auth) {
-  const pass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
-  let tx = null;
+let TX, TXT = 0;
+async function getTx() {
+  if (TX !== undefined && Date.now() - TXT < 30 * 6e4) return TX;
+  const pass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, ''); TX = null; TXT = Date.now();
   if (pass) {
     const nm = require('nodemailer');
-    tx = nm.createTransport({ service: 'gmail', auth: { user: FROM_USER, pass } });
-    try { await tx.verify(); } catch (e) { console.log('gmail login failed', e.message); tx = null; }
+    TX = nm.createTransport({ service: 'gmail', pool: true, auth: { user: FROM_USER, pass } });
+    try { await TX.verify(); } catch (e) { console.log('gmail login failed', e.message); TX = null; }
   }
+  return TX;
+}
+async function main(db, auth, queueOnly) {
+  const tx = await getTx();
   const logo = path.join(__dirname, 'logo.png');
   const shell = (title, body) => `<!doctype html><html dir="rtl" lang="ar"><body style="margin:0;background:#f3f4f6;font-family:Tahoma,Arial,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:24px 0"><tr><td align="center">
@@ -32,6 +37,8 @@ module.exports = async function (db, auth) {
   /* ---------- 1) account e-mails ---------- */
   const q = await db.collection('mailq').where('status', '==', 'new').limit(50).get();
   for (const d of q.docs) {
+    const claimed = await db.runTransaction(async t => { const x = await t.get(d.ref); if (!x.exists || x.data().status !== 'new') return false; t.update(d.ref, { status: 'busy', bt: Date.now() }); return true; }).catch(() => false);
+    if (!claimed) continue;
     const j = d.data(); let st = 'done', err = '';
     try {
       if (!tx) { st = 'nomail'; }
@@ -60,6 +67,9 @@ module.exports = async function (db, auth) {
     } catch (e) { st = 'error'; err = String(e.message || e).slice(0, 200); }
     await d.ref.update({ status: st, err, doneAt: Date.now() }); console.log('mail', j.k, st, err);
   }
+  if (queueOnly) return;
+  // a job left 'busy' by a run that stopped half-way goes back to the queue
+  for (const d of (await db.collection('mailq').where('status', '==', 'busy').get()).docs) if (Date.now() - (d.data().bt || 0) > 10 * 6e4) await d.ref.update({ status: 'new' });
   const oldq = await db.collection('mailq').where('t', '<', Date.now() - 7 * 864e5).get();
   for (const d of oldq.docs) await d.ref.delete();
 
@@ -119,4 +129,6 @@ module.exports = async function (db, auth) {
     [{ filename: `Dhahiat_Sumou_Backup_${day}.xlsx`, content: Buffer.from(await wb.xlsx.writeBuffer()) },
      { filename: `Dhahiat_Sumou_Backup_${day}.json`, content: Buffer.from(JSON.stringify(json)) }]);
   await sys.set({ week: wk, status: 'sent', to, t: Date.now() }, { merge: true }); console.log('backup sent');
-};
+}
+module.exports = (db, auth) => main(db, auth, false);
+module.exports.queue = (db, auth) => main(db, auth, true);

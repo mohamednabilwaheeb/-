@@ -1,0 +1,31 @@
+name: Instant account e-mails
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/mailwatch.js', 'tools/mail.js', '.github/workflows/mailwatch.yml']
+concurrency:
+  group: mailwatch
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Listen for new account e-mails
+        env:
+          FB_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          WATCH_MIN: '335'
+        run: |
+          mkdir -p /tmp/mw && cp tools/mail.js tools/mailwatch.js tools/logo.png /tmp/mw/ && cd /tmp/mw
+          npm init -y >/dev/null && npm i --no-audit --no-fund firebase-admin@12 nodemailer@6 exceljs@4 >/dev/null
+          node mailwatch.js

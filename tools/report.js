@@ -5,8 +5,8 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const FROM_USER = 'dhahiatsumoumakkahtaam@gmail.com', FROM_NAME = 'Dhahiat Sumou Makkah TAAM', ADMIN_EMAIL = 'haithamfawzy@dhahiat-sumou.app';
 const legacy = m => /@dhahiat-sumou\.app$/i.test(m || '');
-// channels that get the reports: 't_' = test copy. Add '' when the feature is released to the live app.
-const PFX = (process.env.REPORT_PFX || 't_').split(',').map(s => s.trim() === '-' ? '' : s.trim());
+// channels that get the reports: '-' = the live app, 't_' = the test copy (REPORT_PFX='-,t_' for both).
+const PFX = (process.env.REPORT_PFX || '-').split(',').map(s => s.trim() === '-' ? '' : s.trim());
 
 const PIT = { remp: 'إزالة اللياسة القديمة', remw: 'إزالة العزل القديم', prep: 'تجهيزات اللياسة', elec: 'أعمال الكهرباء', mech: 'أعمال الميكانيكا', plas: 'اللياسة', slope: 'الميول', foam: 'الرغوية', wp: 'العزل المائي', flood: 'اختبار الغمر', th: 'العزل الحراري', fin: 'التشطيب النهائي' };
 const PITR = Object.fromEntries(Object.entries(PIT).map(([k, v]) => [v, k]));
