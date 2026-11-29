@@ -72,6 +72,19 @@ const temp = () => Array.from(require('crypto').randomBytes(8), b => A[b % A.len
       }
     } catch (e) { console.log('contract items import failed', e.message); }
   }
+  // one-time repair: a bug (28–29/11/2026) cleared «لا ينطبق» when a villa was saved; put back what each villa had before
+  for (const [pfx, since] of [['', Date.UTC(2026, 10, 29, 4, 0)], ['t_', Date.UTC(2026, 10, 28, 20, 50)]]) {
+    try {
+      const flag = db.doc(`sys/narepair${pfx || '_live'}`); if ((await flag.get()).exists) continue;
+      let n = 0; const list = [];
+      for (const d of (await db.collection(pfx + 'prog').get()).docs) {
+        const r = d.data(), hs = r.h || []; if ((r.na || []).length) continue;
+        const e = hs.find(x => x.t >= since && /إلغاء «لا ينطبق»/.test(x.x || '') && (x.na0 || []).length); if (!e) continue;
+        await d.ref.update({ na: e.na0, h: [...hs, { t: Date.now(), by: 'النظام', x: 'استرجاع «لا ينطبق» بعد خطأ في البرنامج' }].slice(-40) }); n++; list.push(d.id);
+      }
+      await flag.set({ n, list, t: Date.now() }); console.log('na repair', pfx || 'prod', n, list.join(' '));
+    } catch (e) { console.log('na repair failed', pfx, e.message); }
+  }
   if (process.env.ADMIN_RESET_TO) { try { await require('./adminreset.js')(db, auth, process.env.ADMIN_RESET_TO); } catch (e) { console.log('admin reset failed', e.message); } }
   try { await require('./mail.js')(db, auth); } catch (e) { console.log('mail', e.message); }
   try { await require('./report.js')(db, auth); } catch (e) { console.log('report', e.message); }
