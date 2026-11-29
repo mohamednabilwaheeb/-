@@ -1203,7 +1203,8 @@ const myCo=()=>(PROFILE&&PROFILE.company)||'';
 const WEB_URL=TEST?'https://dhahiat-sumou-mecca-taam--test-zviggqmd.web.app/':'https://dhahiat-sumou-mecca-taam.web.app/';
 const APK_URL=TEST?'https://github.com/mohamednabilwaheeb/-/releases/download/test/Dhahiat-Sumou-TEST.apk':'https://github.com/mohamednabilwaheeb/-/releases/latest/download/Dhahiat-Sumou-Mecca-TAAM.apk';
 const DEADLINE=10,REMIND=9,WEEKLY_H=12;
-const DEF_WORK=['إزالة لياسة قديمة','إزالة عزل قديم','لياسة','عزل أسطح','عزل حمامات','بلاط / سيراميك أرضيات','سيراميك حوائط','بحص أسطح','دهانات','جبس بورد','كهرباء','سباكة','ألمنيوم / شبابيك','أبواب / نجارة','تنظيف ونقل مخلفات'];
+// work items of the daily report = the roof-works items of the execution status (a contractor can still type another item by hand)
+const DEF_WORK=['إزالة العزل القديم','إزالة اللياسة القديمة','تجهيزات اللياسة','أعمال الكهرباء','أعمال الميكانيكا','اللياسة','الميول','الرغوية','العزل المائي','اختبار الغمر','العزل الحراري','التشطيب النهائي'];
 const REMOVAL=n=>/^إزالة/.test(n);
 const OBST=['انقطاع المياه','انقطاع الكهرباء','عدم توفر المواد','بانتظار الاستلام','بانتظار الاعتماد','الظروف الجوية'];
 const UNITS=['م²','م.ط','م³','عدد'];
@@ -1255,7 +1256,7 @@ function startRepBase(){if(unsubCo||!FS)return;
   if(isTeam())unsubCo=coCol().onSnapshot(s=>{COS={};s.docs.forEach(d=>COS[d.id]={id:d.id,...d.data()});if(SECTION==='rep')renderRep();if(SECTION==='home')renderHome()},()=>{});
   else if(myCo())unsubCo=coCol().doc(myCo()).onSnapshot(s=>{COS={};if(s.exists)COS[s.id]={id:s.id,...s.data()};if(SECTION==='rep')$('#sub').textContent=coName(myCo());
     if(progMine!==myPco()){stopProg();if(myPco())startProg()}if(SECTION==='rep')renderRep();if(SECTION==='prog')renderProg()},()=>{});
-  unsubW=FS.collection(C('settings')).doc('work').onSnapshot(s=>{const it=s.exists&&s.data().items;WORK=Array.isArray(it)&&it.length?it:DEF_WORK.slice()},()=>{});
+  WORK=DEF_WORK.slice();
   subRep();clearInterval(repTimer);repTimer=setInterval(tick,30000);setTimeout(tick,4000)}
 function subRep(){if(unsubRep){unsubRep();unsubRep=null}REPS={};if(!FS)return;
   let q=repCol().where('date','==',repDate);if(!isTeam())q=q.where('cid','==',myCo());
@@ -1452,10 +1453,8 @@ function sendReport(){const r=myRep();if(!r)return;const t=repTot(r);const late=
     catch(e){$('#sOk').disabled=false;toast('تعذّر الإرسال: '+(e.code||e.message)+(navigator.onLine?'':' — لا يوجد اتصال بالإنترنت'),4000)}}}
 
 /* ---------- work items (admin) ---------- */
-function workPanel(){dlg(`<h3>قائمة البنود</h3><p class="q">بند واحد في كل سطر. تظهر البنود التي تبدأ بـ «إزالة» في أول القائمة بلون مميّز.</p><textarea id="wT" style="min-height:260px">${esc(WORK.join('\n'))}</textarea>
-  <div class="row"><button class="btn" id="wOk">حفظ</button><button class="btn g" id="wDef">استعادة القائمة الافتراضية</button><span class="sp"></span><button class="btn g" id="wX">إلغاء</button></div>`);
-  $('#wX').onclick=close;$('#wDef').onclick=()=>$('#wT').value=DEF_WORK.join('\n');
-  $('#wOk').onclick=async()=>{const items=[...new Set($('#wT').value.split('\n').map(s=>s.trim()).filter(Boolean))];try{await FS.collection(C('settings')).doc('work').set({items,by:ME,t:Date.now()});WORK=items;close();toast('تم حفظ قائمة البنود ✓')}catch(e){toast('تعذّر الحفظ: '+(e.code||''))}}}
+function workPanel(){dlg(`<h3>بنود التقرير اليومي</h3><p class="q">بنود تقرير المقاول ثابتة، وهي نفس بنود الموقف التنفيذي لأعمال الأسطح (المرحلة الأولى). ويمكن للمقاول إضافة بند آخر بنفسه من زر «✏️ إضافة بند» عند الحاجة.</p>
+  <ol>${PSTG.map(st=>`<li><b>${st.t}</b>: ${st.it.map(k=>PIT[k]).join('، ')}</li>`).join('')}</ol><div class="row"><span class="sp"></span><button class="btn g" id="wX">إغلاق</button></div>`);$('#wX').onclick=close}
 
 /* ---------- companies + invite links (admin) ---------- */
 const joinLink=c=>`${WEB_URL}?join=${c.code}`;
@@ -2214,7 +2213,7 @@ async function progDeck(){await loadRoof();if(!ROOF||!Object.keys(PROG).length){
 
 /* ---------- suggestions from the contractors' daily reports (approved by a Taam engineer, never automatic) ---------- */
 const psugCol=()=>FS.collection(C('psug'));
-function repKeys(n){if(/إزالة/.test(n))return /لياس/.test(n)?['remp']:/عزل/.test(n)?['remw']:[];if(/تجهيز/.test(n))return ['prep'];if(/كهرب/.test(n))return ['elec'];if(/سباك|ميكانيك|تكييف/.test(n))return ['mech'];
+function repKeys(n){if(PITR[n])return [PITR[n]];if(/إزالة/.test(n))return /لياس/.test(n)?['remp']:/عزل/.test(n)?['remw']:[];if(/تجهيز/.test(n))return ['prep'];if(/كهرب/.test(n))return ['elec'];if(/سباك|ميكانيك|تكييف/.test(n))return ['mech'];
   if(/لياس/.test(n))return ['plas'];if(/ميول/.test(n))return ['slope'];if(/رغو|فوم/.test(n))return ['foam'];if(/غمر/.test(n))return ['flood'];if(/حرار/.test(n))return ['th'];if(/عزل/.test(n)&&!/حمام/.test(n))return ['wp'];
   if(/بحص|تشطيب|بلاط|سيراميك أرضيات/.test(n)&&!/حوائط/.test(n))return ['fin'];return []}
 async function loadSugs(){if(!canProg()||!ROOF){SUGS=[];return SUGS}const from=addD(todayS(),-7);let reps=[];const done=new Set();
