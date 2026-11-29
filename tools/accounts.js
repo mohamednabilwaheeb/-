@@ -59,6 +59,19 @@ const temp = () => Array.from(require('crypto').randomBytes(8), b => A[b % A.len
       }
     } catch (e) { console.log('payments import failed', e.message); }
   }
+  // one-time import of the contract items, prices and quantities (encrypted file; same PAY_CODE secret)
+  if (process.env.PAY_CODE) {
+    try {
+      const E = require('./boq.enc.json'), cr = require('crypto'), b = x => Buffer.from(x, 'base64');
+      const key = cr.pbkdf2Sync(process.env.PAY_CODE.trim().toUpperCase(), b(E.s), 200000, 32, 'sha256');
+      const raw = b(E.c), d = cr.createDecipheriv('aes-256-gcm', key, b(E.i)); d.setAuthTag(raw.subarray(raw.length - 16));
+      const boq = JSON.parse(Buffer.concat([d.update(raw.subarray(0, raw.length - 16)), d.final()]).toString());
+      for (const pfx of ['', 't_']) {
+        const ref = db.doc(pfx + 'pboq/main'); if ((await ref.get()).exists) continue;
+        await ref.set({ ...boq, src: 'كشف الأعمال المنفذة والمتبقية ' + boq.asOf, by: 'النظام', ts: Date.now() }); console.log('contract items imported', pfx || 'prod');
+      }
+    } catch (e) { console.log('contract items import failed', e.message); }
+  }
   if (process.env.ADMIN_RESET_TO) { try { await require('./adminreset.js')(db, auth, process.env.ADMIN_RESET_TO); } catch (e) { console.log('admin reset failed', e.message); } }
   try { await require('./mail.js')(db, auth); } catch (e) { console.log('mail', e.message); }
   try { await require('./report.js')(db, auth); } catch (e) { console.log('report', e.message); }
