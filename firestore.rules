@@ -39,7 +39,7 @@ service cloud.firestore {
     // Invoices & payments — the admin and the people he grants (pacc/{uid})
     function finAcc() { return isAdmin() || (team() && exists(/databases/$(database)/documents/pacc/$(request.auth.uid))); }
     match /{col}/{id} {
-      allow read, write: if col in ['pay', 't_pay', 'inv', 't_inv'] && finAcc();
+      allow read, write: if col in ['pay', 't_pay', 'inv', 't_inv', 'pboq', 't_pboq'] && finAcc();
     }
     match /pacc/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
