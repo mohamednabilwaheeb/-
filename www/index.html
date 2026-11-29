@@ -671,7 +671,7 @@ async function accountChecks(){if(!USER||!PROFILE)return;const ref=FS.collection
   if(!legacyMail(USER.email)&&PROFILE.email!==USER.email){ref.update({email:USER.email,emailPending:firebase.firestore.FieldValue.delete()}).catch(()=>{});
     if(PROFILE.username)FS.collection('unames').doc(PROFILE.username).set({uid:USER.uid,email:USER.email,t:Date.now()}).catch(()=>{})}
   if(PROFILE.username){FS.collection('unames').doc(PROFILE.username).get().then(d=>{if(!d.exists)FS.collection('unames').doc(PROFILE.username).set({uid:USER.uid,email:USER.email,t:Date.now()}).catch(()=>{})}).catch(()=>{})}
-  if(legacyMail(USER.email)&&!emailAsked&&!(PROFILE.emailPending)){emailAsked=true;setTimeout(emailPrompt,1800)}}
+  if(legacyMail(USER.email)&&!emailAsked&&!(PROFILE.emailPending)){emailAsked=true;setTimeout(function ep(){if($('#dlg').classList.contains('on')||($('#cfm')&&$('#cfm').classList.contains('on')))return setTimeout(ep,4000);emailPrompt()},1800)}}
 function emailPrompt(pre){dlg(`<div class="shic">🛡️</div><h3>تحديث بيانات الحساب</h3><p class="q">حرصاً على أمان حسابك، وتمكينك من استعادة كلمة المرور بنفسك عند الحاجة، يُرجى إضافة بريدك الإلكتروني. وسيمكنك بعد ذلك تسجيل الدخول بالبريد الإلكتروني أو باسم المستخدم.</p>
   <label class="fl">البريد الإلكتروني<input id="emI" type="email" dir="ltr" placeholder="name@example.com" value="${esc(pre||'')}"></label>
   <div id="emPw" style="display:none"><label class="fl">كلمة المرور الحالية<input id="emP" type="password" dir="ltr"></label></div>
