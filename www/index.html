@@ -1812,15 +1812,15 @@ function progEdit(codes,pre){pre=pre||{};if(!canProg()){progVilla(codes[0]);retu
   const title=one?`تحديث موقف فيلا ${villaNo(c0)}`:`تحديث ${codes.length} فلل: ${codes.map(villaNo).join('، ')}`;
   dlg(`<h3>${esc(title)}</h3>${one?`<p class="q">${esc(PCO[inf.co]||'')} · سطح ${ROOFN[inf.roof]||''} · الإنجاز الحالي <b>${r1(vPct(c0))}%</b></p>`:'<p class="q">حدّد البنود المراد تحديثها، وستُطبَّق النسبة على جميع الفلل المحددة.</p>'}
     ${PSTG.map((s,i)=>`<div class="pegh">${i+1}. ${s.t}</div>`+s.it.map(it=>{const v0=one?iVal(c0,it):0,nA=na.includes(it),hl=(pre.hl||[]).includes(it),v=one&&pre.vals&&pre.vals[it]!=null&&!nA?pre.vals[it]:v0;return `<div class="prow ${hl?'sug':''}" data-k="${it}">${one?'':`<label class="chk"><input type="checkbox" data-on></label>`}<b>${esc(one?itT(it,c0):(it==='fin'?'التشطيب النهائي':PIT[it]))}</b><span class="pv2">${nA?'—':v+'%'}</span>
-      <input type="range" min="0" max="100" step="5" value="${v}" data-o="${v0}" data-na="${nA?1:0}" data-r ${nA?'disabled':''}><div class="pq">${[0,25,50,75,100].map(q=>`<button data-q="${q}">${q}%</button>`).join('')}</div>
+      <input type="range" min="0" max="100" step="5" value="${v}" data-o="${v0}" data-n0="${nA?1:0}" data-r ${nA?'disabled':''}><div class="pq">${[0,25,50,75,100].map(q=>`<button data-q="${q}">${q}%</button>`).join('')}</div>
       ${one&&NAOK.includes(it)?`<label class="chk pna"><input type="checkbox" data-na ${nA?'checked':''}> لا ينطبق على هذه الفيلا</label>`:''}</div>`}).join('')).join('')}
     <div class="row"><button class="btn" id="pgOk">حفظ</button><span class="sp"></span><button class="btn g" id="pgX">إلغاء</button></div>`);
-  $('#box').querySelectorAll('.prow').forEach(rw=>{const rg=rw.querySelector('[data-r]'),lb=rw.querySelector('.pv2'),ck=rw.querySelector('[data-on]'),nb=rw.querySelector('[data-na]');
+  $('#box').querySelectorAll('.prow').forEach(rw=>{const rg=rw.querySelector('[data-r]'),lb=rw.querySelector('.pv2'),ck=rw.querySelector('[data-on]'),nb=rw.querySelector('input[type=checkbox][data-na]');
     const set=v=>{if(rg.disabled)return;rg.value=v;lb.textContent=v+'%';if(ck)ck.checked=true};rg.oninput=()=>set(rg.value);rw.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>set(b.dataset.q));
     if(nb)nb.onchange=()=>{rg.disabled=nb.checked;lb.textContent=nb.checked?'—':rg.value+'%'}});
   $('#pgX').onclick=()=>pre.sug?sugPanel():one?progVilla(c0):close();
   $('#pgOk').onclick=async()=>{const upd={};let nna=null;$('#box').querySelectorAll('.prow').forEach(rw=>{const ck=rw.querySelector('[data-on]');if(!ck||ck.checked)upd[rw.dataset.k]=+rw.querySelector('[data-r]').value});
-    if(one)nna=[...$('#box').querySelectorAll('.prow')].filter(rw=>{const n=rw.querySelector('[data-na]');return n&&n.checked}).map(rw=>rw.dataset.k);
+    if(one)nna=[...$('#box').querySelectorAll('.prow')].filter(rw=>{const n=rw.querySelector('input[type=checkbox][data-na]');return n&&n.checked}).map(rw=>rw.dataset.k);
     if(!Object.keys(upd).length){toast('لم يُحدَّد أي بند.');return}$('#pgOk').disabled=true;const now=Date.now(),t=todayS();
     try{const b=FS.batch();for(const c of codes){const old=PROG[c]||{},d={co:ROOF[c].co,ut:now,ub:ME},ch=[],cc={};let na0=null;const onA=nna||naOf(c);
         for(const [k,v] of Object.entries(upd)){if(onA.includes(k))continue;const o=+old[k]||0;if(o===v)continue;d[k]=v;cc[k]=[o,v];ch.push(`${PIT[k]} ${o}% ← ${v}%`);if(v>=100&&o<100)d['d_'+k]=t}
@@ -2286,8 +2286,8 @@ window.__px={get PROG(){return PROG},get SUGS(){return SUGS},set:o=>{if('cmp' in
 const CFM_SEL=['#cOk','#cfOk','#eOk','#gOk','#ivOk','#mOk','#peOk','#pgOk','#ppOk','#wOk','#paOk','#nOk','#ivDel','#peDel','#eDel','#mDel','#pyI','#rCopy','#cLx',
   'button[data-on]','button[data-off]','[data-pw]','[data-rqx]','[data-coff]','[data-cnew]','[data-pp]','#mSt [data-st]','[data-cfm]'].join(',');
 function cfmText(b){const ttl=(($('#box h3')||{}).textContent||'').trim();const lab=(b.dataset.cfm||b.textContent||'').trim();let det='';
-  try{if(b.id==='pgOk'){const L=[];$('#box').querySelectorAll('.prow').forEach(rw=>{const ck=rw.querySelector('[data-on]'),rg=rw.querySelector('[data-r]'),nb=rw.querySelector('[data-na]');const nm=rw.querySelector('b').textContent;
-        if(ck&&!ck.checked)return;const v=+rg.value,o=+(rg.dataset.o||0);if(nb&&nb.checked!==(rg.dataset.na==='1'))L.push(`${nm}: ${nb.checked?'لا ينطبق':'إلغاء «لا ينطبق»'}`);else if(ck||v!==o)L.push(`${nm}: ${ck?'':o+'% ← '}${v}%`)});
+  try{if(b.id==='pgOk'){const L=[];$('#box').querySelectorAll('.prow').forEach(rw=>{const ck=rw.querySelector('[data-on]'),rg=rw.querySelector('[data-r]'),nb=rw.querySelector('input[type=checkbox][data-na]');const nm=rw.querySelector('b').textContent;
+        if(ck&&!ck.checked)return;const v=+rg.value,o=+(rg.dataset.o||0);if(nb&&nb.checked!==(rg.dataset.n0==='1'))L.push(`${nm}: ${nb.checked?'لا ينطبق':'إلغاء «لا ينطبق»'}`);else if(ck||v!==o)L.push(`${nm}: ${ck?'':o+'% ← '}${v}%`)});
       det=L.length?'<ul>'+L.map(s=>`<li>${esc(s)}</li>`).join('')+'</ul>':'<p>لا توجد تغييرات.</p>'}
     else if(b.id==='ppOk'||b.id==='paOk'){const n=[...$('#box').querySelectorAll('input[type=checkbox]')].filter(i=>i.checked).map(i=>i.closest('label').textContent.trim());det=`<p>${n.length?'المحددون: '+n.map(esc).join('، '):'لن يكون لأي عضو صلاحية.'}</p>`}
     else if(b.matches('#mSt [data-st]'))det=`<p>تغيير حالة الملاحظة إلى: <b>${esc(lab)}</b></p>`;
