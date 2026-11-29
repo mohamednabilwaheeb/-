@@ -57,19 +57,37 @@ function model(prog, cfg, ROOF, SCHED) {
 }
 
 /* ---------- HTML → PDF ---------- */
+// same villa frame as the app: text turned with the villa and kept inside it
+function vFrame(poly){const Q=poly.map(p=>[p[0],-p[1]]);let best=null;
+  for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<1e-6)continue;const ux=dx/L,uy=dy/L;let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
+    for(const q of Q){const u=q[0]*ux+q[1]*uy,v=-q[0]*uy+q[1]*ux;if(u<u0)u0=u;if(u>u1)u1=u;if(v<v0)v0=v;if(v>v1)v1=v}const ar=(u1-u0)*(v1-v0);if(!best||ar<best.ar-1e-9)best={ar,ux,uy,u0,u1,v0,v1}}
+  const {ux,uy,u0,u1,v0,v1}=best,cu=(u0+u1)/2,cv=(v0+v1)/2;let w=u1-u0,h=v1-v0,a=Math.atan2(uy,ux)*180/Math.PI;a=((a%180)+180)%180;if(a>90)a-=180;
+  if(Math.abs(a)>45){[w,h]=[h,w];a=a>0?a-90:a+90}const F={cx:cu*ux-cv*uy,cy:cu*uy+cv*ux,a,w,h};
+  // an irregular villa (corner plots): use the largest rectangle that fits wholly inside it
+  let ar=0;for(let i=0;i<Q.length;i++){const p1=Q[i],p2=Q[(i+1)%Q.length];ar+=p1[0]*p2[1]-p2[0]*p1[1]}ar=Math.abs(ar)/2;if(ar/(w*h)>0.9)return F;
+  const pip=(x,y)=>{let c=false;for(let i=0,j=Q.length-1;i<Q.length;j=i++){const [xi,yi]=Q[i],[xj,yj]=Q[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+  const fits=(cx,cy,an,ww,hh)=>{const c=Math.cos(an*Math.PI/180),sn=Math.sin(an*Math.PI/180);for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1],[0,-1],[0,1],[-1,0],[1,0],[-.5,-1],[.5,-1],[-.5,1],[.5,1]]){const x=cx+u*ww/2*c-v*hh/2*sn,y=cy+u*ww/2*sn+v*hh/2*c;if(!pip(x,y))return false}return true};
+  const xs=Q.map(q=>q[0]),ys=Q.map(q=>q[1]),X0=Math.min(...xs),X1=Math.max(...xs),Y0=Math.min(...ys),Y1=Math.max(...ys);let best2=null;
+  for(const an of [...new Set([+a.toFixed(1),0])])for(let gi=1;gi<8;gi++)for(let gj=1;gj<8;gj++){const cx=X0+(X1-X0)*gi/8,cy=Y0+(Y1-Y0)*gj/8;if(!pip(cx,cy))continue;
+    for(const r of [2.2,1.6,1.2,0.9]){let lo=0,hi=Math.max(X1-X0,Y1-Y0);for(let k=0;k<14;k++){const m=(lo+hi)/2;if(fits(cx,cy,an,m*r,m))lo=m;else hi=m}const A=lo*lo*r;if(!best2||A>best2.A)best2={A,cx,cy,a:an,w:lo*r,h:lo}}}
+  return best2&&best2.A>0?{cx:best2.cx,cy:best2.cy,a:best2.a,w:best2.w,h:best2.h}:F}
+
 function planSvg(PLAN, ROOF, P, M, co) {
   const xs = [], ys = []; const vis = Object.values(PLAN.villas).filter(v => !co || (ROOF[v.code] && ROOF[v.code].co === co));
   (co ? vis.flatMap(v => v.poly) : PLAN.segs.flatMap(s => [[s[0], s[1]], [s[2], s[3]]])).forEach(p => { xs.push(p[0]); ys.push(-p[1]); });
   const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, pd = Math.max(w, h) * 0.02;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0 - pd} ${y0 - pd} ${w + 2 * pd} ${h + 2 * pd}" style="width:100%;height:100%"><g stroke="#d5dbe3" stroke-width="0.35" fill="none">`;
   s += PLAN.segs.map(g => `<line x1="${g[0]}" y1="${-g[1]}" x2="${g[2]}" y2="${-g[3]}"/>`).join('') + '</g>';
+  s += '<defs>' + Object.entries(PLAN.villas).map(([n, v]) => `<clipPath id="c${n}"><polygon points="${v.poly.map(q => q[0] + ',' + (-q[1])).join(' ')}"/></clipPath>`).join('') + '</defs>';
   for (const [n, v] of Object.entries(PLAN.villas)) { const c = v.code, R = ROOF[c]; if (co && (!R || R.co !== co)) continue; const r = P[c] || {}; const p = R ? M.vPct(r) : 0;
-    const vx = v.poly.map(q => q[0]), vy = v.poly.map(q => -q[1]); const X0 = Math.min(...vx), X1 = Math.max(...vx), Y0 = Math.min(...vy), Y1 = Math.max(...vy), W = X1 - X0, H = Y1 - Y0, cx = (X0 + X1) / 2, cy = (Y0 + Y1) / 2;
-    const fs = Math.min(5, W / 3.8, H / 4.4); const ink = R ? pctInk(p) : '#c5cbd3';
+    const F = vFrame(v.poly), W = F.w, H = F.h; const fs = Math.min(5, W / 2.2, H * (R ? 0.42 : 0.6)), fp = Math.min(H * 0.3, fs * 0.66), g = fs * 0.12, top = -(fs + (R ? fp + g : 0)) / 2; const ink = R ? pctInk(p) : '#c5cbd3';
     s += `<polygon points="${v.poly.map(q => q[0] + ',' + (-q[1])).join(' ')}" fill="${R ? pctColor(p, R.co) : '#f5f6f8'}" stroke="#fff" stroke-width="0.8"/>`;
-    s += `<text x="${cx}" y="${cy - H * 0.08}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${ink}" font-family="Cairo,Arial" direction="ltr">${n}</text>`;
-    if (R) s += `<text x="${cx}" y="${cy + H * 0.28}" text-anchor="middle" font-size="${fs * 0.78}" font-weight="700" fill="${ink}" font-family="Cairo,Arial" direction="ltr">${Math.round(p)}%</text>`;
-    if (R && M.vFlag(r)) s += `<circle cx="${X1 - fs * 0.35}" cy="${Y0 + fs * 0.35}" r="${fs * 0.2}" fill="#dc2626"/>`; }
+    s += `<g clip-path="url(#c${n})"><g transform="translate(${F.cx.toFixed(3)},${F.cy.toFixed(3)}) rotate(${F.a.toFixed(2)})">`;
+    s += `<text x="0" y="${(top + fs / 2).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="${fs.toFixed(3)}" font-weight="700" fill="${ink}" font-family="Cairo,Arial" direction="ltr">${n}</text>`;
+    if (R) s += `<text x="0" y="${(top + fs + g + fp / 2).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="${fp.toFixed(3)}" font-weight="700" fill="${ink}" font-family="Cairo,Arial" direction="ltr">${Math.round(p)}%</text>`;
+    if (R && M.vFlag(r)) s += `<circle cx="${(W / 2 - fs * 0.35).toFixed(3)}" cy="${(-H / 2 + fs * 0.35).toFixed(3)}" r="${(fs * 0.2).toFixed(3)}" fill="#dc2626"/>`;
+    s += '</g></g>';
+  }
   return s + '</svg>';
 }
 function page(logo, title, sub, body, accent) {
