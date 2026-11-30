@@ -129,6 +129,13 @@ service cloud.firestore {
                    && (isAdmin() || (progEditor(col) && request.resource.data.get('editors', []) == resource.data.get('editors', [])));
     }
 
+    // Anonymous usage counts (no names) — written by any approved user, read only by the app's developer
+    match /{col}/{id} {
+      allow read: if (col == 'ustat' || col == 't_ustat') && signedIn() && request.auth.uid == 'XRju69KAh4Y1Rt40jO246teahqv2';
+      allow create, update: if (col == 'ustat' || col == 't_ustat') && approved()
+                    && request.resource.data.keys().hasOnly(['n', 'opens', 'team', 'contractor', 'admin', 'android', 'web', 't']);
+    }
+
     // Team-only collections: Snag List, activity, photos, quantities (prod + test)
     match /{col}/{id} {
       allow read, write: if team() && col in ['v', 'ph', 'act', 'boq', 't_v', 't_ph', 't_act', 't_boq'];

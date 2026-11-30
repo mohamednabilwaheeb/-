@@ -712,8 +712,8 @@ function userMenu(){const bio=lsGet('snag5_bio')==='1';const lg=USER&&legacyMail
   <div class="row" style="flex-direction:column">${TEST&&isTeam()?'<button class="btn g" id="mCopy">📋 نسخ البيانات الفعلية إلى النسخة التجريبية</button>':''}${isAdmin()?`<button class="btn" id="mUsers">👥 إدارة المستخدمين${REQ?` (${REQ} بانتظار الإجراء)`:''}</button>`:''}
   ${lg?'<button class="btn g" id="mMail">✉️ إضافة البريد الإلكتروني</button>':''}
   <button class="btn g" id="mBio">${bio?'إلغاء الدخول بالبصمة':'تفعيل الدخول بالبصمة'}</button>
-  <button class="btn g" id="mDua">${lsGet('snag5_dua')==='0'?'تشغيل الأذكار':'إيقاف الأذكار'}</button><button class="btn g" id="mTheme">${{auto:'🌗 المظهر: تلقائي حسب الجهاز',light:'☀️ المظهر: فاتح',dark:'🌙 المظهر: داكن'}[lsGet('snag5_theme')||'auto']}</button><button class="btn g" id="mUpd">🔄 البحث عن تحديث</button><button class="btn g" id="mOut">تسجيل الخروج</button><button class="btn g" id="mX">إغلاق</button></div>`);
-  $('#mUpd').onclick=()=>{close();checkUpdate(true)};$('#mTheme').onclick=()=>{const o=['auto','light','dark'],c=lsGet('snag5_theme')||'auto';lsSet('snag5_theme',o[(o.indexOf(c)+1)%3]);applyTheme();userMenu()};$('#mDua').onclick=()=>{lsSet('snag5_dua',lsGet('snag5_dua')==='0'?'1':'0');close();toast(lsGet('snag5_dua')==='0'?'تم إيقاف الأذكار.':'تم تشغيل الأذكار.');if(lsGet('snag5_dua')!=='0')showDua()};
+  <button class="btn g" id="mDua">${lsGet('snag5_dua')==='0'?'تشغيل الأذكار':'إيقاف الأذكار'}</button><button class="btn g" id="mTheme">${{auto:'🌗 المظهر: تلقائي حسب الجهاز',light:'☀️ المظهر: فاتح',dark:'🌙 المظهر: داكن'}[lsGet('snag5_theme')||'auto']}</button>${USER&&USER.uid===STAT_OWNER?'<button class="btn g" id="mStat">📈 إحصائيات الاستخدام</button>':''}<button class="btn g" id="mUpd">🔄 البحث عن تحديث</button><button class="btn g" id="mOut">تسجيل الخروج</button><button class="btn g" id="mX">إغلاق</button></div>`);
+  $('#mUpd').onclick=()=>{close();checkUpdate(true)};if($('#mStat'))$('#mStat').onclick=statPanel;$('#mTheme').onclick=()=>{const o=['auto','light','dark'],c=lsGet('snag5_theme')||'auto';lsSet('snag5_theme',o[(o.indexOf(c)+1)%3]);applyTheme();userMenu()};$('#mDua').onclick=()=>{lsSet('snag5_dua',lsGet('snag5_dua')==='0'?'1':'0');close();toast(lsGet('snag5_dua')==='0'?'تم إيقاف الأذكار.':'تم تشغيل الأذكار.');if(lsGet('snag5_dua')!=='0')showDua()};
   if(isAdmin())$('#mUsers').onclick=usersPanel;if($('#mMail'))$('#mMail').onclick=()=>emailPrompt();
   if(TEST&&isTeam())$('#mCopy').onclick=async()=>{close();busy('جارٍ نسخ البيانات الفعلية…');try{const s=await FS.collection('v').get();for(const d of s.docs)await FS.collection('t_v').doc(d.id).set(d.data());busy();toast(`تم نسخ بيانات ${s.docs.length} فيلا إلى النسخة التجريبية ✓ (لم تتأثر النسخة الأصلية)`,4500)}catch(e){busy();toast('تعذّر النسخ: '+(e.code||e.message),4000)}};
   $('#mBio').onclick=async()=>{if(bio){try{await BIO()&&BIO().deleteCredentials({server:BIO_SRV})}catch(e){}lsSet('snag5_bio',null);toast('تم إلغاء الدخول بالبصمة.');close()}
@@ -1245,7 +1245,7 @@ function nav(sec){
   else if(sec==='rep'){$('#vRep').classList.add('on');$('#ttl').textContent=contr?'تقرير الأعمال اليومي':'تقارير المقاولين';$('#sub').textContent=contr?coName(myCo()):'Dhahiat Sumou – Block 5';$('#back').style.display=contr?'none':'';
     if(!repPZ)drawRepPlan();renderRep();setTimeout(()=>repPZ&&repPZ.refit(),30)}
 }
-function renderHome(){$('#hHi').textContent=greet();renderDash();try{renderTasks();widgetPush()}catch(e){}{const hf=$('#hFin');if(hf){if(finOk()&&USER){const due=PAYS.filter(p=>!p.paid&&p.d<=todayS());hf.innerHTML=`<button class="card" id="hFinB"><span class="ci">💰</span><b>المستخلصات والدفعات</b><small>${due.length?`مستحقة الآن: ${due.length} دفعة`:'قسم خاص — يظهر لك وللمدير فقط'}</small></button>`;$('#hFinB').onclick=()=>finPanel('pay')}else hf.innerHTML=''}}if(ROOF&&Object.keys(PROG).length){{const a0=aggr();$('#hProg').textContent=`الإنجاز ${r1(a0.pct)}% — المخطط ${r1(plannedOf(a0.cs))}%`}}
+function renderHome(){$('#hHi').textContent=greet();try{usageTick()}catch(e){}renderDash();try{renderTasks();widgetPush()}catch(e){}{const hf=$('#hFin');if(hf){if(finOk()&&USER){const due=PAYS.filter(p=>!p.paid&&p.d<=todayS());hf.innerHTML=`<button class="card" id="hFinB"><span class="ci">💰</span><b>المستخلصات والدفعات</b><small>${due.length?`مستحقة الآن: ${due.length} دفعة`:'قسم خاص — يظهر لك وللمدير فقط'}</small></button>`;$('#hFinB').onclick=()=>finPanel('pay')}else hf.innerHTML=''}}if(ROOF&&Object.keys(PROG).length){{const a0=aggr();$('#hProg').textContent=`الإنجاز ${r1(a0.pct)}% — المخطط ${r1(plannedOf(a0.cs))}%`}}
   const t=Object.values(REPS).filter(r=>r.date===todayS()&&r.status==='sent').length,n=Object.values(COS).filter(c=>c.active!==false).length;
   $('#hRep').textContent=n?`اليوم: أرسل ${t} من أصل ${n} مقاولين تقاريرهم`:'التقارير اليومية والأسبوعية'}
 $('#vHome').onclick=e=>{const b=e.target.closest('[data-sec]');if(!b)return;const s=b.dataset.sec;if(b.dataset.ph&&phase!==+b.dataset.ph){const pb=$(`#phase [data-p="${b.dataset.ph}"]`);if(pb)pb.click()}
@@ -2383,6 +2383,24 @@ function boqEdit(k,sec,i){const it=PBOQ.co[k][sec][i];const MO=[['','يدوي (�
   $('#bqX').onclick=()=>finPanel('boq');
   $('#bqOk').onclick=async()=>{const n={n:$('#bqN').value.trim()||it.n,u:$('#bqU').value.trim(),p:+$('#bqP').value||0,q:+$('#bqQ').value||0,m:$('#bqM').value,ex:+$('#bqE').value||0};
     const co=JSON.parse(JSON.stringify(PBOQ.co));co[k][sec][i]=n;try{await FS.collection(C('pboq')).doc('main').set({co,eb:ME,et:Date.now()},{merge:true});toast('تم الحفظ ✓');finPanel('boq')}catch(e){toast('تعذّر الحفظ: '+(e.code||''))}}}
+
+/* ---------- anonymous usage counts (no names or accounts are stored) — visible only to the app's developer ---------- */
+const STAT_OWNER='XRju69KAh4Y1Rt40jO246teahqv2';let usageDone=false;
+function usageTick(){if(usageDone||!USER||!(isAdmin()||(PROFILE&&PROFILE.approved&&!PROFILE.disabled)))return;usageDone=true;const t=todayS(),inc=firebase.firestore.FieldValue.increment(1);
+  const role=isAdmin()?'admin':isTeam()?'team':'contractor',plat=NATIVE_APP?'android':'web';
+  const bump=(id,key)=>{const first=lsGet(key)!==id;const d={opens:inc,t:Date.now()};if(first){d.n=inc;d[role]=inc;d[plat]=inc;lsSet(key,id)}
+    FS.collection(C('ustat')).doc(id).set(d,{merge:true}).catch(()=>{})};
+  bump(t,'snag5_us_d');bump('w_'+weekStart(t),'snag5_us_w');bump('m_'+t.slice(0,7),'snag5_us_m')}
+async function statPanel(){dlg('<h3>📈 إحصائيات الاستخدام</h3><p class="q">جارٍ التحميل…</p>');let D={};
+  try{(await FS.collection(C('ustat')).get()).docs.forEach(d=>D[d.id]=d.data())}catch(e){$('#box').innerHTML='<h3>📈 إحصائيات الاستخدام</h3><p class="q">تعذّر التحميل.</p>';return}
+  const t=todayS(),days=[];for(let i=0;i<14;i++)days.push(addD(t,-i));const g=(id,k)=>(D[id]&&+D[id][k])||0;const W='w_'+weekStart(t),M='m_'+t.slice(0,7);
+  const mx=Math.max(1,...days.map(d=>g(d,'n')));
+  $('#box').innerHTML=`<h3>📈 إحصائيات الاستخدام</h3><p class="q">أعداد فقط بدون أسماء: كل جهاز يُحسب مرة واحدة في اليوم/الأسبوع/الشهر. «مرات الفتح» = عدد مرات فتح البرنامج.</p>
+    <div class="pkp"><div><small>استخدموه اليوم</small><b>${g(t,'n')}</b></div><div><small>هذا الأسبوع</small><b>${g(W,'n')}</b></div><div><small>هذا الشهر</small><b>${g(M,'n')}</b></div><div><small>مرات الفتح اليوم</small><b>${g(t,'opens')}</b></div></div>
+    <div class="ptwrap"><table class="wtab pcmp"><tr><th>الفترة</th><th>المستخدمون</th><th>فريق تام</th><th>المقاولون</th><th>المدير</th><th>أندرويد</th><th>متصفح</th><th>مرات الفتح</th></tr>
+    ${[[W,'هذا الأسبوع'],[M,'هذا الشهر']].map(([id,l])=>`<tr class="sub"><td>${l}</td>${['n','team','contractor','admin','android','web','opens'].map(k=>`<td>${g(id,k)}</td>`).join('')}</tr>`).join('')}
+    ${days.map(d=>`<tr><td>${dayLabel(d)}</td><td><b>${g(d,'n')}</b> <i class="mb" style="display:inline-block;width:60px;vertical-align:middle"><u style="width:${g(d,'n')/mx*100}%;background:#0f8a83"></u></i></td>${['team','contractor','admin','android','web','opens'].map(k=>`<td>${g(d,k)}</td>`).join('')}</tr>`).join('')}</table></div>
+    <div class="row"><span class="sp"></span><button class="btn g" id="stX">إغلاق</button></div>`;$('#stX').onclick=close}
 /* ---------- offline-aware writes ---------- */
 async function fsCommit(p){if(navigator.onLine){await p;return}offlineQueued();p.catch(()=>{})}
 function offlineQueued(){setWarn('📴 لا يوجد اتصال بالإنترنت — حُفظ التحديث على الجهاز، وسيُرفع تلقائياً عند عودة الاتصال.');
