@@ -52,8 +52,10 @@ async function main(db, auth, queueOnly) {
         const u = await auth.getUser(j.uid); const to = String(j.to || '').toLowerCase();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to) || legacy(to)) st = 'skip';
         else { const link = await auth.generateVerifyAndChangeEmailLink(u.email, to);
-          await send(to, 'تأكيد إضافة البريد الإلكتروني — Dhahiat Sumou Makkah TAAM', 'تأكيد إضافة البريد الإلكتروني',
-            hi(u.displayName) + '<p>طلبتَ إضافة هذا البريد الإلكتروني إلى حسابك في تطبيق Dhahiat Sumou Makkah TAAM. يُرجى التأكيد بالضغط على الزر التالي، وبعدها يمكنك تسجيل الدخول بالبريد الإلكتروني أو باسم المستخدم.</p>' + btn(link, 'تأكيد البريد الإلكتروني') + '<p>إن لم تطلب ذلك، يمكنك تجاهل هذه الرسالة.</p>'); }
+          if (legacy(u.email)) await send(to, 'تأكيد إضافة البريد الإلكتروني — Dhahiat Sumou Makkah TAAM', 'تأكيد إضافة البريد الإلكتروني',
+            hi(u.displayName) + '<p>طلبتَ إضافة هذا البريد الإلكتروني إلى حسابك في تطبيق Dhahiat Sumou Makkah TAAM. يُرجى التأكيد بالضغط على الزر التالي، وبعدها يمكنك تسجيل الدخول بالبريد الإلكتروني أو باسم المستخدم.</p>' + btn(link, 'تأكيد البريد الإلكتروني') + '<p>إن لم تطلب ذلك، يمكنك تجاهل هذه الرسالة.</p>');
+          else await send(to, 'تأكيد تغيير البريد الإلكتروني — Dhahiat Sumou Makkah TAAM', 'تأكيد تغيير البريد الإلكتروني',
+            hi(u.displayName) + `<p>طلبتَ تغيير البريد الإلكتروني لحسابك في تطبيق Dhahiat Sumou Makkah TAAM من <b dir="ltr">${u.email}</b> إلى هذا البريد. يُرجى التأكيد بالضغط على الزر التالي، وبعدها سجّل الدخول بالبريد الجديد وكلمة المرور نفسها.</p>` + btn(link, 'تأكيد البريد الجديد') + '<p>إن لم تطلب ذلك، يمكنك تجاهل هذه الرسالة، ولن يتغير شيء في حسابك.</p>'); }
       } else if (j.k === 'reset') {
         const to = String(j.to || '').toLowerCase();
         const recent = (await db.collection('mailq').where('to', '==', to).get()).docs.filter(x => x.id !== d.id && x.data().status === 'done' && Date.now() - (x.data().doneAt || 0) < 36e5).length;
