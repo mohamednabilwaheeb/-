@@ -8,6 +8,10 @@ on:
         description: 'Send the weekly backup now (1)'
         required: false
         default: ''
+      diag:
+        description: 'Print sign-in diagnostics (1)'
+        required: false
+        default: ''
       weekly:
         description: 'Send the weekly progress report now (1)'
         required: false
@@ -40,8 +44,9 @@ jobs:
           FORCE_BACKUP: ${{ github.event.inputs.backup }}
           ADMIN_RESET_TO: ${{ github.event.inputs.adminreset }}
           FORCE_WEEKLY: ${{ github.event.inputs.weekly }}
+          DIAG: ${{ github.event.inputs.diag }}
           FORCE_MONTHLY: ${{ github.event.inputs.monthly }}
         run: |
-          mkdir -p /tmp/acc && cp tools/accounts.js tools/mail.js tools/report.js tools/adminreset.js tools/logo.png tools/coM_*.png tools/*.json /tmp/acc/ && cd /tmp/acc
+          mkdir -p /tmp/acc && cp tools/accounts.js tools/mail.js tools/report.js tools/diag.js tools/adminreset.js tools/logo.png tools/coM_*.png tools/*.json /tmp/acc/ && cd /tmp/acc
           npm init -y >/dev/null && npm i --no-audit --no-fund firebase-admin@12 nodemailer@6 exceljs@4 >/dev/null
           node accounts.js

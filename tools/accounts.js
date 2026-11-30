@@ -86,6 +86,7 @@ const temp = () => Array.from(require('crypto').randomBytes(8), b => A[b % A.len
     } catch (e) { console.log('na repair failed', pfx, e.message); }
   }
   if (process.env.ADMIN_RESET_TO) { try { await require('./adminreset.js')(db, auth, process.env.ADMIN_RESET_TO); } catch (e) { console.log('admin reset failed', e.message); } }
+  if (process.env.DIAG === '1') { try { await require('./diag.js')(db, auth); } catch (e) { console.log('diag', e.message); } }
   try { await require('./mail.js')(db, auth); } catch (e) { console.log('mail', e.message); }
   try { await require('./report.js')(db, auth); } catch (e) { console.log('report', e.message); }
   const old = await db.collection('pwreset').where('status', '==', 'done').get();

@@ -1,0 +1,8 @@
+// one-off diagnostics for a sign-in problem (prints account state; no passwords)
+module.exports = async function (db, auth) {
+  const uid = 'XRju69KAh4Y1Rt40jO246teahqv2';
+  try { const u = await auth.getUser(uid); console.log('DIAG user', JSON.stringify({ email: u.email, verified: u.emailVerified, disabled: u.disabled, created: u.metadata.creationTime, lastSignIn: u.metadata.lastSignInTime, lastRefresh: u.metadata.lastRefreshTime, providers: u.providerData.map(p => p.providerId) })); } catch (e) { console.log('DIAG user err', e.message); }
+  try { const n = await auth.getUserByEmail('mohamednabilwaheeb@gmail.com'); console.log('DIAG new-email account', n.uid, n.email, n.emailVerified); } catch (e) { console.log('DIAG new-email account none', e.code || e.message); }
+  try { const p = (await db.doc('users/' + uid).get()).data() || {}; console.log('DIAG profile', JSON.stringify({ name: p.name, username: p.username, approved: p.approved, disabled: p.disabled, email: p.email, emailPending: p.emailPending, emailVerified: p.emailVerified, mustChange: p.mustChange })); if (p.username) console.log('DIAG uname', JSON.stringify((await db.doc('unames/' + p.username).get()).data() || null)); } catch (e) { console.log('DIAG profile err', e.message); }
+  try { const q = await db.collection('mailq').where('t', '>', Date.now() - 864e5).get(); q.docs.forEach(d => { const j = d.data(); if (j.uid === uid || /mohamednabil/.test(j.to || '')) console.log('DIAG mailq', JSON.stringify({ k: j.k, to: j.to, status: j.status, err: j.err || '', t: new Date(j.t).toISOString() })); }); } catch (e) { console.log('DIAG mailq err', e.message); }
+};
