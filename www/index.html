@@ -69,7 +69,7 @@ button{cursor:pointer;border:0;background:none}
 .view.on{display:flex}
 .stage{position:relative;flex:1;overflow:hidden;background:#fff url(img/logo_faint.png) center/min(70%,520px) no-repeat;touch-action:none}
 .list{background:url(img/logo_faint.png) center 70%/min(60%,360px) no-repeat fixed}
-.stage svg.main{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage svg.main{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}.main.grabbing{cursor:grabbing}
 .hint{position:absolute;top:8px;inset-inline:8px;background:var(--acc);color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;display:none;align-items:center;gap:8px;z-index:3}
 .hint.on{display:flex}.hint span{flex:1}.hint button{color:#fff;font-weight:700;padding:2px 8px;border:1px solid #fff8;border-radius:8px}
 .zoom{position:absolute;bottom:10px;left:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
@@ -283,7 +283,7 @@ details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.b
   <button class="ib help" id="helpB" aria-label="شرح الاستخدام">؟</button>
   <button class="ib help" id="actB" aria-label="آخر التحديثات" style="display:none;position:relative">🔔<i id="actN" class="badge"></i></button>
   <button class="ib help" id="userB" aria-label="حسابي" style="display:none;position:relative">👤<i id="reqN" class="badge"></i></button>
-  <img class="brand" src="img/mark.png" alt="TAAM">
+  <img class="brand" src="img/mark.png" alt="TAAM" id="brand" style="cursor:pointer" title="الصفحة الرئيسية">
 </div>
 <div class="warn" id="warn"></div>
 <div class="upd" id="upd"><span id="updT"></span><button id="updW" class="updw">ما الجديد؟</button><button id="updB">تحديث</button><button id="updX" aria-label="إغلاق">×</button></div>
@@ -760,6 +760,7 @@ async function usersPanel(){dlg('<h3>إدارة المستخدمين</h3><p clas
       try{await FS.collection('users').doc(uid).update(upd);usersPanel()}catch(e){toast('تعذّر التعديل: '+(e.code||''));b.disabled=false}})}
   catch(e){$('#box').innerHTML='<h3>إدارة المستخدمين</h3><p class="q">تعذّر التحميل: '+esc(e.code||e.message)+'</p>'}}
 $('#userB').onclick=userMenu;
+{const bl=document.getElementById('brand');if(bl)bl.onclick=()=>{if($('#dlg').classList.contains('on'))close();nav(ROLE()==='contractor'?'rep':'home')}}
 
 async function initCaps(){
   try{IDB=await openIDB();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
@@ -802,7 +803,7 @@ function PanZoom(svg,onTap){
   function toSvg(cx,cy){const r=svg.getBoundingClientRect();return [st.x+(cx-r.left)/r.width*st.w,st.y+(cy-r.top)/r.height*st.h]}
   function zoomAt(f,cx,cy){const [px,py]=toSvg(cx,cy);const nw=Math.min(Math.max(st.w*f,(st.box?st.box[2]:st.w)/60),(st.box?st.box[2]:st.w)*4);const k=nw/st.w;
     st.x=px-(px-st.x)*k;st.y=py-(py-st.y)*k;st.w*=k;st.h*=k;apply()}
-  svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);svg.classList.add('grabbing');ptrs.set(e.pointerId,[e.clientX,e.clientY]);
     if(ptrs.size===1){start=[e.clientX,e.clientY,st.x,st.y];moved=false}else{moved=true;start=null}});
   svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
     const r=svg.getBoundingClientRect();
@@ -811,8 +812,8 @@ function PanZoom(svg,onTap){
     else if(ptrs.size===2){const ps=[...ptrs.values()];const other=ps.find(p=>p!==ptrs.get(e.pointerId))||ps[0];
       const d0=Math.hypot(prev[0]-other[0],prev[1]-other[1]),d1=Math.hypot(e.clientX-other[0],e.clientY-other[1]);
       if(d0>0&&d1>0)zoomAt(d0/d1,(e.clientX+other[0])/2,(e.clientY+other[1])/2)}});
-  const up=e=>{const was=ptrs.size;ptrs.delete(e.pointerId);if(was===1&&!moved&&start){const t=document.elementFromPoint(e.clientX,e.clientY)||svg;onTap(...toSvg(e.clientX,e.clientY),e,t)}if(ptrs.size===0)start=null};
-  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);start=null});
+  const up=e=>{const was=ptrs.size;ptrs.delete(e.pointerId);if(!ptrs.size)svg.classList.remove('grabbing');if(was===1&&!moved&&start){const t=document.elementFromPoint(e.clientX,e.clientY)||svg;onTap(...toSvg(e.clientX,e.clientY),e,t)}if(ptrs.size===0)start=null};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);if(!ptrs.size)svg.classList.remove('grabbing');start=null});
   svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY>0?1.15:1/1.15,e.clientX,e.clientY)},{passive:false});
   return {fit,zoom:f=>{const r=svg.getBoundingClientRect();zoomAt(f,r.left+r.width/2,r.top+r.height/2)},st,refit:()=>st.box&&fit(st.box)};
 }
@@ -1145,6 +1146,12 @@ $('#exp').onclick=()=>{
 try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{
   if($('#cfm')&&$('#cfm').classList.contains('on'))$('#cfN').click();else if($('#dlg').classList.contains('on'))close();else if(progFull)progFullT(false);else if(pending){pending=null;showHint();renderList()}
   else if($('#vVilla').classList.contains('on'))$('#back').click();else if(SECTION==='prog'&&ROLE()==='contractor')nav('rep');else if(SECTION!=='home'&&ROLE()!=='contractor')nav('home');else A.exitApp()})}catch(e){}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+  if($('#cfm')&&$('#cfm').classList.contains('on'))$('#cfN').click();
+  else if($('#dlg').classList.contains('on'))close();
+  else if(typeof progFull!=='undefined'&&progFull)progFullT(false);
+  else if(typeof pending!=='undefined'&&pending){pending=null;showHint();renderList()}
+  else if($('#vVilla')&&$('#vVilla').classList.contains('on'))$('#back').click();});
 /* ---------- welcome ---------- */
 function welcome(){const w=$('#wel'),tr=$('#wtrack'),n=tr.children.length;
   $('#wdots').innerHTML='<i></i>'.repeat(n);const dots=[...$('#wdots').children];
