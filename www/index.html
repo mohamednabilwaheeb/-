@@ -21,18 +21,25 @@
 .ptime{position:absolute;top:8px;left:8px;right:8px;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 4px 14px #0002;display:flex;flex-direction:column;gap:6px}
 .ptime .ptr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ptime input[type=range]{width:100%}.ptime input[type=date]{padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
 .plat{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}.plat span{display:inline-flex;align-items:center;gap:4px}.plat i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid #0002}
-.pok{background:#dff3ea;color:#14532d;border-radius:10px;padding:8px 10px;margin:6px 0}
+.pok{background:light-dark(#dff3ea,#0f2e22);color:light-dark(#14532d,#a7f3d0);border-radius:10px;padding:8px 10px;margin:6px 0}
 .fcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--card)}
 .wkr{border-top:1px dashed var(--line);padding:6px 0}.wkr>b{display:block;margin-bottom:2px}.ovr,.ovr small{color:#a91a2c}
 .rtr{display:grid;grid-template-columns:1fr 110px 70px;gap:4px 8px;align-items:center;padding:4px 0;border-top:1px dashed var(--line)}.rtr small{grid-column:1/-1;opacity:.75}
 .sugc{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}.sugc .pth{display:flex;align-items:center;gap:8px}.sugc .pth small{opacity:.7}
-.prow.sug{background:#fff7d6;border-radius:8px}
+.prow.sug{background:light-dark(#fff7d6,#3a3215);border-radius:8px}
 .tasks{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);margin-bottom:10px}.tasks .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .tk{display:flex;align-items:center;gap:8px;width:100%;text-align:right;background:transparent;border:0;border-top:1px solid var(--line);padding:8px 2px;color:inherit;font:inherit}.tk b{flex:1;font-weight:600;font-size:14px}.tk em{opacity:.5;font-style:normal}
 #cfm{position:fixed;inset:0;z-index:2000;background:#0007;display:none;align-items:center;justify-content:center;padding:16px}#cfm.on{display:flex}
 .cfmb{background:var(--card);color:inherit;border-radius:16px;padding:16px 18px;max-width:440px;width:100%;box-shadow:0 10px 40px #0005;max-height:80vh;overflow:auto}.cfmb h3{margin:0 0 8px;color:#0f8a83}.cfmt ul{margin:4px 0;padding-inline-start:20px}
 #box .fintabs{flex-wrap:wrap;overflow:visible}#box .fintabs button{flex:1 1 28%;min-width:0}
 .bqt td.l a{color:inherit;text-decoration:underline dotted}.bqt td{font-size:12px}
+
+/* readable fields in light and night mode (incl. phone autofill) */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea{color:var(--ink);background-color:light-dark(#fff,#0f1520);border-color:var(--line)}
+.acard input{background-color:light-dark(#fafafb,#0f1520)!important}
+::placeholder{color:var(--mute);opacity:.85}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,textarea:-webkit-autofill,select:-webkit-autofill{-webkit-text-fill-color:var(--ink);caret-color:var(--ink);-webkit-box-shadow:0 0 0 1000px light-dark(#fafafb,#0f1520) inset;box-shadow:0 0 0 1000px light-dark(#fafafb,#0f1520) inset;transition:background-color 9999s ease-in-out 0s}
+option{color:var(--ink);background:var(--card)}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -129,19 +136,19 @@ button{cursor:pointer;border:0;background:none}
 .badge.on{display:grid}
 .act{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
 .act .av{width:34px;height:34px;border-radius:50%;background:#a91a2c18;color:#a91a2c;display:grid;place-items:center;font-weight:700}
-.act p{margin:0;font-size:14px;line-height:1.6}.act small{color:var(--mute)}.act.new{background:#fbeef0;border-radius:10px;padding-inline:8px}
+.act p{margin:0;font-size:14px;line-height:1.6}.act small{color:var(--mute)}.act.new{background:var(--sel);border-radius:10px;padding-inline:8px}
 .dua{position:fixed;inset-inline:14px;top:calc(70px + env(safe-area-inset-top,0px));z-index:47;background:#fff;border:1px solid #ecd3d7;border-inline-start:4px solid #a91a2c;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px #0002;font-size:15.5px;line-height:1.8;color:#2b2b30;text-align:center;opacity:0;transform:translateY(-8px);transition:opacity .4s,transform .4s;pointer-events:none}
 .dua.on{opacity:1;transform:none;pointer-events:auto}
 .dua small{display:block;color:#a91a2c;font-size:12px;font-weight:700;margin-bottom:2px}
-#auth{position:fixed;inset:0;z-index:55;background:#fff url(img/logo_faint.png) center 85%/min(80%,420px) no-repeat;display:none;flex-direction:column;align-items:center;overflow:auto;padding:calc(30px + env(safe-area-inset-top,0px)) 20px 30px}
+#auth{position:fixed;inset:0;z-index:55;background:var(--card) url(img/logo_faint.png) center 85%/min(80%,420px) no-repeat;display:none;flex-direction:column;align-items:center;overflow:auto;padding:calc(30px + env(safe-area-inset-top,0px)) 20px 30px}
 #auth.on{display:flex}
 #auth .logo{width:min(200px,52vw);margin:10px 0 6px}
 #auth .en{color:#a91a2c;font-weight:700;font-size:13px;letter-spacing:.4px;margin-bottom:18px}
-.acard{width:min(400px,100%);background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 30px #0000000d;display:flex;flex-direction:column;gap:10px}
+.acard{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 30px #0000000d;display:flex;flex-direction:column;gap:10px}
 .acard h3{margin:0 0 4px;font-size:19px}
 .acard p{margin:0;color:var(--mute);font-size:14px;line-height:1.7}
 .acard label{font-size:13px;color:var(--mute);margin-top:4px}
-.acard input{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;background:#fafafb}
+.acard input{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;background:light-dark(#fafafb,#0f1520);color:var(--ink)}
 .acard input:focus{outline:2px solid #a91a2c55;border-color:#a91a2c}
 .acard .btn{width:100%;min-height:46px;font-size:15.5px}
 .acard .lnk{color:var(--acc);font-weight:700;font-size:14px;text-align:center;padding:6px}
@@ -205,7 +212,7 @@ button{cursor:pointer;border:0;background:none}
 .cos{display:flex;gap:6px;overflow:auto;padding-bottom:2px}.coc{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:5px 8px;background:var(--card);text-align:right;flex:none}.coc.on{border-color:var(--acc);background:var(--sel)}
 .coc small{display:block;font-size:11px;color:var(--mute)}.st.bad{background:#a91a2c18;color:#a91a2c}
 .rco{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}.rch{display:flex;gap:8px;align-items:center}.rch small{display:block;color:var(--mute);font-size:12px}
-.ritems{display:flex;flex-direction:column;gap:4px;margin-top:6px}.rit{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:8px;padding:5px 8px;font-size:13.5px}.rit b{flex:1}.rit.rm{background:#fff1ec}
+.ritems{display:flex;flex-direction:column;gap:4px;margin-top:6px}.rit{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:8px;padding:5px 8px;font-size:13.5px}.rit b{flex:1}.rit.rm{background:light-dark(#fff1ec,#3a2218)}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.tw{position:relative}.tw button{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:11px;background:#a91a2c;color:#fff}
 .addph{width:64px;height:64px;border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center;font-size:24px;cursor:pointer}
 .wchips{display:flex;flex-wrap:wrap;gap:6px}.wc{border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13.5px;background:var(--card);color:var(--ink)}.wc.on{background:var(--acc);color:#fff;border-color:var(--acc)}.wc.rm{border-color:#e07b00;color:#b35f00}.wc.rm.on{background:#e07b00;color:#fff}.wc.add{border-style:dashed}
@@ -241,7 +248,7 @@ details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.b
 .pscale{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mute)}.pscale img{height:16px;width:22px;object-fit:contain}.pscale i{flex:1;height:8px;border-radius:5px}
 .pvh{display:flex;align-items:center;gap:10px}.pvh img{height:44px;max-width:90px;object-fit:contain}.pvh h3{margin:0}
 .pring{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:6px 0 10px}.pring b{display:block;font-size:16px}.pring small{display:block;color:var(--mute);font-size:12px}
-.pinfo{background:light-dark(#f0f9ff,#0c2a3d);color:light-dark(#075985,#bae6fd);border:1px solid light-dark(#bae6fd,#0e4a6b);border-radius:10px;padding:7px 10px;font-size:12.5px;margin-top:8px}.pwarn{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;border-radius:10px;padding:7px 10px;font-size:12.5px;margin-top:8px}
+.pinfo{background:light-dark(#f0f9ff,#0c2a3d);color:light-dark(#075985,#bae6fd);border:1px solid light-dark(#bae6fd,#0e4a6b);border-radius:10px;padding:7px 10px;font-size:12.5px;margin-top:8px}.pwarn{background:light-dark(#fef2f2,#3b1418);color:light-dark(#991b1b,#fecaca);border:1px solid light-dark(#fecaca,#5c1f25);border-radius:10px;padding:7px 10px;font-size:12.5px;margin-top:8px}
 .ptl{padding:8px 0}.pst{display:grid;grid-template-columns:30px 1fr;gap:10px;position:relative;padding-bottom:10px}.pst:before{content:'';position:absolute;right:14px;top:30px;bottom:0;width:2px;background:var(--line)}.pst:last-child:before{display:none}
 .pc{width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:#f3f4f6;color:#9ca3af;z-index:1}
 .pst.d .pc{background:var(--cc,#15803d);color:#fff}.pst.c .pc{background:#fff;border:2.5px solid var(--cm,#f59e0b);color:var(--cc,#b45309)}.pst.p .pc{background:#f3f4f6;color:var(--cm,#b45309)}
@@ -615,8 +622,8 @@ function showAuth(kind,msg){$('#auth').classList.add('on');const c=$('#acard');c
   if(kind==='lock'){c.innerHTML=`<h3>أهلاً بك ${esc(ME||'')} 👋</h3><p>استخدم البصمة لفتح التطبيق.</p>
     <button class="btn bio" id="lBio">☝️ الفتح بالبصمة</button><div class="aerr" id="aE">${esc(msg||'')}</div><button class="lnk" id="lPw">الدخول بكلمة المرور بدلاً من البصمة</button>`;
     $('#lBio').onclick=unlock;$('#lPw').onclick=()=>{lockPending=false;AUTH.signOut()};return}}
-/* account e-mails are queued and sent from the project Gmail; Firebase sends directly as a fallback */
-async function mailReq(d){try{const r=await FS.collection('mailq').add({...d,status:'new',t:Date.now()});return r.id}catch(e){return ''}}
+/* account e-mails (verify / change address / password reset) are sent by Firebase directly, at once; the project Gmail is kept for reports only */
+async function mailReq(d){return ''}
 function mailWatch(id,fallback,box){let done=false;const fb=async()=>{if(done)return;done=true;try{await fallback()}catch(e){}};
   const show=()=>{const el=box&&document.getElementById(box);if(!el)return;el.innerHTML=`<button class="btn g" id="mfb" style="width:100%">لم تصلك الرسالة؟ إعادة الإرسال الآن</button><small class="q" style="display:block;margin-top:4px">تحقّق أيضاً من مجلد البريد غير الهام (Spam).</small>`;
     $('#mfb').onclick=async()=>{try{await fallback();toast('تمت إعادة الإرسال ✓',3000)}catch(e){toast(authErr(e),4000)}}};
@@ -645,8 +652,8 @@ async function doRegister(){const n=$('#rN').value.trim(),m=$('#rM').value.trim(
 async function doForgot(){const id=$('#fU').value.trim();const E=$('#aE'),O=$('#fOk');E.textContent='';if(!id){E.textContent='يُرجى إدخال البريد الإلكتروني أو اسم المستخدم.';return}
   $('#fGo').disabled=true;AUTH.languageCode='ar';
   try{const r=await resolveId(id);const target=id.includes('@')?id.toLowerCase():r.real;
-    if(target){const fb=()=>AUTH.sendPasswordResetEmail(target).catch(e=>{if(!/user-not-found/.test(e.code||''))throw e});const qid=await mailReq({k:'reset',to:target});mailWatch(qid,fb,'fMw');
-      O.innerHTML=`<div class="okbox">✓ تم إرسال رابط إعادة التعيين إلى ${esc(maskMail(target))} من بريد التطبيق dhahiatsumoumakkahtaam@gmail.com، وقد يستغرق وصوله بضع دقائق. يُرجى مراجعة صندوق الوارد أو البريد غير الهام (Spam).</div><div id="fMw" style="margin-top:8px"></div>`}
+    if(target){const fb=()=>AUTH.sendPasswordResetEmail(target).catch(e=>{if(!/user-not-found/.test(e.code||''))throw e});await fb();
+      O.innerHTML=`<div class="okbox">✓ تم إرسال رابط إعادة التعيين إلى ${esc(maskMail(target))} ، ويصل عادةً خلال دقيقة من noreply@dhahiat-sumou-mecca-taam.firebaseapp.com. يُرجى مراجعة صندوق الوارد أو البريد غير الهام (Spam).</div><div id="fMw" style="margin-top:8px"></div>`}
     else{await FS.collection('pwreq').add({u:id.toLowerCase().slice(0,40),t:Date.now()});
       O.innerHTML='<div class="okbox">لا يوجد بريد إلكتروني مسجّل لهذا الحساب، لذلك أُرسل طلبك إلى مدير النظام م. هيثم فوزي لإصدار كلمة مرور مؤقتة، وسيتواصل معك قريباً.</div>'}
     $('#fGo').style.display='none'}
