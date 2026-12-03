@@ -13,8 +13,9 @@ const PITR = Object.fromEntries(Object.entries(PIT).map(([k, v]) => [v, k]));
 const PSTG = [{ k: 's1', t: 'أعمال الإزالة', it: ['remw', 'remp'] }, { k: 's2', t: 'التأسيس', it: ['prep', 'elec', 'mech'], g: ['prep'] }, { k: 's3', t: 'اللياسة', it: ['plas'] },
   { k: 's4', t: 'الميول والرغوية', it: ['slope', 'foam'] }, { k: 's5', t: 'العزل المائي والحراري', it: ['wp', 'flood', 'th'] }, { k: 's6', t: 'التشطيب النهائي', it: ['fin'] }];
 const PKEYS = PSTG.flatMap(s => s.it), DEFW = { s1: 10, s2: 10, s3: 15, s4: 20, s5: 25, s6: 20 };
-const PCO = { TAAJ: 'شركة التاج المضيء للمقاولات', PCC: 'شركة تخطيط للمقاولات والتطوير العقاري' }, PCOS = { TAAJ: 'التاج المضيء', PCC: 'تخطيط (PCC)' };
-const GSC = { TAAJ: ['#eef1f5', '#faf1d6', '#f2dc9a', '#e5c35f', '#d4a72c', '#b8860b', '#93690a', '#6b4c05'], PCC: ['#eef1f5', '#e3e9f5', '#c3d0ea', '#94aad6', '#5f7fbd', '#3557a0', '#1a3b80', '#022366'], '': ['#eef1f5', '#e0f2e9', '#c4e8d3', '#9fd8b5', '#72c493', '#43a970', '#23874f', '#14532d'] };
+const PCO = { PCC: 'شركة تخطيط للمقاولات والتطوير العقاري' }, PCOS = { PCC: 'تخطيط (PCC)' };
+const GRPB = new Set(require('./grpb.json')); const grp = c => GRPB.has(c) ? 'PCCB' : 'PCC';
+const GSC = { PCCB: ['#eef1f5', '#e0ecfa', '#bcd8f2', '#8bbde8', '#559bd6', '#2e7ac0', '#1a5aa0', '#0d4e8f'], PCC: ['#eef1f5', '#e3e9f5', '#c3d0ea', '#94aad6', '#5f7fbd', '#3557a0', '#1a3b80', '#022366'], '': ['#eef1f5', '#e0f2e9', '#c4e8d3', '#9fd8b5', '#72c493', '#43a970', '#23874f', '#14532d'] };
 const GST = [0, 0.01, 17, 34, 50, 67, 84, 99.95];
 const pctColor = (p, co) => { const g = GSC[co] || GSC['']; let c = g[0]; GST.forEach((t, i) => { if (p >= t) c = g[i]; }); return c; };
 const pctInk = p => p >= 67 ? '#ffffff' : '#1f2937';
@@ -37,7 +38,7 @@ function model(prog, cfg, ROOF, SCHED) {
   const sPct = (r, s) => { const g = (s.g || s.it).filter(k => !naOf(r).includes(k)); if (!g.length) return 100; return g.reduce((a, k) => a + iv(r, k), 0) / g.length; };
   const vPct = r => { let S = 0, T = 0; for (const s of PSTG) { const w = +W[s.k] || 0; T += w; S += w * sPct(r, s); } return T ? S / T : 0; };
   const vStage = r => { for (let i = 0; i < PSTG.length; i++) if (sPct(r, PSTG[i]) < 99.95) return i; return PSTG.length; };
-  const vFlag = r => { if (!naOf(r).includes('remw') && iv(r, 'remw') < 100 && iv(r, 'foam') > 0) return 1; const i = vStage(r); if (i >= PSTG.length) return 0; for (let j = i + 1; j < PSTG.length; j++) if (sPct(r, PSTG[j]) > 0) return 1; return 0; };
+  const vFlag = r => 0;
   const vWin = (c, i) => { if (!SCHED) return null; const z = SCHED.villa[c]; if (!z) return null; const acts = SCHED.zones[z]; const a = acts.find(x => x[1].includes(i)); if (a) return [a[2], a[3]];
     const first = Math.min(...acts.flatMap(x => x[1])); if (i < first) return [addD(SCHED.data, -1), addD(SCHED.data, -1)]; return null; };
   const vPlan = (c, day) => { if (!SCHED || !SCHED.villa[c]) return 100; const t = dN(day); let S = 0, T = 0;
@@ -81,7 +82,7 @@ function planSvg(PLAN, ROOF, P, M, co) {
   s += '<defs>' + Object.entries(PLAN.villas).map(([n, v]) => `<clipPath id="c${n}"><polygon points="${v.poly.map(q => q[0] + ',' + (-q[1])).join(' ')}"/></clipPath>`).join('') + '</defs>';
   for (const [n, v] of Object.entries(PLAN.villas)) { const c = v.code, R = ROOF[c]; if (co && (!R || R.co !== co)) continue; const r = P[c] || {}; const p = R ? M.vPct(r) : 0;
     const F = vFrame(v.poly), W = F.w, H = F.h; const fs = Math.min(5, W / 2.2, H * (R ? 0.42 : 0.6)), fp = Math.min(H * 0.3, fs * 0.66), g = fs * 0.12, top = -(fs + (R ? fp + g : 0)) / 2; const ink = R ? pctInk(p) : '#c5cbd3';
-    s += `<polygon points="${v.poly.map(q => q[0] + ',' + (-q[1])).join(' ')}" fill="${R ? pctColor(p, R.co) : '#f5f6f8'}" stroke="#fff" stroke-width="0.8"/>`;
+    s += `<polygon points="${v.poly.map(q => q[0] + ',' + (-q[1])).join(' ')}" fill="${R ? pctColor(p, grp(c)) : '#f5f6f8'}" stroke="#fff" stroke-width="0.8"/>`;
     s += `<g clip-path="url(#c${n})"><g transform="translate(${F.cx.toFixed(3)},${F.cy.toFixed(3)}) rotate(${F.a.toFixed(2)})">`;
     s += `<text x="0" y="${(top + fs / 2).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="${fs.toFixed(3)}" font-weight="700" fill="${ink}" font-family="Cairo,Arial" direction="ltr">${n}</text>`;
     if (R) s += `<text x="0" y="${(top + fs + g + fp / 2).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="${fp.toFixed(3)}" font-weight="700" fill="${ink}" font-family="Cairo,Arial" direction="ltr">${Math.round(p)}%</text>`;
@@ -153,7 +154,7 @@ module.exports = async function (db, auth) {
     const events = (P, from, to, F) => { const ev = []; for (const c of Object.keys(ROOF)) { if (F && !F(c)) continue; for (let i = 0; i < PSTG.length; i++) { const d = M.stDone(P[c] || {}, i); if (d && d > BASE_D && d >= from && d <= to) ev.push({ c, co: ROOF[c].co, i, d }); } } return ev; };
     const lateList = (P, day, F) => Object.keys(ROOF).filter(c => !F || F(c)).map(c => ({ c, co: ROOF[c].co, s: M.vStage(P[c] || {}), n: M.vLate(c, P[c] || {}, day) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
     const villaRows = (P, day, F) => Object.keys(ROOF).filter(c => !F || F(c)).sort((a, b) => +vno(a) - +vno(b)).map(c => { const r = P[c] || {}, p = M.vPct(r), k = M.vStage(r), n = M.vLate(c, r, day);
-      return `<tr><td>${vno(c)}</td>${F ? '' : `<td>${PCOS[ROOF[c].co]}</td>`}${PSTG.map(s => { const v = M.sPct(r, s); return `<td style="background:${pctColor(v, ROOF[c].co)};color:${pctInk(v)}">${Math.round(v)}%</td>`; }).join('')}<td class="l">${k >= PSTG.length ? 'منتهي' : PSTG[k].t}${M.vFlag(r) ? ' ⚠' : ''}</td><td style="background:${pctColor(p, ROOF[c].co)};color:${pctInk(p)}"><b>${Math.round(p)}%</b></td><td class="${n ? 'late' : ''}">${n ? n + ' يوم' : ''}</td></tr>`; });
+      return `<tr><td>${vno(c)}</td>${F ? '' : `<td>${PCOS[ROOF[c].co]}</td>`}${PSTG.map(s => { const v = M.sPct(r, s); return `<td style="background:${pctColor(v, grp(c))};color:${pctInk(v)}">${Math.round(v)}%</td>`; }).join('')}<td class="l">${k >= PSTG.length ? 'منتهي' : PSTG[k].t}${M.vFlag(r) ? ' ⚠' : ''}</td><td style="background:${pctColor(p, grp(c))};color:${pctInk(p)}"><b>${Math.round(p)}%</b></td><td class="${n ? 'late' : ''}">${n ? n + ' يوم' : ''}</td></tr>`; });
     const tablePages = (rows, F, sub, accent) => { const out = []; const per = 24; for (let i = 0; i < rows.length; i += per)
       out.push(page(logoB, 'الموقف لكل فيلا', sub, `<table><tr><th>الفيلا</th>${F ? '' : '<th>المقاول</th>'}${PSTG.map(s => `<th>${s.t}</th>`).join('')}<th>المرحلة الحالية</th><th>الإنجاز</th><th>التأخير</th></tr>${rows.slice(i, i + per).join('')}</table>`, accent)); return out; };
 

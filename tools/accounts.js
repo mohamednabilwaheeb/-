@@ -12,6 +12,19 @@ const temp = () => Array.from(require('crypto').randomBytes(8), b => A[b % A.len
   // developer admin access (transparent to the project manager): granted by stable uid so it survives an e-mail change
   try { await db.doc('admins/XRju69KAh4Y1Rt40jO246teahqv2').set({ role: 'developer', t: Date.now() }, { merge: true }); }
   catch (e) { console.log('dev admin', e.message); }
+  // one-time: التاج cancelled — all works move to تخطيط (PCC). migrate co on progress/payments/invoices and deactivate the TAAJ company
+  try {
+    const flag = db.doc('sys/taajmerge'); if (!(await flag.get()).exists) {
+      let n = 0;
+      for (const pfx of ['', 't_']) {
+        for (const col of ['prog', 'pay', 'inv']) {
+          for (const d of (await db.collection(pfx + col).where('co', '==', 'TAAJ').get()).docs) { await d.ref.update({ co: 'PCC' }); n++; }
+        }
+        for (const d of (await db.collection(pfx + 'companies').where('pco', '==', 'TAAJ').get()).docs) { await d.ref.update({ active: false, pco: 'PCC' }); n++; }
+      }
+      await flag.set({ n, t: Date.now() }); console.log('taaj merge done', n);
+    }
+  } catch (e) { console.log('taaj merge failed', e.message); }
   const users = await db.collection('users').get();
   const AU = {}; let tok;
   do { const r = await auth.listUsers(1000, tok); r.users.forEach(u => AU[u.uid] = u); tok = r.pageToken; } while (tok);
