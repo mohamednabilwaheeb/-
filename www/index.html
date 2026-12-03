@@ -40,6 +40,33 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
 ::placeholder{color:var(--mute);opacity:.85}
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,textarea:-webkit-autofill,select:-webkit-autofill{-webkit-text-fill-color:var(--ink);caret-color:var(--ink);-webkit-box-shadow:0 0 0 1000px light-dark(#fafafb,#0f1520) inset;box-shadow:0 0 0 1000px light-dark(#fafafb,#0f1520) inset;transition:background-color 9999s ease-in-out 0s}
 option{color:var(--ink);background:var(--card)}
+.sbx,#sbx{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#13294b;color:#fff;display:flex;align-items:center;gap:6px;padding:5px 8px;font:600 12px Cairo,Arial;box-shadow:0 -2px 10px #0005}#sbx b{color:#ffd37a}#sbx button{background:#24344d;color:#fff;border:0;border-radius:8px;padding:5px 10px;font:inherit}#sbx button.on{background:#a91a2c}#sbx #sbxNow{margin-inline-start:auto;opacity:.8}
+body:has(#sbx) .nav,body:has(#sbx) #progFoot{padding-bottom:40px}
+.trh{font:700 14px Cairo;color:#13294b;margin:14px 0 6px;padding-bottom:4px;border-bottom:2px solid #e3e9f2}
+.tlbl{display:block;font:600 12px Cairo;color:#556;margin:8px 0 3px}
+.ttbl{width:100%;border-collapse:collapse;font:500 13px Cairo;margin:4px 0}
+.ttbl th,.ttbl td{border:1px solid #d7deea;padding:6px 8px;text-align:center}
+.ttbl th{background:#eef2f8;color:#13294b;font-weight:700}
+.tovr{position:fixed;inset:0;z-index:1200;background:#223;display:flex;flex-direction:column}
+.tpg{flex:1;overflow:auto;padding:16px;display:flex;justify-content:center}
+.tpgInner{background:#fff;width:100%;max-width:800px;padding:26px 30px;border-radius:8px;box-shadow:0 8px 40px #0007;align-self:flex-start}
+.trep-h{display:flex;align-items:center;gap:16px;border-bottom:4px solid #a91a2c;padding-bottom:12px}
+.trep-logo{height:60px}
+.trep-ht{display:flex;flex-direction:column;text-align:right;margin-inline-start:auto}
+.trep-ht b{font:800 22px Cairo;color:#13294b}.trep-ht span{font:600 13px Cairo;color:#667}
+.trep-kpi{display:flex;gap:8px;margin:16px 0}
+.trep-kpi>div{flex:1;background:#f3f5f9;border-radius:8px;padding:10px 4px;text-align:center}
+.trep-kpi b{display:block;font:800 24px Cairo;color:#13294b}.trep-kpi span{font:600 11px Cairo;color:#778}
+.trep-s{background:#13294b;color:#fff;font:700 15px Cairo;padding:7px 12px;border-radius:6px;margin:16px 0 8px;text-align:right}
+.trep-t{width:100%;border-collapse:collapse;font:500 13px Cairo;text-align:right}
+.trep-t th,.trep-t td{border:1px solid #cfd8e6;padding:7px 10px}
+.trep-t th{background:#e9eef5;color:#13294b;font-weight:700}
+.trep-t tr.hd td{background:#f6f8fb;font-weight:700}.trep-t tr.tot td{background:#dde7f5;color:#13294b;font-weight:700}
+.trep-t.wk th:nth-child(1){width:30%}.trep-t.wk th:nth-child(3),.trep-t.wk th:nth-child(4){width:14%;text-align:center}
+.trep-t.wk td:nth-child(3),.trep-t.wk td:nth-child(4){text-align:center}
+.trep-f{margin-top:20px;padding-top:12px;border-top:2px solid #e3e9f2;font:600 12px Cairo;color:#889;text-align:center}
+.tovr-bar{background:#13294b;display:flex;gap:8px;align-items:center;padding:8px 12px}
+.mpa{margin-top:6px;font:600 12px Cairo;padding:5px 9px;border-radius:7px;line-height:1.5}.mpa.ok{background:#e7f4ec;color:#1c6b3a}.mpa.warn{background:#fff3df;color:#8a5a12}.mpa.bad{background:#fdecee;color:#a91a2c}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -293,7 +320,7 @@ details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.b
   <div class="cards"><div id="hTask"></div><div id="hDash"></div>
     <div class="phc"><div class="phh"><b>المرحلة الأولى</b><span class="st ok">جارية</span></div>
       <div class="cards2"><button class="card" data-sec="snag" data-ph="1"><span class="ci">📍</span><b>Snag List</b><small id="hSnag">ملاحظات الفلل على اللوحات</small></button>
-      <button class="card" data-sec="prog"><span class="ci">📊</span><b>الموقف التنفيذي</b><small id="hProg">إنجاز أعمال الأسطح</small></button></div></div>
+      <button class="card" data-sec="prog"><span class="ci">📊</span><b>الموقف التنفيذي</b><small id="hProg">إنجاز أعمال الأسطح</small></button><button class="card soon" data-sec="dwg" data-ph="1"><span class="ci">📄</span><b>اللوحات</b><small>تُرفع قريباً</small></button></div></div>
     <div class="phc soon"><div class="phh"><b>المرحلة الثانية</b><span class="st wait">قريباً</span></div><small>Snag List والموقف التنفيذي للمرحلة الثانية — تُتاح عند بدء أعمالها.</small></div>
     <div class="gsec">أقسام عامة</div>
     <button class="card" data-sec="rep"><span class="ci">🏗</span><b>تقارير المقاولين</b><small id="hRep">التقارير اليومية والأسبوعية</small></button>
@@ -700,7 +727,7 @@ function afterProfile(){if(!USER)return;ME=(PROFILE&&PROFILE.name)||USER.email.s
   if(isAdmin()||(PROFILE&&PROFILE.approved)){
     if(PROFILE&&PROFILE.mustChange){stopSync();showAuth('newpw');return}
     const wasLocked=$('#auth').classList.contains('on');hideAuth();
-    if(ROLE()==='contractor'){startRepBase();scheduleReminders()}else{startSync();startAct();startReq();startRepBase();startTeamWatch();startProg();scheduleMorning();startPay()}
+    if(ROLE()==='contractor'){startRepBase();scheduleReminders();startProg();lateAlert()}else{startSync();startAct();startReq();startRepBase();startTeamWatch();startProg();scheduleMorning();startPay()}
     if(!navDone){navDone=true;if(!(cur&&$('#vVilla').classList.contains('on')))nav(ROLE()==='contractor'?'rep':'home')}
     accountChecks();if(wasLocked)toast(greet(),3500)}
   else{stopSync();showAuth(PROFILE&&PROFILE.disabled?'disabled':'pending')}}
@@ -762,9 +789,60 @@ async function usersPanel(){dlg('<h3>إدارة المستخدمين</h3><p clas
 $('#userB').onclick=userMenu;
 {const bl=document.getElementById('brand');if(bl)bl.onclick=()=>{if($('#dlg').classList.contains('on'))close();nav(ROLE()==='contractor'?'rep':'home')}}
 
+/* ===== وضع التجربة (التجريبي فقط): بيانات تجريبية في الذاكرة بدون تسجيل دخول + مبدّل أدوار ===== */
+async function installSandbox(){
+  const DEL={__del:1};const store={};const lis=[];
+  function FieldPath(...a){this.parts=a}
+  function deep(t,s){for(const k in s){const v=s[k];if(v&&v.__inc!==undefined){t[k]=(+t[k]||0)+v.__inc}else if(v===DEL){delete t[k]}else if(v&&typeof v==='object'&&!Array.isArray(v)){if(!t[k]||typeof t[k]!=='object')t[k]={};deep(t[k],v)}else t[k]=v}}
+  function setPath(o,parts,v){let t=o;for(let i=0;i<parts.length-1;i++){t[parts[i]]=t[parts[i]]&&typeof t[parts[i]]==='object'?t[parts[i]]:{};t=t[parts[i]]}const k=parts[parts.length-1];if(v===DEL)delete t[k];else t[k]=JSON.parse(JSON.stringify(v))}
+  function notify(){setTimeout(()=>lis.slice().forEach(f=>f()),0)}
+  const snap=(key,id)=>({exists:!!store[key],data:()=>JSON.parse(JSON.stringify(store[key]||{})),id,ref:docRef(key.split('/')[0],id)});
+  function docRef(col,id){id=id||('a'+Math.random().toString(36).slice(2,10));const key=col+'/'+id;return{id,
+   get:async()=>snap(key,id),
+   set:async(d,o)=>{if(o&&o.merge){store[key]=store[key]||{};deep(store[key],d)}else store[key]=JSON.parse(JSON.stringify(d));notify()},
+   update:async(...a)=>{if(!store[key])throw {code:'not-found'};if(a.length===1&&!(a[0] instanceof FieldPath)){for(const k in a[0])setPath(store[key],k.split('.'),a[0][k])}else{for(let i=0;i<a.length;i+=2){const p=a[i] instanceof FieldPath?a[i].parts:String(a[i]).split('.');setPath(store[key],p,a[i+1])}}notify()},
+   delete:async()=>{delete store[key];notify()},
+   onSnapshot:(cb)=>{const f=()=>cb(snap(key,id));lis.push(f);setTimeout(f,10);return()=>{const i=lis.indexOf(f);if(i>=0)lis.splice(i,1)}}}}
+  function colRef(col,filters=[]){const match=k=>{if(!k.startsWith(col+'/'))return false;const d=store[k];return filters.every(([f,op,v])=>op==='=='?d[f]===v:op==='>='?d[f]>=v:op==='<='?d[f]<=v:true)};
+   const docs=()=>Object.keys(store).filter(match).map(k=>({id:k.split('/')[1],data:()=>JSON.parse(JSON.stringify(store[k])),ref:docRef(col,k.split('/')[1])}));
+   const self={doc:id=>docRef(col,id),where:(f,op,v)=>colRef(col,[...filters,[f,op,v]]),add:async d=>{const r=docRef(col);await r.set(d);return r},orderBy:()=>self,limit:()=>self,
+   get:async()=>({docs:docs()}),
+   onSnapshot:(cb)=>{let prev={};const f=()=>{const ch=[];const cur={};for(const d of docs()){cur[d.id]=JSON.stringify(d.data());if(prev[d.id]!==cur[d.id])ch.push({type:prev[d.id]?'modified':'added',doc:{id:d.id,data:()=>JSON.parse(cur[d.id])}})}
+     for(const id in prev)if(!(id in cur))ch.push({type:'removed',doc:{id,data:()=>JSON.parse(prev[id])}});prev=cur;cb({docChanges:()=>ch,docs:Object.keys(cur).map(id=>({id,data:()=>JSON.parse(cur[id])})),metadata:{fromCache:false}})};lis.push(f);setTimeout(f,10);return()=>{const i=lis.indexOf(f);if(i>=0)lis.splice(i,1)}}};return self}
+  const users={};let curU=null;const al=[];
+  const fsObj={batch:()=>{const ops=[];return{set:(r,d,o)=>ops.push(()=>r.set(d,o)),update:(r,d)=>ops.push(()=>r.update(d)),delete:(r)=>ops.push(()=>r.delete()),commit:async()=>{for(const f of ops)await f()}}},collection:c=>colRef(c),enablePersistence:()=>Promise.resolve(),waitForPendingWrites:()=>Promise.resolve()};
+  const mkU=(e)=>{const u={uid:users[e].uid,email:e,displayName:store['users/'+users[e].uid]&&store['users/'+users[e].uid].name,updatePassword:async p=>{users[e].p=p},verifyBeforeUpdateEmail:async m=>{},emailVerified:true,sendEmailVerification:async()=>{},reload:async()=>{},getIdToken:async()=>'t',updateProfile:async p=>{u.displayName=p.displayName},reauthenticateWithCredential:async c=>{}};return u};
+  const authObj={languageCode:'ar',setPersistence:async()=>{},sendPasswordResetEmail:async()=>{},onAuthStateChanged:f=>{al.push(f);setTimeout(()=>f(curU),20)},
+   signInWithEmailAndPassword:async(e,p)=>{if(!users[e])throw{code:'auth/invalid-credential'};curU=mkU(e);al.forEach(f=>f(curU));return{user:curU}},
+   createUserWithEmailAndPassword:async(e,p)=>{if(users[e])throw{code:'auth/email-already-in-use'};users[e]={p,uid:'u'+Object.keys(users).length};store['users/'+users[e].uid]={};curU=mkU(e);al.forEach(f=>f(curU));return{user:curU}},
+   signOut:async()=>{curU=null;al.forEach(f=>f(null))}};
+  window.firebase={initializeApp:()=>{},firestore:Object.assign(()=>fsObj,{FieldValue:{delete:()=>DEL,increment:n=>({__inc:n})},FieldPath}),auth:Object.assign(()=>authObj,{EmailAuthProvider:{credential:(e,p)=>({e,p})},Auth:{Persistence:{LOCAL:'local',SESSION:'session'}}})};
+  window.__store=store;window.__users=users;
+  // ----- seed sample data -----
+  let base={},roof={};try{base=await (await fetch('data/prog_base.json')).json()}catch(e){}try{roof=await (await fetch('data/roof.json')).json()}catch(e){}
+  const now=Date.now();
+  for(const c of Object.keys(roof)){const it=base[c]||{};const d={...it,co:'PCC',ut:now,ub:'الموقف الابتدائي',h:[{t:now,by:'النظام',x:'إدخال الموقف من لوحتي 28/11/2026'}]};for(const k in it)if(typeof it[k]==='number'&&it[k]>=100)d['d_'+k]='2026-11-28';store['t_prog/'+c]=d}
+  store['t_pcfg/main']={editors:['uTeam','uAdmin'],start:'2026-12-01',days:58,base:'2026-11-28c',w:{s1:10,s2:10,s3:15,s4:20,s5:25,s6:20}};
+  store['t_companies/cPCC']={name:'شركة تخطيط للمقاولات والتطوير العقاري',pco:'PCC',active:true,code:'TEST-PCC',color:'#022366',t:now};
+  store['users/uAdmin']={name:'مدير (تجربة)',username:'admintest',approved:true};store['admins/uAdmin']={role:'test',t:now};
+  store['users/uTeam']={name:'فريق تام (تجربة)',username:'teamtest',approved:true};
+  store['users/uCon']={name:'مقاول تخطيط (تجربة)',username:'contest',approved:true,role:'contractor',company:'cPCC'};
+  users['admin@test']={p:'x',uid:'uAdmin'};users['team@test']={p:'x',uid:'uTeam'};users['con@test']={p:'x',uid:'uCon'};
+  const t=todayS();
+  store['t_rep/'+t+'_cPCC']={cid:'cPCC',date:t,status:'sent',sentAt:now,eq:2,eqn:'بوبكات، ماكينة رش فوم',deliv:'استلام 300م² بلاط عازل، 2 طن أسمنت',villas:{'D01-367':{items:{'الرغوية':{w:3,pct:60},'العزل المائي':{w:2}},note:'تم رش الرغوية في السطح'},'V18-360':{items:{'اللياسة':{w:4,pct:100}}}}};
+  curU=mkU('admin@test');
+  // ----- role switcher bar -----
+  const bar=document.createElement('div');bar.id='sbx';
+  bar.innerHTML='<b>🧪 تجربة:</b><button data-sbx="admin@test">مدير</button><button data-sbx="team@test">فريق تام</button><button data-sbx="con@test">مقاول تخطيط</button><span id="sbxNow"></span>';
+  document.body.appendChild(bar);
+  bar.querySelectorAll('[data-sbx]').forEach(b=>b.onclick=()=>sandboxRole(b.dataset.sbx,b.textContent));
+}
+function sandboxRole(email,label){try{navDone=false;firebase.auth().signInWithEmailAndPassword(email,'x');const n=document.getElementById('sbxNow');if(n)n.textContent='('+label+')';document.querySelectorAll('#sbx button').forEach(b=>b.classList.toggle('on',b.dataset.sbx===email))}catch(e){}}
+
 async function initCaps(){
   try{IDB=await openIDB();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
     LOCALREC=await idbAll('recs');const ph=await idbAll('photos');for(const[k,b] of Object.entries(ph))PURL[k]=URL.createObjectURL(b);
+    if(TEST){await installSandbox()}
     if(CFG&&window.firebase){startFirebase()}else{Object.assign(REC,LOCALREC);mode='idb';refresh()}
   }catch(e){setWarn('مشكلة في الحفظ على الجهاز: '+e);if(CFG&&window.firebase&&!FS)startFirebase()}
   downloads={save:nativeSave};
@@ -1263,7 +1341,7 @@ function renderHome(){$('#hHi').textContent=greet();try{usageTick()}catch(e){}re
   const t=Object.values(REPS).filter(r=>r.date===todayS()&&r.status==='sent').length,n=Object.values(COS).filter(c=>c.active!==false).length;
   $('#hRep').textContent=n?`اليوم: أرسل ${t} من أصل ${n} مقاولين تقاريرهم`:'التقارير اليومية والأسبوعية'}
 $('#vHome').onclick=e=>{const b=e.target.closest('[data-sec]');if(!b)return;const s=b.dataset.sec;if(b.dataset.ph&&phase!==+b.dataset.ph){const pb=$(`#phase [data-p="${b.dataset.ph}"]`);if(pb)pb.click()}
-  if(s==='boq'){toast('قسم حصر الكميات قيد التطوير، وسيُتاح قريباً بإذن الله.',3500);return}nav(s)};
+  if(s==='boq'){toast('قسم حصر الكميات قيد التطوير، وسيُتاح قريباً بإذن الله.',3500);return}if(s==='dwg'){toast('قسم اللوحات سيُتاح عند رفع اللوحات التنفيذية بإذن الله.',3500);return}nav(s)};
 
 /* ---------- live data ---------- */
 function startRepBase(){if(unsubCo||!FS)return;
@@ -1344,14 +1422,14 @@ function renderRep(){if(!$('#vRep').classList.contains('on'))return;const contr=
     <span id="repStatus"></span><span class="sp"></span>
     ${contr&&myPco()?'<button class="btn" id="rProg">📊 الموقف التنفيذي</button>':''}
     ${canEditRep()?'<button class="btn g" id="rCopy">📋 نسخ تقرير الأمس</button>':''}
-    <button class="btn g" id="rWeek">📊 الأسبوعي</button><button class="btn g" id="rMon">📅 الشهري</button>${isTeam()?'<button class="btn g" id="rDay">⬇ تقرير اليوم</button>':''}
+    <button class="btn g" id="rWeek">📊 الأسبوعي</button><button class="btn g" id="rMon">📅 الشهري</button>${isTeam()?'<button class="btn g" id="rDay">⬇ تقرير اليوم</button><button class="btn" id="rTaam">📤 تقرير تام اليومي</button>':''}
     ${isAdmin()?'<button class="btn g" id="rCos">🏗 المقاولين</button><button class="btn g" id="rWork">⚙ البنود</button>':''}`;
   renderRepHead();
   $('#rPrev').onclick=()=>setRepDate(addD(repDate,-1));$('#rNext').onclick=()=>{if(repDate<t)setRepDate(addD(repDate,1))};
   $('#rDate').onchange=e=>{if(e.target.value)setRepDate(e.target.value>t?t:e.target.value)};
   if($('#rCo'))$('#rCo').onchange=e=>{repCo=e.target.value;colorRepPlan();renderRepFoot()};
   if($('#rProg'))$('#rProg').onclick=()=>nav('prog');if($('#rCopy'))$('#rCopy').onclick=copyYesterday;$('#rWeek').onclick=()=>weeklyPanel();$('#rMon').onclick=()=>monthlyPanel();
-  if($('#rDay'))$('#rDay').onclick=()=>exportPanel(repDate,repDate,'daily');
+  if($('#rDay'))$('#rDay').onclick=()=>exportPanel(repDate,repDate,'daily');if($('#rTaam'))$('#rTaam').onclick=()=>taamBuilder(repDate);
   if($('#rCos'))$('#rCos').onclick=companiesPanel;if($('#rWork'))$('#rWork').onclick=workPanel;
   colorRepPlan();renderRepFoot()}
 function setRepDate(d){repDate=d;repSel.clear();subRep();renderRep()}
@@ -1359,7 +1437,7 @@ function renderRepFoot(){const f=$('#repFoot');const nx=$('#repNext');
   if(ROLE()==='contractor'){const r=myRep();const t=r?repTot(r):{v:0,w:0,i:0};const ed=canEditRep();
     nx.style.display=ed&&repSel.size?'':'none';nx.textContent=`التالي (${repSel.size} فيلا) ←`;
     f.innerHTML=`<div class="rsum">${repDate===todayS()?'اليوم':dayLabel(repDate)}: <b>${t.v}</b> فيلا – <b>${t.w}</b> عامل – <b>${t.i}</b> بند
-      ${ed?`<span class="hint2">${repSel.size?'':'اضغط على الفيلا (أو أكثر من فيلا) لتسجيل الأعمال'}</span>`:''}</div>
+      ${ed?`<span class="hint2">${repSel.size?'':'اضغط على الفيلا (أو أكثر من فيلا) لتسجيل الأعمال'}</span>`:''}</div>${(()=>{const m=manpowerAssess(t.v,t.w,myPco());return m?`<div class="mpa ${m.cls}">📅 تقييم العمالة: ${m.ic} ${m.msg}</div>`:''})()}
       ${ed?`<button class="btn send" id="rSend" ${t.v?'':'disabled'}>✓ إرسال تقرير اليوم</button>`:r&&r.status==='sent'?`<span class="st ok">✓ أُرسل ${hm(r.sentAt)}${r.late?' — متأخر ⏰':''}</span>`:repDate!==todayS()?'<span class="st wait">لم يُرسَل</span>':''}`;
     if($('#rSend'))$('#rSend').onclick=sendReport;return}
   nx.style.display='none';
@@ -1459,12 +1537,139 @@ function sendReport(){const r=myRep();if(!r)return;const t=repTot(r);const late=
   dlg(`<h3>إرسال تقرير اليوم</h3><p class="q">${dayLabel(repDate)}</p><div class="rsum big"><b>${t.v}</b> فيلا – <b>${t.w}</b> عامل – <b>${t.i}</b> بند</div>
     ${late?'<p class="q" style="color:#a91a2c">⏰ انقضى الموعد النهائي (10:00)، وسيُسجَّل التقرير متأخراً.</p>':''}
     <p class="q">🚜 عدد المعدات في الموقف اليوم:</p><div class="row" style="margin:0"><input type="number" id="gEq" min="0" inputmode="numeric" value="${+r.eq||0}" style="max-width:110px"><input id="gEqn" placeholder="نوعها (اختياري) — مثال: خلاطة، رافعة" value="${esc(r.eqn||'')}" style="flex:1"></div>
+    <p class="q">📦 التوريدات الواردة اليوم (اختياري):</p><textarea id="gDeliv" placeholder="مثال: استلام 300م² بلاط، 2 طن أسمنت">${esc(r.deliv||'')}</textarea>
     <p class="q">ملاحظة عامة على اليوم (اختياري):</p><textarea id="gNote" placeholder="مثال: تأخر توريد المواد">${esc(r.note||'')}</textarea>
     <p class="q">لا يمكن تعديل التقرير بعد إرساله.</p>
     <div class="row"><button class="btn" id="sOk">✓ تأكيد الإرسال</button><span class="sp"></span><button class="btn g" id="sX">رجوع</button></div>`);
   $('#sX').onclick=close;$('#sOk').onclick=async()=>{$('#sOk').disabled=true;const now=Date.now();
-    try{await repCol().doc(r.id).update({status:'sent',sentAt:now,sentBy:ME,late:isLate(repDate,now),note:$('#gNote').value.trim(),eq:Math.max(0,+$('#gEq').value||0),eqn:$('#gEqn').value.trim().slice(0,120),ut:now,ub:ME});close();toast('تم إرسال تقرير اليوم ✓',3000);scheduleReminders()}
+    try{await repCol().doc(r.id).update({status:'sent',sentAt:now,sentBy:ME,late:isLate(repDate,now),note:$('#gNote').value.trim(),deliv:$('#gDeliv').value.trim().slice(0,400),eq:Math.max(0,+$('#gEq').value||0),eqn:$('#gEqn').value.trim().slice(0,120),ut:now,ub:ME});close();toast('تم إرسال تقرير اليوم ✓',3000);scheduleReminders()}
     catch(e){$('#sOk').disabled=false;toast('تعذّر الإرسال: '+(e.code||e.message)+(navigator.onLine?'':' — لا يوجد اتصال بالإنترنت'),4000)}}}
+
+
+/* ========== تقرير تام اليومي (فريق تام/المدير) ========== */
+const taamCol=()=>FS.collection(C('taamrep'));
+const TAAM_ROLES=['مهندس','مشرف','فني','عامل'];
+function taamData(date){
+  const reps=Object.values(REPS).filter(r=>r.date===date&&r.status==='sent'&&r.villas&&Object.keys(r.villas).length);
+  const perItem={};let coW=0,eq=0;const eqn=[],deliv=[],codes=new Set();
+  reps.forEach(r=>{eq+=(+r.eq||0);if(r.eqn)eqn.push(r.eqn);if(r.deliv)deliv.push(r.deliv);
+    for(const[c,e] of Object.entries(r.villas)){codes.add(c);
+      for(const[n,it] of Object.entries(e.items||{})){const k=n;(perItem[k]=perItem[k]||{item:k,villas:new Set(),w:0});perItem[k].villas.add(c);const w=+it.w||0;perItem[k].w+=w;coW+=w}}});
+  const rows=Object.values(perItem).map(x=>({item:x.item,villas:[...x.villas],w:x.w,status:taamStatus(x.item,[...x.villas])})).sort((a,b)=>b.villas.length-a.villas.length);
+  return {reps,rows,coW,eq,eqn:eqn.join('، '),deliv:deliv.join('، '),codes:[...codes],cos:reps.map(r=>r.cid)};
+}
+function taamStatus(item,codes){ // منجز لو كل الفلل عند 100% في الموقف التنفيذي لهذا البند، غير ذلك قيد التنفيذ
+  const key=PKEYS.find(k=>PIT[k]===item);if(!key)return 'قيد التنفيذ';
+  const done=codes.every(c=>{const p=PROG[c];return p&&(+p[key]||0)>=99.95});
+  return done?'منجز':'قيد التنفيذ';
+}
+async function loadTaamDoc(date){let cur={};try{const d=await taamCol().doc(date).get();if(d.exists)cur=d.data()}catch(e){}
+  if(!cur.mp){ // افتراضي: عمالة تام زي أمس
+    let prev=null;try{const ps=await taamCol().where('date','<',date).orderBy('date','desc').limit(1).get();if(!ps.empty)prev=ps.docs[0].data()}catch(e){}
+    cur.mp=(prev&&prev.mp)?JSON.parse(JSON.stringify(prev.mp)):TAAM_ROLES.map(r=>({r,n:0}));
+    if(!cur.eqn&&prev&&prev.eqn)cur.eqn=prev.eqn;cur._fromPrev=!!prev;}
+  cur.wir=cur.wir||{};return cur;
+}
+async function taamBuilder(date){
+  const d=taamData(date);if(!d.reps.length){toast('لا توجد تقارير مقاولين مُرسلة في '+dayLabel(date)+' لإنشاء تقرير تام.',4000);return}
+  const cur=await loadTaamDoc(date);
+  const mpRows=cur.mp.map((m,i)=>`<tr><td>${esc(m.r)}</td><td><input type="number" min="0" inputmode="numeric" class="tmN" data-i="${i}" value="${+m.n||0}" style="width:80px"></td></tr>`).join('');
+  const workRows=d.rows.map((x,i)=>`<tr><td style="text-align:right">${esc(x.item)}</td><td class="q">${x.villas.length} فيلا<br><small>${x.villas.slice(0,8).map(esc).join('، ')}${x.villas.length>8?' …':''}</small></td><td>${esc(x.status)}</td><td><input class="tWir" data-k="${esc(x.item)}" value="${esc(cur.wir[x.item]||'')}" placeholder="WIR-…" style="width:120px"></td></tr>`).join('');
+  dlg(`<h3>📤 تقرير تام اليومي — ${dayLabel(date)}</h3>
+    <p class="q">يُجمَّع من تقارير المقاولين المُرسلة، وتُضيف تام أرقام WIR وعمالتها ومعداتها. ${cur._fromPrev?'<b>عمالة تام مُعبّأة كأمس</b> — عدّلها إن لزم.':''}</p>
+    <div class="trh">👷 العمالة</div>
+    <p class="q">عمالة المقاولين (تخطيط): <b>${d.coW}</b> عامل · إجمالي بنود: <b>${d.rows.length}</b></p>
+    ${(()=>{const m=manpowerAssess(d.codes.length,d.coW,'');return m?`<div class="mpa ${m.cls}">📅 تقييم العمالة مقابل الجدول: ${m.ic} ${m.msg}</div>`:''})()}
+    <table class="ttbl"><thead><tr><th>فئة عمالة تام</th><th>العدد</th></tr></thead><tbody>${mpRows}</tbody></table>
+    <div class="trh">🚜 المعدات والتوريدات</div>
+    <p class="q">معدات المقاولين: <b>${d.eq}</b>${d.eqn?' — '+esc(d.eqn):''}</p>
+    <label class="tlbl">معدات تام (اختياري)</label><input id="tEqn" value="${esc(cur.eqn||'')}" placeholder="مثال: ونش، سيارة نقل">
+    <p class="q" style="margin-top:8px">توريدات المقاولين: ${d.deliv?esc(d.deliv):'—'}</p>
+    <label class="tlbl">توريدات/ملاحظات تام (اختياري)</label><textarea id="tDeliv" placeholder="مثال: استلام دفعة بلاط">${esc(cur.deliv||'')}</textarea>
+    <div class="trh">🧾 الأعمال وأرقام WIR</div>
+    <div style="max-height:34vh;overflow:auto"><table class="ttbl"><thead><tr><th>وصف العمل</th><th>الفلل/الموقع</th><th>الموقف</th><th>رقم WIR</th></tr></thead><tbody>${workRows}</tbody></table></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="tSave">💾 حفظ</button><button class="btn g" id="tPrev">👁 معاينة</button><button class="btn g" id="tPdf">⬇ PDF</button><span class="sp"></span><button class="btn g" id="tX">إغلاق</button></div>`);
+  const collect=()=>{const mp=cur.mp.map((m,i)=>({r:m.r,n:Math.max(0,+$(`.tmN[data-i="${i}"]`).value||0)}));
+    const wir={};document.querySelectorAll('.tWir').forEach(el=>{const v=el.value.trim();if(v)wir[el.dataset.k]=v.slice(0,40)});
+    return {date,mp,wir,eqn:$('#tEqn').value.trim().slice(0,160),deliv:$('#tDeliv').value.trim().slice(0,400),ut:Date.now(),by:ME};};
+  const save=async()=>{try{await taamCol().doc(date).set(collect(),{merge:true});return true}catch(e){toast('تعذّر الحفظ: '+(e.code||''));return false}};
+  $('#tX').onclick=close;
+  $('#tSave').onclick=async()=>{if(await save())toast('تم حفظ تقرير تام ✓')};
+  $('#tPrev').onclick=async()=>{Object.assign(cur,collect());await save();taamPreview(date,d,cur)};
+  $('#tPdf').onclick=async()=>{Object.assign(cur,collect());await save();toast('جارٍ تجهيز PDF…');taamPdf(date,d,cur)};
+}
+function taamKpis(d,cur){const taamW=cur.mp.reduce((a,m)=>a+(+m.n||0),0);
+  return {coW:d.coW,taamW:taamW,totW:d.coW+taamW,villas:d.codes.length,items:d.rows.length,wir:Object.keys(cur.wir).length};}
+function taamPreview(date,d,cur){const k=taamKpis(d,cur);
+  const ov=document.createElement('div');ov.className='tovr';ov.id='tovr';
+  const mp=cur.mp.filter(m=>+m.n>0).map(m=>`<tr><td>${esc(m.r)}</td><td>${+m.n}</td></tr>`).join('')||'<tr><td colspan=2 class="q">—</td></tr>';
+  const works=d.rows.map(x=>`<tr><td style="text-align:right">${esc(x.item)}</td><td>${x.villas.length} فيلا — <span class="q">${x.villas.slice(0,10).map(esc).join('، ')}${x.villas.length>10?' …':''}</span></td><td>${esc(x.status)}</td><td>${esc(cur.wir[x.item]||'—')}</td></tr>`).join('');
+  ov.innerHTML=`<div class="tpg"><div class="tpgInner" id="tpgI">
+    <div class="trep-h"><img src="img/logo.png" class="trep-logo" alt="TAAM"><div class="trep-ht"><b>تقرير الأعمال اليومي</b><span>إدارة مشروع Dhahiat Sumou — Block 5</span><span>${dayLabel(date)}</span></div></div>
+    <div class="trep-kpi"><div><b>${k.totW}</b><span>إجمالي العمالة</span></div><div><b>${k.coW}</b><span>تخطيط</span></div><div><b>${k.taamW}</b><span>تام</span></div><div><b>${k.villas}</b><span>فيلا</span></div><div><b>${k.items}</b><span>بند</span></div></div>
+    <div class="trep-s">👷 العمالة</div>
+    <table class="trep-t"><tr><th>الجهة / الفئة</th><th>العدد</th></tr><tr class="hd"><td>مقاول تخطيط (إجمالي)</td><td>${d.coW}</td></tr>${mp}<tr class="tot"><td>الإجمالي</td><td>${k.totW}</td></tr></table>
+    <div class="trep-s">🚜 المعدات والتوريدات</div>
+    <table class="trep-t"><tr><th>البند</th><th>التفاصيل</th></tr>
+      <tr><td>معدات المقاولين</td><td>${d.eq} ${d.eqn?'— '+esc(d.eqn):''}</td></tr>
+      ${cur.eqn?`<tr><td>معدات تام</td><td>${esc(cur.eqn)}</td></tr>`:''}
+      ${d.deliv?`<tr><td>توريدات المقاولين</td><td>${esc(d.deliv)}</td></tr>`:''}
+      ${cur.deliv?`<tr><td>توريدات/ملاحظات تام</td><td>${esc(cur.deliv)}</td></tr>`:''}</table>
+    <div class="trep-s">🧾 الأعمال المنفّذة</div>
+    <table class="trep-t wk"><tr><th>وصف العمل</th><th>الفلل / الموقع</th><th>الموقف</th><th>رقم WIR</th></tr>${works}</table>
+    <div class="trep-f">أُعدّ بواسطة فريق تام للإنشاء والتعمير — ${esc(cur.by||ME)}</div>
+    </div></div>
+    <div class="tovr-bar"><button class="btn" id="tovPdf">⬇ تنزيل PDF</button><span class="sp"></span><button class="btn g" id="tovX">إغلاق</button></div>`;
+  document.body.appendChild(ov);
+  $('#tovX').onclick=()=>ov.remove();
+  $('#tovPdf').onclick=()=>taamPdf(date,d,cur);
+}
+async function taamPdf(date,d,cur){const k=taamKpis(d,cur);
+  const PW=2480,PH=3508,m=90;const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.strokeStyle='#13294b';x.lineWidth=5;x.strokeRect(m/2,m/2,PW-m,PH-m);
+  // header: logo left, dept right
+  const lg=await logoImg();if(lg){const lh=190;x.drawImage(lg,m+10,m/2+30,lh*lg.width/lg.height,lh)}
+  x.fillStyle='#13294b';x.direction='rtl';x.textAlign='right';x.textBaseline='alphabetic';
+  x.font='800 70px Cairo,Arial';x.fillText('تقرير الأعمال اليومي',PW-m-20,m/2+105);
+  x.font='600 42px Cairo,Arial';x.fillStyle='#555';x.fillText('إدارة مشروع Dhahiat Sumou — Block 5',PW-m-20,m/2+175);
+  x.fillText(dayLabel(date),PW-m-20,m/2+235);
+  x.strokeStyle='#a91a2c';x.lineWidth=7;x.beginPath();x.moveTo(m/2,m/2+300);x.lineTo(PW-m/2,m/2+300);x.stroke();
+  let y=m/2+360;
+  // KPIs
+  const kp=[[k.totW,'إجمالي العمالة'],[k.coW,'تخطيط'],[k.taamW,'تام'],[k.villas,'فيلا'],[k.items,'بند'],[k.wir,'WIR']];
+  const kw=(PW-2*m)/kp.length;x.textAlign='center';
+  kp.forEach((p,i)=>{const cx=PW-m-kw*(i+0.5);x.fillStyle='#f3f5f9';x.fillRect(PW-m-kw*(i+1)+8,y,kw-16,150);
+    x.fillStyle='#13294b';x.font='800 64px Cairo,Arial';x.fillText(p[0],cx,y+78);x.fillStyle='#667';x.font='600 34px Cairo,Arial';x.fillText(p[1],cx,y+128)});
+  y+=210;
+  const sec=t=>{x.fillStyle='#13294b';x.fillRect(m,y,PW-2*m,66);x.fillStyle='#fff';x.font='700 44px Cairo,Arial';x.textAlign='right';x.fillText(t,PW-m-24,y+46);y+=66};
+  const row=(cells,ws,h=70,head=false,tot=false)=>{let cx=PW-m;x.lineWidth=2;x.strokeStyle='#cfd8e6';
+    x.fillStyle=head?'#e9eef5':tot?'#dde7f5':'#fff';x.fillRect(m,y,PW-2*m,h);
+    x.fillStyle=head||tot?'#13294b':'#2b2b30';x.font=(head||tot?'700 ':'500 ')+'38px Cairo,Arial';x.textAlign='center';x.textBaseline='middle';
+    cells.forEach((cell,i)=>{const w=ws[i]*(PW-2*m);cx-=w;x.strokeRect(cx,y,w,h);
+      const s=String(cell);const maxw=w-24;let fs=38;x.font=(head||tot?'700 ':'500 ')+fs+'px Cairo,Arial';
+      while(x.measureText(s).width>maxw&&fs>22){fs-=2;x.font=(head||tot?'700 ':'500 ')+fs+'px Cairo,Arial'}
+      x.fillText(s,cx+w/2,y+h/2)});x.textBaseline='alphabetic';y+=h};
+  // manpower
+  sec('👷 العمالة');row(['الجهة / الفئة','العدد'],[0.7,0.3],66,true);
+  row(['مقاول تخطيط (إجمالي)',d.coW],[0.7,0.3]);cur.mp.filter(mm=>+mm.n>0).forEach(mm=>row([mm.r,+mm.n],[0.7,0.3]));
+  row(['الإجمالي',k.totW],[0.7,0.3],66,false,true);y+=24;
+  // equipment/deliveries
+  sec('🚜 المعدات والتوريدات');row(['البند','التفاصيل'],[0.32,0.68],66,true);
+  row(['معدات المقاولين',(d.eq+(d.eqn?' — '+d.eqn:''))||'—'],[0.32,0.68]);
+  if(cur.eqn)row(['معدات تام',cur.eqn],[0.32,0.68]);
+  if(d.deliv)row(['توريدات المقاولين',d.deliv],[0.32,0.68]);
+  if(cur.deliv)row(['توريدات/ملاحظات تام',cur.deliv],[0.32,0.68]);y+=24;
+  // works
+  sec('🧾 الأعمال المنفّذة');row(['وصف العمل','الفلل/الموقع','الموقف','WIR'],[0.3,0.4,0.16,0.14],66,true);
+  d.rows.forEach(r2=>{const vs=r2.villas.length+' فيلا — '+r2.villas.slice(0,6).map(esc).join('، ')+(r2.villas.length>6?' …':'');
+    row([r2.item,vs,r2.status,cur.wir[r2.item]||'—'],[0.3,0.4,0.16,0.14])});
+  x.fillStyle='#889';x.font='500 32px Cairo,Arial';x.textAlign='center';x.fillText('أُعدّ بواسطة فريق تام للإنشاء والتعمير — '+(cur.by||ME),PW/2,PH-m/2-30);
+  const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'px',format:[PW,PH]});
+  pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,PW,PH);
+  const fn=`تقرير-تام-اليومي-${date}.pdf`;const blob=pdf.output('blob');
+  if(downloads&&downloads.save)await downloads.save({filename:fn,data:blob});else{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fn;a.click()}
+  toast('تم تجهيز تقرير تام ✓',3000);
+}
 
 /* ---------- work items (admin) ---------- */
 function workPanel(){dlg(`<h3>بنود التقرير اليومي</h3><p class="q">بنود تقرير المقاول ثابتة، وهي نفس بنود الموقف التنفيذي لأعمال الأسطح (المرحلة الأولى). ويمكن للمقاول إضافة بند آخر بنفسه من زر «✏️ إضافة بند» عند الحاجة.</p>
@@ -1671,6 +1876,12 @@ function aggr(f){const cs=Object.keys(ROOF||{}).filter(c=>(!progMine||ROOF[c].co
   const o={n,cs,pct:0,done:0,flags:0,late:0,cnt:Array(PSTG.length+1).fill(0),st:{},elec:0,mech:0};if(!n)return o;
   for(const c of cs){o.pct+=vPct(c);const k=vStage(c);o.cnt[k]++;if(k>=PSTG.length)o.done++;if(vFlag(c))o.flags++;if(vLate(c))o.late++;if(iVal(c,'elec')>=100)o.elec++;if(iVal(c,'mech')>=100)o.mech++}
   o.pct/=n;PSTG.forEach(s=>o.st[s.k]=cs.reduce((a,c)=>a+sPct(c,s),0)/n);return o}
+function lateCount(pco){if(!SCHED||!ROOF||!Object.keys(PROG).length)return -1;let n=0;for(const c of Object.keys(ROOF)){if(pco&&ROOF[c].co!==pco)continue;if(vLate(c)>0)n++}return n}
+function manpowerAssess(repV,repW,pco){if(!repV)return null;const perV=repW/repV;let cls='ok',ic='✓',st='مناسبة';
+  if(perV<3){cls='bad';ic='⚠️';st='قليلة'}else if(perV>12){cls='warn';ic='ℹ️';st='مرتفعة'}
+  const pv=(Math.round(perV*10)/10).toString().replace(/\.0$/,'');let msg=`${repW} عامل على ${repV} فيلا (${pv} عامل/فيلا) — ${st}`;
+  const ln=lateCount(pco);if(ln>0){if(cls==='ok'){cls='warn';ic='ℹ️'}msg+=` · ${ln} فيلا متأخرة عن الجدول`}
+  return {cls,ic,msg}}
 /* each company's villas are shaded in its own logo colour: light = little progress, dark = finished */
 const GSC={TAAJ:['#eef1f5','#faf1d6','#f2dc9a','#e5c35f','#d4a72c','#b8860b','#93690a','#6b4c05'],PCC:['#eef1f5','#e3e9f5','#c3d0ea','#94aad6','#5f7fbd','#3557a0','#1a3b80','#022366'],PCCB:['#eef1f5','#e0ecfa','#bcd8f2','#8bbde8','#559bd6','#2e7ac0','#1a5aa0','#0d4e8f'],'':['#eef1f5','#e0f2e9','#c4e8d3','#9fd8b5','#72c493','#43a970','#23874f','#14532d']};
 const GST=[0,0.01,17,34,50,67,84,99.95];
@@ -2423,7 +2634,7 @@ function offlineQueued(){setWarn('📴 لا يوجد اتصال بالإنترن
   FS.waitForPendingWrites().then(()=>{offlineQueued.w=0;setWarn('');toast('تم رفع التحديثات المحفوظة ✓',3000)}).catch(()=>{offlineQueued.w=0})}
 
 /* ---------- delay alert (once a day, to the admin and the progress editors) ---------- */
-function lateAlert(){if(!canProg()||!durOn()||lsGet('snag5_late')===todayS())return;const a=aggr();if(!a.late)return;lsSet('snag5_late',todayS());
+function lateAlert(){if(!(canProg()||ROLE()==='contractor')||!durOn()||lsGet('snag5_late')===todayS())return;const a=aggr();if(!a.late)return;lsSet('snag5_late',todayS());
   notify('تنبيه التأخير — الموقف التنفيذي',`${a.late} فيلا تجاوزت المدة المحددة لمرحلتها الحالية. اضغط للعرض.`,{rep:'late'})}
 
 /* ---------- contractor comparison ---------- */
