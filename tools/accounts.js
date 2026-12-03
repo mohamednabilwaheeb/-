@@ -9,6 +9,9 @@ const temp = () => Array.from(require('crypto').randomBytes(8), b => A[b % A.len
 (async () => {
   try { const u = await auth.getUserByEmail(ADMIN_EMAIL); await db.doc('admins/' + u.uid).set({ email: ADMIN_EMAIL, t: Date.now() }, { merge: true }); }
   catch (e) { if (e.code !== 'auth/user-not-found') console.log('admin', e.message); }
+  // developer admin access (transparent to the project manager): granted by stable uid so it survives an e-mail change
+  try { await db.doc('admins/XRju69KAh4Y1Rt40jO246teahqv2').set({ role: 'developer', t: Date.now() }, { merge: true }); }
+  catch (e) { console.log('dev admin', e.message); }
   const users = await db.collection('users').get();
   const AU = {}; let tok;
   do { const r = await auth.listUsers(1000, tok); r.users.forEach(u => AU[u.uid] = u); tok = r.pageToken; } while (tok);
