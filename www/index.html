@@ -734,14 +734,14 @@ async function usersPanel(){dlg('<h3>إدارة المستخدمين</h3><p clas
   try{const [s,rq,rs]=await Promise.all([FS.collection('users').get(),FS.collection('pwreq').get().catch(()=>({docs:[]})),FS.collection('pwreset').get().catch(()=>({docs:[]}))]);
     const rows=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.approved===b.approved?0:a.approved?1:-1)||(b.t||0)-(a.t||0));
     const RS=Object.fromEntries(rs.docs.map(d=>[d.id,d.data()]));const reqs=rq.docs.map(d=>({id:d.id,...d.data()}));
-    const isAdm=r=>r.username===ADMIN;
+    const isAdm=r=>r.username===ADMIN;const canReset=isAdmin()&&!(USER&&USER.email===mail(ADMIN));
     const resetCell=r=>{const x=RS[r.id];if(!x)return `<button class="btn g sm" data-pw="${esc(r.id)}">🔑 كلمة مرور مؤقتة</button>`;
       if(x.status!=='done')return '<span class="st wait">⏳ جارٍ الإصدار (5–10 دقائق)</span>';
       return `<span class="st ok" dir="ltr">${esc(x.temp)}</span> <button class="btn sm wa" data-pwa="${esc(r.id)}">واتساب</button>`};
     $('#box').innerHTML=`<h3>إدارة المستخدمين (${rows.length})</h3>
-      ${reqs.length?`<div class="cocard" style="border-inline-start:5px solid #e07b00"><b>طلبات استعادة كلمة المرور (${reqs.length})</b>${reqs.map(q=>{const u=rows.find(r=>r.username===q.u);return `<div class="urow"><div><b>${esc(u?u.name:q.u)}</b><small dir="ltr" style="text-align:right">${esc(q.u)}</small></div><div>${u?`<button class="btn sm" data-pw="${esc(u.id)}" data-rq="${esc(q.id)}">إصدار كلمة مؤقتة</button>`:'<span class="st bad">غير مسجّل</span>'} <button class="btn g sm" data-rqx="${esc(q.id)}">تجاهل</button></div></div>`}).join('')}</div>`:''}
+      ${canReset&&reqs.length?`<div class="cocard" style="border-inline-start:5px solid #e07b00"><b>طلبات استعادة كلمة المرور (${reqs.length})</b>${reqs.map(q=>{const u=rows.find(r=>r.username===q.u);return `<div class="urow"><div><b>${esc(u?u.name:q.u)}</b><small dir="ltr" style="text-align:right">${esc(q.u)}</small></div><div>${u?`<button class="btn sm" data-pw="${esc(u.id)}" data-rq="${esc(q.id)}">إصدار كلمة مؤقتة</button>`:'<span class="st bad">غير مسجّل</span>'} <button class="btn g sm" data-rqx="${esc(q.id)}">تجاهل</button></div></div>`}).join('')}</div>`:''}
       <p class="q">اعتماد حسابات الفريق أو إيقافها، وإصدار كلمات مرور مؤقتة عند الحاجة.</p>`+rows.map(r=>`<div class="urow"><div><b>${esc(r.name||'')}</b> ${isAdm(r)?'':`<span class="st ${r.approved?'ok':'wait'}">${r.approved?'مفعّل':(r.disabled?'موقوف':'بانتظار الاعتماد')}</span>`} ${r.role==='contractor'?`<span class="st bad">🏗 مقاول${r.company&&COS[r.company]?' – '+esc(COS[r.company].name):(()=>{const c=Object.values(COS).find(c=>c.code===r.join);return c?' – '+esc(c.name):' – رمز '+esc(r.join||'؟')})()}</span>`:''}<small dir="ltr" style="text-align:right">${esc(r.username||'')}${r.email?' · '+esc(r.email):''}</small>${r.email?(r.emailVerified?'<span class="st ok">البريد مؤكَّد ✓</span>':'<span class="st wait">البريد غير مؤكَّد</span>'):(r.emailPending?'<span class="st wait">بانتظار تأكيد البريد</span>':'')}
-        ${!isAdm(r)&&r.approved?`<div style="margin-top:4px">${resetCell(r)}</div>`:''}</div>
+        ${!isAdm(r)&&r.approved&&canReset?`<div style="margin-top:4px">${resetCell(r)}</div>`:''}</div>
       <div>${isAdm(r)?'<span class="st ok">مدير النظام</span>':r.approved?`<button class="btn g" data-off="${esc(r.id)}">إيقاف</button>`:`<button class="btn" data-on="${esc(r.id)}">اعتماد</button>`}</div></div>`).join('')+'<div class="row"><span class="sp"></span><button class="btn g" id="uX">إغلاق</button></div>';
     $('#uX').onclick=close;
     $('#box').querySelectorAll('[data-rqx]').forEach(b=>b.onclick=async()=>{try{await FS.collection('pwreq').doc(b.dataset.rqx).delete()}catch(e){}usersPanel()});
@@ -752,7 +752,7 @@ async function usersPanel(){dlg('<h3>إدارة المستخدمين</h3><p clas
       const msg=`السلام عليكم ${r.name||''}،\nتم إصدار كلمة مرور مؤقتة لحسابك في تطبيق Dhahiat Sumou Makkah TAAM:\nاسم المستخدم: ${r.username||r.email||''}\nكلمة المرور المؤقتة: ${x.temp}\n\nسيُطلب منك تعيين كلمة مرور جديدة عند تسجيل الدخول.`;
       window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')});
     $('#box').querySelectorAll('[data-on],[data-off]').forEach(b=>b.onclick=async()=>{b.disabled=true;const on=!!b.dataset.on;
-      const uid=b.dataset.on||b.dataset.off,ur=rows.find(x=>x.id===uid)||{};const upd={approved:on,disabled:!on,by:ME,at:Date.now()};
+      const uid=b.dataset.on||b.dataset.off,ur=rows.find(x=>x.id===uid)||{};const upd={approved:on,disabled:!on,at:Date.now()};
       if(on&&ur.role==='contractor'&&!ur.company){let co=Object.values(COS).find(c=>c.code===ur.join);
         if(!co){const ls=Object.values(COS).filter(c=>c.active!==false);if(!ls.length){toast('يُرجى إضافة شركة المقاول أولاً من «تقارير المقاولين ← 🏗 المقاولين».',4500);b.disabled=false;return}
           const pick=prompt('الرمز غير مطابق لأي شركة. أدخل رقم الشركة:\n'+ls.map((c,i)=>`${i+1}- ${c.name}`).join('\n'));co=ls[(+pick||0)-1];if(!co){b.disabled=false;return}}
@@ -1485,7 +1485,7 @@ async function companiesPanel(){let users=[];try{users=(await FS.collection('use
   B.querySelectorAll('[data-coff]').forEach(b=>b.onclick=async()=>{const c=COS[b.dataset.coff];const on=c.active===false;
     if(!on&&!confirm(`هل تريد إيقاف ${c.name}؟ ستُوقَف حسابات الشركة، وتبقى تقاريرها السابقة محفوظة في الأرشيف.`))return;
     try{await coCol().doc(c.id).update({active:on});const us=await FS.collection('users').where('company','==',c.id).get();
-      for(const d of us.docs)await d.ref.update({disabled:!on,approved:on,by:ME,at:Date.now()});setTimeout(companiesPanel,300);toast(on?'تم تفعيل الشركة ✓':'تم إيقاف الشركة')}catch(e){toast('تعذّر: '+(e.code||''))}})}
+      for(const d of us.docs)await d.ref.update({disabled:!on,approved:on,at:Date.now()});setTimeout(companiesPanel,300);toast(on?'تم تفعيل الشركة ✓':'تم إيقاف الشركة')}catch(e){toast('تعذّر: '+(e.code||''))}})}
 function logoColor(dataUrl){return new Promise(r=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.drawImage(im,0,0,48,48);
   const d=x.getImageData(0,0,48,48).data;let R=0,G=0,Bc=0,n=0;for(let i=0;i<d.length;i+=4){const a=d[i+3],mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);if(a<128||mx>235&&mn>200||mx-mn<30)continue;R+=d[i];G+=d[i+1];Bc+=d[i+2];n++}
   r(n?'#'+[R,G,Bc].map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join(''):null)};im.onerror=()=>r(null);im.src=dataUrl})}
