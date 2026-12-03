@@ -27,6 +27,8 @@ const temp = () => Array.from(require('crypto').randomBytes(8), b => A[b % A.len
   const jobs = await db.collection('pwreset').where('status', '==', 'pending').get();
   for (const j of jobs.docs) {
     const uid = j.data().uid || j.id;
+    const mine = await db.runTransaction(async t => { const x = await t.get(j.ref); if (!x.exists || x.data().status !== 'pending') return false; t.update(j.ref, { status: 'busy' }); return true; }).catch(() => false);
+    if (!mine) continue;
     try {
       const pw = temp(); await auth.updateUser(uid, { password: pw });
       await db.doc('users/' + uid).set({ mustChange: true }, { merge: true });
