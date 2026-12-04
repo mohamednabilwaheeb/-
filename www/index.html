@@ -67,6 +67,14 @@ body:has(#sbx) .nav,body:has(#sbx) #progFoot{padding-bottom:40px}
 .trep-f{margin-top:20px;padding-top:12px;border-top:2px solid #e3e9f2;font:600 12px Cairo;color:#889;text-align:center}
 .tovr-bar{background:#13294b;display:flex;gap:8px;align-items:center;padding:8px 12px}
 .mpa{margin-top:6px;font:600 12px Cairo;padding:5px 9px;border-radius:7px;line-height:1.5}.mpa.ok{background:#e7f4ec;color:#1c6b3a}.mpa.warn{background:#fff3df;color:#8a5a12}.mpa.bad{background:#fdecee;color:#a91a2c}
+.zsch{margin:8px 0;border:1px solid var(--line,#d7deea);border-radius:10px;padding:6px 10px}.zsch summary{cursor:pointer;font:700 13px Cairo;color:var(--ink)}.zsch .ttbl{font-size:12px}.zsch tr.cur td{background:#fff3df;font-weight:700;color:#8a5a12}
+.fvw{position:fixed;inset:0;z-index:1300;background:#1b2230;display:flex;flex-direction:column}
+.fvb{display:flex;gap:6px;align-items:center;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#13294b;color:#fff;font:600 13px Cairo}.fvb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}.fvb .btn{padding:6px 10px;min-height:0}
+.fvc{flex:1;overflow:auto;padding:10px;-webkit-overflow-scrolling:touch}
+img.fvp{display:block;width:100%;max-width:none;margin:0 auto 12px;background:#fff;box-shadow:0 4px 20px #0006}
+.fvm{color:#cfd8e6;text-align:center;font:600 13px Cairo;margin:10px 0}
+.fvs{background:#fff;margin-bottom:14px;border-radius:6px;overflow:hidden}.fvsh{background:#a91a2c;color:#fff;font:700 13px Cairo;padding:6px 10px;text-align:right}
+.fvtw{overflow:auto}.fvt{border-collapse:collapse;font:500 12px Cairo;direction:ltr}.fvt td{border:1px solid #d0d7e2;padding:4px 7px;white-space:nowrap;color:#222;background:#fff}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -531,6 +539,7 @@ let ACT=[],unsubA=null,notifReady=false;const LN=()=>{try{return window.Capacito
 async function notifPerm(){const L=LN();if(!L){try{if(!NATIVE_APP&&'Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}return}if(notifReady)return;try{let p=await L.checkPermissions();if(p.display!=='granted')p=await L.requestPermissions();notifReady=p.display==='granted';
   L.addListener('localNotificationActionPerformed',a=>{const c=a.notification&&a.notification.extra&&a.notification.extra.code;if(c==='__USERS__'&&isAdmin()){usersPanel();return}const ex=a.notification&&a.notification.extra;if(ex&&ex.rep){openFromNotif(ex);return}if(c&&D&&D.villas[c])openVilla(c)})}catch(e){}}
 function villaNo(code){return String(code).split('-')[1]||code}
+function modelOf(code){const v=(typeof D!=='undefined'&&D&&D.villas&&D.villas[code])||{};return v.model||String(code).split('-')[0]}
 function logAct(code,upd){if(!FS||!USER)return;const parts=[];
   for(const p of [1,2]){const o=upd['p'+p];if(!o)continue;const its=items(code,p);const nOf=k=>{const i=its.find(x=>x.key===k);return i?i.n:''};
     const have=(SYNCED[code]&&SYNCED[code]['p'+p])||{};
@@ -845,8 +854,51 @@ async function initCaps(){
     if(TEST){await installSandbox()}
     if(CFG&&window.firebase){startFirebase()}else{Object.assign(REC,LOCALREC);mode='idb';refresh()}
   }catch(e){setWarn('مشكلة في الحفظ على الجهاز: '+e);if(CFG&&window.firebase&&!FS)startFirebase()}
-  downloads={save:nativeSave};
+  downloads={save:fileChooser};
 }
+/* ---------- عرض / تنزيل لكل الملفات (PDF · Excel · صور) ---------- */
+function fileKind(fn){const e=(String(fn).split('.').pop()||'').toLowerCase();return e==='pdf'?'pdf':e==='xlsx'?'xlsx':/^(png|jpe?g)$/.test(e)?'img':''}
+function topOverlay(){const o=document.querySelectorAll('.fvw,.tovr');return o.length?o[o.length-1]:null}
+function fileChooser({filename,data}){const blob=data instanceof Blob?data:new Blob([data]);const k=fileKind(filename);
+  return new Promise(res=>{
+    dlg(`<h3>📄 ${esc(filename)}</h3><p class="q">حجم الملف: ${(blob.size/1048576).toFixed(2)} MB</p>
+      <div class="row">${k?'<button class="btn" id="fcV">👁 عرض</button>':''}<button class="btn ${k?'g':''}" id="fcD">⬇ تنزيل / مشاركة</button><span class="sp"></span><button class="btn g" id="fcX">إغلاق</button></div>`);
+    $('#fcX').onclick=()=>{close();res({status:'cancelled'})};
+    $('#fcD').onclick=async()=>{close();res(await nativeSave({filename,data:blob}))};
+    if(k)$('#fcV').onclick=()=>previewFile(filename,blob,k,async()=>{const o=topOverlay();if(o)o.remove();close();res(await nativeSave({filename,data:blob}))});
+  })}
+function bIdx(b,str,from){const s=[...str].map(c=>c.charCodeAt(0)),n=s.length;outer:for(let i=from;i<=b.length-n;i++){for(let j=0;j<n;j++)if(b[i+j]!==s[j])continue outer;return i}return -1}
+async function pdfJpegs(blob){const b=new Uint8Array(await blob.arrayBuffer()),out=[];let i=0;
+  while((i=bIdx(b,'stream',i))>=0){let j=i+6;if(b[j]===13)j++;if(b[j]===10)j++;
+    if(b[j]===0xff&&b[j+1]===0xd8){const e=bIdx(b,'endstream',j);if(e<0)break;let k=e;while(k>j+2&&!(b[k-2]===0xff&&b[k-1]===0xd9))k--;out.push(new Blob([b.subarray(j,k)],{type:'image/jpeg'}));i=e+9}else i=j}
+  return out}
+async function xlsxHtml(blob){const wb=new ExcelJS.Workbook();await wb.xlsx.load(await blob.arrayBuffer());let h='';
+  wb.worksheets.forEach(ws=>{const mc=ws.columnCount,mr=Math.min(ws.rowCount,800);if(!mc||!mr)return;const skip=new Set(),span={};
+    const mg=(ws.model&&ws.model.merges)||[];mg.forEach(r=>{const [a,b2]=String(r).split(':');if(!b2)return;const A=ws.getCell(a),B=ws.getCell(b2);
+      span[A.row+','+A.col]=[B.row-A.row+1,B.col-A.col+1];for(let r1=A.row;r1<=B.row;r1++)for(let c1=A.col;c1<=B.col;c1++)if(r1!==A.row||c1!==A.col)skip.add(r1+','+c1)});
+    h+=`<div class="fvs"><div class="fvsh">${esc(ws.name)}</div><div class="fvtw"><table class="fvt">`;
+    for(let r=1;r<=mr;r++){const row=ws.getRow(r);h+='<tr>';
+      for(let c=1;c<=mc;c++){if(skip.has(r+','+c))continue;const cell=row.getCell(c),sp=span[r+','+c],fl=cell.fill&&cell.fill.fgColor&&cell.fill.fgColor.argb,ft=cell.font||{},fc=ft.color&&ft.color.argb;
+        let v='';try{v=cell.text}catch(e){v=cell.value==null?'':String(cell.value)}
+        h+=`<td${sp?` rowspan="${sp[0]}" colspan="${sp[1]}"`:''} dir="auto" style="${fl?'background:#'+String(fl).slice(-6)+';':''}${fc?'color:#'+String(fc).slice(-6)+';':''}${ft.bold?'font-weight:700;':''}">${esc(v)}</td>`}
+      h+='</tr>'}
+    h+='</table></div></div>'});
+  return h||'<p class="fvm">الملف فارغ.</p>'}
+async function previewFile(fn,blob,k,dl){const ov=document.createElement('div');ov.className='fvw';const urls=[];
+  ov.innerHTML=`<div class="fvb"><b>${esc(fn)}</b><span class="sp"></span><button class="btn g" data-z="-">－</button><button class="btn g" data-z="+">＋</button><button class="btn" data-a="d">⬇ تنزيل</button><button class="btn g" data-a="x">✕</button></div><div class="fvc"><p class="fvm">جارٍ تجهيز العرض…</p></div>`;
+  document.body.appendChild(ov);const C=ov.querySelector('.fvc');let z=1;
+  const setZ=()=>{C.querySelectorAll('.fvp').forEach(e=>e.style.width=(z*100)+'%');C.querySelectorAll('.fvt').forEach(e=>e.style.fontSize=(12*z)+'px')};
+  ov.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{z=Math.max(0.5,Math.min(4,z*(b.dataset.z==='+'?1.35:1/1.35)));setZ()});
+  ov.querySelector('[data-a="x"]').onclick=()=>{ov.remove();urls.forEach(u=>URL.revokeObjectURL(u))};
+  ov.querySelector('[data-a="d"]').onclick=dl;
+  try{if(k==='img'){const u=URL.createObjectURL(blob);urls.push(u);C.innerHTML=`<img class="fvp" src="${u}" alt="">`}
+    else if(k==='pdf'){const pg=await pdfJpegs(blob);if(!pg.length)throw new Error('no pages');C.innerHTML='';
+      pg.forEach((b,i)=>{const u=URL.createObjectURL(b);urls.push(u);const im=document.createElement('img');im.className='fvp';im.src=u;im.alt='صفحة '+(i+1);C.appendChild(im)});
+      if(pg.length>1){const p=document.createElement('p');p.className='fvm';p.textContent=pg.length+' صفحات';C.prepend(p)}}
+    else if(k==='xlsx'){C.innerHTML=await xlsxHtml(blob)}
+  }catch(e){C.innerHTML='<p class="fvm">تعذّر عرض هذا الملف هنا — استخدم «⬇ تنزيل».</p>'}
+  setZ()}
+
 async function nativeSave({filename,data}){
   const C=window.Capacitor;const blob=data instanceof Blob?data:new Blob([data]);
   if(C&&C.isNativePlatform&&C.isNativePlatform()){
@@ -1222,9 +1274,11 @@ $('#exp').onclick=()=>{
 
 /* ---------- android back ---------- */
 try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{
+  const ovT=topOverlay();if(ovT){ovT.remove();return}
   if($('#cfm')&&$('#cfm').classList.contains('on'))$('#cfN').click();else if($('#dlg').classList.contains('on'))close();else if(progFull)progFullT(false);else if(pending){pending=null;showHint();renderList()}
   else if($('#vVilla').classList.contains('on'))$('#back').click();else if(SECTION==='prog'&&ROLE()==='contractor')nav('rep');else if(SECTION!=='home'&&ROLE()!=='contractor')nav('home');else A.exitApp()})}catch(e){}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+  {const ovT=topOverlay();if(ovT){ovT.remove();return}}
   if($('#cfm')&&$('#cfm').classList.contains('on'))$('#cfN').click();
   else if($('#dlg').classList.contains('on'))close();
   else if(typeof progFull!=='undefined'&&progFull)progFullT(false);
@@ -1391,8 +1445,9 @@ function drawRepPlan(){const svg=$('#repSvg');
   for(const [n,v] of Object.entries(P.villas)){const xs=v.poly.map(p=>p[0]),ys=v.poly.map(p=>-p[1]);
     const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,fs=Math.min(6,(Math.max(...xs)-Math.min(...xs))/4.2);
     h+=`<g data-code="${esc(v.code)}" class="rv"><polygon points="${v.poly.map(p=>p[0]+','+(-p[1])).join(' ')}" stroke="#8d8d96" stroke-width="0.5" fill="#eef1f5"/>`+
-      `<text x="${cx}" y="${cy-fs*0.1}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#2b2b30" font-family="Cairo,Arial" direction="ltr">${esc(n)}</text>`+
-      `<text class="rw" x="${cx}" y="${cy+fs*0.95}" text-anchor="middle" font-size="${fs*0.8}" font-weight="700" fill="#fff" font-family="Cairo,Arial" direction="rtl"></text></g>`}
+      `<text x="${cx}" y="${cy-fs*0.35}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#2b2b30" font-family="Cairo,Arial" direction="ltr">${esc(n)}</text>`+
+      `<text class="rm" x="${cx}" y="${cy+fs*0.5}" text-anchor="middle" font-size="${fs*0.6}" font-weight="600" fill="#a91a2c" font-family="Cairo,Arial" direction="ltr">${esc(modelOf(v.code))}</text>`+
+      `<text class="rw" x="${cx}" y="${cy+fs*1.3}" text-anchor="middle" font-size="${fs*0.65}" font-weight="700" fill="#fff" font-family="Cairo,Arial" direction="rtl"></text></g>`}
   svg.innerHTML=h+'</g>';
   repPZ=PanZoom(svg,(x,y,e,t)=>{const g=t.closest&&t.closest('.rv');if(g)repTap(g.dataset.code)});
   const xs=P.segs.flatMap(s=>[s[0],s[2]]),ys=P.segs.flatMap(s=>[-s[1],-s[3]]);
@@ -1404,7 +1459,7 @@ function colorRepPlan(){document.querySelectorAll('#rvillas .rv').forEach(g=>{co
   const sel=repSel.has(code);const w=en.reduce((a,x)=>a+villaTot(x.e),0);
   pg.setAttribute('fill',en.length?coColor(en[0].r.cid):'#eef1f5');pg.setAttribute('fill-opacity',en.length?'0.85':'1');
   pg.setAttribute('stroke',sel?'#a91a2c':en.length>1?'#111':'#8d8d96');pg.setAttribute('stroke-width',sel?'2.2':en.length>1?'1.2':'0.5');
-  if(sel&&!en.length)pg.setAttribute('fill','#f6d5da');tw.textContent=w?`👷 ${w}`:'';g.querySelector('text').setAttribute('fill',en.length?'#fff':'#2b2b30')})}
+  if(sel&&!en.length)pg.setAttribute('fill','#f6d5da');tw.textContent=w?`👷 ${w}`:'';g.querySelector('text').setAttribute('fill',en.length?'#fff':'#2b2b30');const rm=g.querySelector('.rm');if(rm)rm.setAttribute('fill',en.length?'#ffe3e8':'#a91a2c')})}
 const myRep=()=>REPS[repId(repDate,myCo())];
 const canEditRep=()=>ROLE()==='contractor'&&repDate===todayS()&&!(myRep()&&myRep().status==='sent')&&COS[myCo()]&&COS[myCo()].active!==false;
 
@@ -1667,7 +1722,7 @@ async function taamPdf(date,d,cur){const k=taamKpis(d,cur);
   const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'px',format:[PW,PH]});
   pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,PW,PH);
   const fn=`تقرير-تام-اليومي-${date}.pdf`;const blob=pdf.output('blob');
-  if(downloads&&downloads.save)await downloads.save({filename:fn,data:blob});else{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fn;a.click()}
+  await (downloads&&downloads.save?downloads.save:fileChooser)({filename:fn,data:blob});
   toast('تم تجهيز تقرير تام ✓',3000);
 }
 
@@ -1818,8 +1873,8 @@ async function repPdf(reps,from,to){const A=aggregate(reps,from,to);const one=fr
   for(const [n,v] of Object.entries(P.villas)){const vi=A.vil[v.code];x.beginPath();v.poly.forEach((p,i)=>{const [a,b]=T(p[0],p[1]);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();
     let col='#eef1f5';if(vi){const top=Object.entries(vi.cos).sort((a,b)=>b[1]-a[1])[0][0];col=coColor(top)}x.fillStyle=col;x.fill();x.strokeStyle=vi&&Object.keys(vi.cos).length>1?'#111':'#8d8d96';x.lineWidth=vi&&Object.keys(vi.cos).length>1?4:1.5;x.stroke();
     const pts=v.poly.map(p=>T(p[0],p[1]));const cx=(Math.min(...pts.map(p=>p[0]))+Math.max(...pts.map(p=>p[0])))/2,cy=(Math.min(...pts.map(p=>p[1]))+Math.max(...pts.map(p=>p[1])))/2;
-    const fs=Math.max(14,Math.min(30,(Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0])))/3.6));x.fillStyle=vi?'#fff':'#2b2b30';x.textAlign='center';x.direction='ltr';x.font=`700 ${fs}px Cairo,Arial`;x.fillText(n,cx,cy-fs*0.3);
-    if(vi){x.font=`700 ${fs*0.8}px Cairo,Arial`;x.fillText(String(vi.md),cx,cy+fs*0.65)}}
+    const fs=Math.max(14,Math.min(30,(Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0])))/3.6));x.fillStyle=vi?'#fff':'#2b2b30';x.textAlign='center';x.direction='ltr';x.font=`700 ${fs}px Cairo,Arial`;x.fillText(n,cx,cy-fs*0.45);x.font=`600 ${fs*0.58}px Cairo,Arial`;x.fillStyle=vi?'#ffe3e8':'#a91a2c';x.fillText(modelOf(v.code),cx,cy+fs*0.25);x.fillStyle=vi?'#fff':'#2b2b30';
+    if(vi){x.font=`700 ${fs*0.7}px Cairo,Arial`;x.fillText(String(vi.md),cx,cy+fs*0.95)}}
   // legend
   const lx=PW-m-30;let ly=ay+20;x.direction='rtl';x.textAlign='right';x.fillStyle='#13294b';x.font='700 44px Cairo,Arial';x.fillText('المقاولين',lx,ly+20);ly+=90;
   for(const cc of Object.values(A.cos)){const co=COS[cc.id]||{};x.fillStyle=coColor(cc.id);x.fillRect(lx-60,ly-26,60,52);
@@ -1850,7 +1905,11 @@ async function loadRoof(){if(!ROOF){try{ROOF=await (await fetch('data/roof.json'
 /* time schedule (Primavera, data date 01-Dec-26): each villa follows the activities of its zone */
 const dN=s=>Math.round(parseD(s).getTime()/864e5);
 function vWin(c,i){if(!SCHED)return null;const z=SCHED.villa[c];if(!z)return null;const acts=SCHED.zones[z];const a=acts.find(x=>x[1].includes(i));if(a)return [a[2],a[3],a[0]];
-  const first=Math.min(...acts.flatMap(x=>x[1]));if(i<first)return [addD(SCHED.data,-1),addD(SCHED.data,-1),'قبل بداية البرنامج'];return null}
+  const first=Math.min(...acts.flatMap(x=>x[1]));if(i<first)return [SCHED.data,SCHED.data,'منتهية حسب الجدول الزمني',1];return null}
+function zoneSchedHtml(zk,k){if(!SCHED||!SCHED.zones[zk])return '';const acts=SCHED.zones[zk],t=refD(),first=Math.min(...acts.flatMap(x=>x[1]));
+  const done=PSTG.slice(0,first).map(s=>s.t);const st=Math.min(...acts.map(a=>a[2])),en=acts.reduce((m,a)=>a[3]>m?a[3]:m,'');
+  const rows=acts.map(a=>{const cur=a[1].includes(k),on=t>=a[2]&&t<=a[3],over=t>a[3];return `<tr class="${cur?'cur':''}"><td>${esc(a[0])}</td><td>${fmtD(a[2])}</td><td>${fmtD(a[3])}</td><td>${dN(a[3])-dN(a[2])+1}</td><td>${over?'انتهى موعده':on?'جارٍ':'لم يبدأ'}</td></tr>`}).join('');
+  return `<details class="zsch"><summary>🗓 جدول أعمال ${esc(SCHED.zone[Object.keys(SCHED.villa).find(c=>SCHED.villa[c]===zk)]||zk)} — من ${fmtD(st)} إلى ${fmtD(en)}</summary>${done.length?`<p class="q">منتهي حسب الجدول: ${done.map(esc).join('، ')}</p>`:''}<table class="ttbl"><thead><tr><th>البند</th><th>من</th><th>إلى</th><th>المدة</th><th>الحالة</th></tr></thead><tbody>${rows}</tbody></table></details>`}
 function vPlan(c,d){if(!SCHED||!SCHED.villa[c])return SCHED?100:planned(d);const t=dN(d||refD());let S=0,W=0;
   PSTG.forEach((s,i)=>{const w=+PCFG.w[s.k]||0;W+=w;const win=vWin(c,i);if(!win){S+=w;return}const a=dN(win[0]),b=dN(win[1]);S+=w*Math.max(0,Math.min(1,(t-a+1)/(b-a+1)))});return W?S/W*100:0}
 function plannedOf(cs,d){if(!SCHED)return planned(d);if(!cs.length)return 0;return cs.reduce((a,c)=>a+vPlan(c,d),0)/cs.length}
@@ -1923,10 +1982,10 @@ function vFrame(poly){const Q=poly.map(p=>[p[0],-p[1]]);let best=null;
   return best2&&best2.A>0?{cx:best2.cx,cy:best2.cy,a:best2.a,w:best2.w,h:best2.h}:F}
 /* layout inside that frame (local units, centre = 0,0): full = number, stage, stage bar, %; compact = number and % only */
 function vLayout(w,h){const pw=w*0.88,ph=h*0.84,L=Math.min(w,h)*0.2;let fN=Math.min(ph*0.3,(pw-2*L)/1.9),fS=Math.min(ph*0.15,pw/(0.5*11)),bh=Math.min(ph*0.1,pw/6*0.45),fP=Math.min(ph*0.17,pw/2.6),g=ph*0.035;
-  const compact=fS<fN*0.36;if(compact){fN=Math.min(ph*0.5,(pw-2*L*0.6)/1.9);fP=Math.min(ph*0.3,pw/2.6,fN*0.62);const t=fN+fP+g,sc=Math.min(1,ph/t);fN*=sc;fP*=sc;const top=-(fN+fP+g)/2;
-    return {compact,L:L*0.8,fN,yN:top+fN/2,fP,yP:top+fN+g+fP/2}}
-  const t=fN+fS+bh+fP+g*3,sc=Math.min(1,ph/t);fN*=sc;fS*=sc;bh*=sc;fP*=sc;g*=sc;const top=-(fN+fS+bh+fP+g*3)/2;
-  return {compact,L,fN,yN:top+fN/2,fS,yS:top+fN+g+fS/2,bh,yB:top+fN+fS+g*2,fP,yP:top+fN+fS+bh+g*3+fP/2,bw:pw*0.9}}
+  const compact=fS<fN*0.36;if(compact){fN=Math.min(ph*0.5,(pw-2*L*0.6)/1.9);fP=Math.min(ph*0.3,pw/2.6,fN*0.62);let fM=fN*0.45,gm=g*0.5;const t=fN+gm+fM+fP+g,sc=Math.min(1,ph/t);fN*=sc;fP*=sc;fM*=sc;gm*=sc;const g2=g*sc,top=-(fN+gm+fM+fP+g2)/2;
+    return {compact,L:L*0.8,fN,yN:top+fN/2,fM,yM:top+fN+gm+fM/2,fP,yP:top+fN+gm+fM+g2+fP/2}}
+  let fM=fN*0.42,gm=g*0.5;const t=fN+gm+fM+fS+bh+fP+g*3,sc=Math.min(1,ph/t);fN*=sc;fS*=sc;bh*=sc;fP*=sc;g*=sc;fM*=sc;gm*=sc;const top=-(fN+gm+fM+fS+bh+fP+g*3)/2,b0=top+fN+gm+fM;
+  return {compact,L,fN,yN:top+fN/2,fM,yM:top+fN+gm+fM/2,fS,yS:b0+g+fS/2,bh,yB:b0+fS+g*2,fP,yP:b0+fS+bh+g*3+fP/2,bw:pw*0.9}}
 function drawProgPlan(){const svg=$('#progSvg');
   let h='<g stroke="#d5dbe3" stroke-width="0.35" fill="none">'+P.segs.map(s=>`<line x1="${s[0]}" y1="${-s[1]}" x2="${s[2]}" y2="${-s[3]}"/>`).join('')+'</g><defs>'+
     Object.entries(P.villas).map(([n,v])=>`<clipPath id="pcp${esc(n)}"><polygon points="${v.poly.map(p=>p[0]+','+(-p[1])).join(' ')}"/></clipPath>`).join('')+'</defs><g id="pvillas">';
@@ -1935,9 +1994,10 @@ function drawProgPlan(){const svg=$('#progSvg');
     const T=(cls,y,fs,wt,extra='')=>`<text class="${cls}" x="0" y="${y.toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="${fs.toFixed(3)}" font-weight="${wt}" font-family="Cairo,Arial" ${extra}></text>`;
     h+=`<g data-code="${esc(v.code)}" class="pv"><polygon points="${v.poly.map(p=>p[0]+','+(-p[1])).join(' ')}" stroke="#ffffff" stroke-width="0.8" fill="#eef1f5"/>`+
       `<g clip-path="url(#pcp${esc(n)})"><g transform="${tr}">`+
-      `<text class="vn" x="0" y="0" text-anchor="middle" dominant-baseline="central" font-size="${fo.toFixed(3)}" font-weight="700" font-family="Cairo,Arial" direction="ltr">${esc(n)}</text>`+
+      `<text class="vn" x="0" y="${(-fo*0.32).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="${fo.toFixed(3)}" font-weight="700" font-family="Cairo,Arial" direction="ltr">${esc(n)}</text>`+
+      `<text class="vn vm" x="0" y="${(fo*0.55).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="${(fo*0.5).toFixed(3)}" font-weight="600" font-family="Cairo,Arial" direction="ltr">${esc(modelOf(v.code))}</text>`+
       `<circle class="vf" cx="${(w/2-pad-fo*0.22).toFixed(3)}" cy="${(-hh/2+pad+fo*0.22).toFixed(3)}" r="${(fo*0.22).toFixed(3)}" fill="#dc2626" style="display:none"/>`+
-      `<g class="det">`+T('dn',X.yN,X.fN,700,'direction="ltr"').replace('></text>',`>${esc(n)}</text>`)+
+      `<g class="det">`+T('dn',X.yN,X.fN,700,'direction="ltr"').replace('></text>',`>${esc(n)}</text>`)+T('dm',X.yM,X.fM,600,'direction="ltr"').replace('></text>',`>${esc(modelOf(v.code))}</text>`)+
       (X.compact?'':T('ds',X.yS,X.fS,600)+[0,1,2,3,4,5].map(i=>`<rect class="sg" x="${(bx-(i+1)*sg+sg*0.06).toFixed(3)}" y="${X.yB.toFixed(3)}" width="${(sg*0.88).toFixed(3)}" height="${X.bh.toFixed(3)}" rx="${(X.bh*0.18).toFixed(3)}" stroke="#64748b" stroke-width="${(X.bh*0.08).toFixed(3)}" fill="#fff"/>`).join(''))+
       T('dp',X.yP,X.fP,700,'direction="ltr"')+
       `<image class="dl" x="${(-w/2+pad).toFixed(3)}" y="${(-hh/2+pad).toFixed(3)}" width="${X.L.toFixed(3)}" height="${X.L.toFixed(3)}" preserveAspectRatio="xMidYMid meet"/>`+
@@ -1951,9 +2011,9 @@ function colorProg0(){if(!ROOF)return;document.querySelectorAll('#pvillas .pv').
   const vis=has&&progVis(c),sel=progSel.has(c),p=has?valOf(c):0,k=has?vStage(c):0,fl=has&&(!!vFlag(c)||vLate(c)>0),fc=has&&vFlag(c)?'#dc2626':'#f97316';
   const co=has?ROOF[c].co:'',LT=progBy==='late'&&has?LATEC[lateIdx(c)]:null,cm=progCmp&&vis?cmpMap()[c]:null,up=cm&&vPct(c)>cm[0]+0.05;
   pg.setAttribute('fill',vis?(LT?LT[0]:pctColor(p,has?grp(c):'')):'#f5f6f8');pg.setAttribute('stroke',sel?'#a91a2c':up?'#0284c7':'#ffffff');pg.setAttribute('stroke-width',sel?'2':up?'2.4':'0.8');
-  const ink=vis?(LT?LT[1]:pctInk(p)):'#c5cbd3';g.querySelector('.vn').setAttribute('fill',ink);const vf=g.querySelector('.vf');vf.style.display=vis&&fl?'':'none';vf.setAttribute('fill',fc);
+  const ink=vis?(LT?LT[1]:pctInk(p)):'#c5cbd3';g.querySelectorAll('.vn').forEach(t=>t.setAttribute('fill',ink));const vf=g.querySelector('.vf');vf.style.display=vis&&fl?'':'none';vf.setAttribute('fill',fc);
   const det=g.querySelector('.det');det.style.visibility=vis?'':'hidden';if(!vis)return;
-  g.querySelector('.dn').setAttribute('fill',ink);const ds=g.querySelector('.ds');if(ds){ds.setAttribute('fill',ink);ds.textContent=k>=PSTG.length?'منتهي':PSTG[k].sh}
+  g.querySelector('.dn').setAttribute('fill',ink);g.querySelector('.dm').setAttribute('fill',ink);const ds=g.querySelector('.ds');if(ds){ds.setAttribute('fill',ink);ds.textContent=k>=PSTG.length?'منتهي':PSTG[k].sh}
   const dp=g.querySelector('.dp');dp.setAttribute('fill',ink);dp.textContent=Math.round(vPct(c))+'%'+(up?' ▲'+Math.round(vPct(c)-cm[0]):'');
   g.querySelectorAll('.sg').forEach((r,i)=>{const sp=sPct(c,PSTG[i]);r.setAttribute('fill',segCol(sp,co));r.setAttribute('stroke',p>=67?'#e5e7eb':'#64748b')});
   g.querySelector('.dl').setAttribute('href',coMark(ROOF[c].co));const df=g.querySelector('.df');df.style.display=fl?'':'none';df.querySelector('circle').setAttribute('fill',fc);df.querySelector('text').textContent=vFlag(c)?'!':'⏱'})}
@@ -2017,14 +2077,14 @@ const fmtD=s=>s?shortD(s):'';
 function progVilla(c){const r=PROG[c]||{},inf=ROOF[c]||{},k=vStage(c),p=vPct(c),fl=vFlag(c),na=naOf(c);
   const steps=PSTG.map((s,i)=>{const sp=sPct(c,s),st=sp>=99.95?'d':(i===k?'c':(sp>0?'p':'n'));
     const items=s.it.map(it=>{const nA=na.includes(it),v=iVal(c,it),g=!s.g||s.g.includes(it);
-      return `<div class="pit"><span>${esc(itT(it,c))}${g?'':' <small>(لا تؤثر في المرحلة)</small>'}</span>${nA?'<em>لا ينطبق</em>':`<i class="mb"><u style="width:${v}%;background:${v>=100?GSC[grp(inf.code)||'PCC'][7]:GSC[grp(inf.code)||'PCC'][4]}"></u></i><b style="color:${v>=100?GSC[grp(inf.code)||'PCC'][7]:v>0?GSC[grp(inf.code)||'PCC'][5]:'#9ca3af'}">${v}%</b>`}${!nA&&r['d_'+it]&&v>=100?`<small class="pd">انتهى ${fmtD(r['d_'+it])}</small>`:''}</div>`}).join('');
+      return `<div class="pit"><span>${esc(itT(it,c))}${g?'':' <small>(لا تؤثر في المرحلة)</small>'}</span>${nA?'<em>لا ينطبق</em>':`<i class="mb"><u style="width:${v}%;background:${v>=100?GSC[grp(inf.code)||'PCC'][7]:GSC[grp(inf.code)||'PCC'][4]}"></u></i><b style="color:${v>=100?GSC[grp(inf.code)||'PCC'][7]:v>0?GSC[grp(inf.code)||'PCC'][5]:'#9ca3af'}">${v}%</b>`}${!nA&&r['d_'+it]&&r['d_'+it]!==BASE_D&&v>=100?`<small class="pd">انتهى ${fmtD(r['d_'+it])}</small>`:''}</div>`}).join('');
     return `<div class="pst ${st}"><div class="pc">${st==='d'?'✓':i+1}</div><div class="pbd"><div class="pth"><b>${s.t}</b><span>${Math.round(sp)}%</span></div>${items}</div></div>`}).join('');
-  const hist=(r.h||[]).slice(-6).reverse().map(x=>`<div class="plog">${esc(x.x)}<small>${new Date(x.t).toLocaleDateString('en-GB')} · ${esc(x.by||'')}</small></div>`).join('');
+  const hist=(r.h||[]).filter(x=>!/^(إدخال الموقف|الموقف الحالي المسجّل)/.test(x.x||'')).slice(-6).reverse().map(x=>`<div class="plog">${esc(x.x)}<small>${new Date(x.t).toLocaleDateString('en-GB')} · ${esc(x.by||'')}</small></div>`).join('');
   dlg(`<div class="pvh"><img src="${coMark(inf.co)}" alt=""><div><h3>فيلا ${esc(villaNo(c))} — ${esc((D.villas[c]||{}).model||'')}</h3><p class="q">${esc(PCO[inf.co]||'')} · سطح ${ROOFN[inf.roof]||''}</p></div></div>
     <div class="pring" style="--cc:${GSC[grp(inf.code)||'PCC'][7]};--cm:${GSC[grp(inf.code)||'PCC'][4]}">${ringSvg(p,GSC[grp(inf.code)||'PCC'][k>=PSTG.length?7:5])}<div><small>${k>=PSTG.length?'الحالة':'المرحلة الحالية'}</small><b>${k>=PSTG.length?'أعمال السطح منتهية ✓':PSTG[k].t}</b><small>${k<PSTG.length-1?'التالي: '+PSTG[k+1].t:''}</small></div></div>
     ${fl?`<div class="pwarn">⚠ ${esc(fl)}</div>`:''}
     ${SCHED?(()=>{const z=SCHED.zone[c],zk=SCHED.villa[c],pv=vPlan(c);if(!zk)return `<div class="pinfo">📅 المنطقة ${esc(z||'')} — أعمالها منتهية قبل بداية البرنامج الزمني.</div>`;
-      const w=k<PSTG.length?vWin(c,k):null,lt=vLate(c);return `<div class="pinfo">📅 المنطقة ${esc(z)} · الحزمة ${SCHED.pkg[zk]} · المخطط حتى اليوم <b>${Math.round(pv)}%</b> · الفعلي <b>${Math.round(p)}%</b>${w?`<br>المرحلة الحالية «${PSTG[k].t}» مخطط انتهاؤها ${fmtD(w[1])}`:''}</div>${lt?`<div class="pwarn">⏱ متأخرة ${lt} يوم عن الموعد المخطط لانتهاء مرحلة «${PSTG[k].t}» (${fmtD(w[1])}).</div>`:''}`})():''}
+      const w=k<PSTG.length?vWin(c,k):null,lt=vLate(c);return `<div class="pinfo">📅 المنطقة ${esc(z)} · الحزمة ${SCHED.pkg[zk]} · المخطط حتى اليوم <b>${Math.round(pv)}%</b> · الفعلي <b>${Math.round(p)}%</b>${w?(w[3]?`<br>المرحلة الحالية «${PSTG[k].t}» — منتهية حسب الجدول الزمني (قبل استئناف الأعمال ${fmtD(SCHED.data)})`:`<br>المرحلة الحالية «${PSTG[k].t}» — «${esc(w[2])}» مخطط انتهاؤها ${fmtD(w[1])}`):''}</div>${lt?(w&&w[3]?`<div class="pwarn">⏱ متأخرة ${lt} يوم: مرحلة «${PSTG[k].t}» منتهية في الجدول الزمني قبل استئناف الأعمال (${fmtD(SCHED.data)}) ولم تكتمل بعد.</div>`:`<div class="pwarn">⏱ متأخرة ${lt} يوم عن الموعد المخطط لانتهاء «${esc(w[2])}» (${fmtD(w[1])}).</div>`):''}${zoneSchedHtml(zk,k)}`})():''}
     ${!SCHED&&k<PSTG.length&&+(PCFG.dur||{})[PSTG[k].k]>0?(()=>{const d=+PCFG.dur[PSTG[k].k],st=vStart(c),n=Math.max(0,Math.floor((parseD(todayS())-parseD(st))/864e5)),lt=vLate(c);
       return `<div class="${lt?'pwarn':'pinfo'}">⏱ ${lt?`متأخرة ${lt} يوم عن مدة مرحلة «${PSTG[k].t}»`:`مرحلة «${PSTG[k].t}»: اليوم ${n} من ${d} أيام`} · بدأت ${fmtD(st)}</div>`})():''}
     <div class="ptl" style="--cc:${GSC[grp(inf.code)||'PCC'][7]};--cm:${GSC[grp(inf.code)||'PCC'][4]}">${steps}</div>
@@ -2165,9 +2225,9 @@ async function progPdf(co){const F=c=>!co||ROOF[c].co===co;const A=aggr(F),pl=pl
       // inside the villa's own frame (turned with it) and clipped to the villa
       const Fr=VFR[n]||(VFR[n]=vFrame(v.poly)),o0=T(0,0),o1=T(1,0),kk=Math.hypot(o1[0]-o0[0],o1[1]-o0[1]),[cx,cy]=T(Fr.cx,-Fr.cy),w=Fr.w*kk,h=Fr.h*kk;const ink=has?pctInk(p):'#c5cbd3';
       x.save();x.clip();x.translate(cx,cy);x.rotate(Fr.a*Math.PI/180);x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';x.direction='ltr';
-      if(!has){const f=Math.min(h*0.5,w/2.1,30);x.font=`700 ${f}px Cairo,Arial`;x.fillText(n,0,0);x.restore();continue}
-      const L=Math.min(w,h)*0.2;let fN=Math.min(h*0.28,(w*0.88-2*L)/1.9,32),sh=Math.min(h*0.11,w*0.88/6*0.45),fP=Math.min(h*0.2,w/2.6,fN*0.8),g=h*0.04;const tot=fN+sh+fP+g*2,sc=Math.min(1,h*0.86/tot);fN*=sc;sh*=sc;fP*=sc;g*=sc;let y=-(fN+sh+fP+g*2)/2;
-      x.font=`700 ${fN}px Cairo,Arial`;x.fillText(n,0,y+fN/2);y+=fN+g;const bw=w*0.8,sg=bw/6;
+      if(!has){const f=Math.min(h*0.42,w/2.1,30);x.font=`700 ${f}px Cairo,Arial`;x.fillText(n,0,-f*0.32);x.font=`600 ${f*0.5}px Cairo,Arial`;x.fillText(modelOf(cd),0,f*0.55);x.restore();continue}
+      const L=Math.min(w,h)*0.2;let fN=Math.min(h*0.28,(w*0.88-2*L)/1.9,32),sh=Math.min(h*0.11,w*0.88/6*0.45),fP=Math.min(h*0.2,w/2.6,fN*0.8),g=h*0.04;let fM=fN*0.45;const tot=fN+fM+sh+fP+g*2.5,sc=Math.min(1,h*0.86/tot);fN*=sc;sh*=sc;fP*=sc;g*=sc;fM*=sc;let y=-(fN+fM+sh+fP+g*2.5)/2;
+      x.font=`700 ${fN}px Cairo,Arial`;x.fillText(n,0,y+fN/2);y+=fN+g*0.5;x.font=`600 ${fM}px Cairo,Arial`;x.fillText(modelOf(cd),0,y+fM/2);y+=fM+g;const bw=w*0.8,sg=bw/6;
       for(let i=0;i<6;i++){const sp=sPct(cd,PSTG[i]);x.fillStyle=segCol(sp,grp(cd));x.fillRect(bw/2-(i+1)*sg+1,y,sg-2,sh);x.strokeStyle=p>=67?'#e5e7eb':'#64748b';x.lineWidth=1;x.strokeRect(bw/2-(i+1)*sg+1,y,sg-2,sh)}y+=sh+g;
       x.fillStyle=ink;x.font=`700 ${fP}px Cairo,Arial`;x.fillText(Math.round(p)+'%',0,y+fP/2);
       const pd=Math.min(w,h)*0.06;if(!co&&marks[ROOF[cd].co]){const mk=marks[ROOF[cd].co];x.drawImage(mk,-w/2+pd,-h/2+pd,L,L*mk.height/mk.width)}
@@ -2261,9 +2321,9 @@ function paintPlan(x,ax,ay,aw,ah,o){const box=o.box||FULLBOX||fullBox();const k=
     x.fillStyle=st.bg;x.fill();x.strokeStyle=st.ol||'#ffffff';x.lineWidth=st.ol?Math.max(3,k*0.9):Math.max(1.5,k*0.4);x.stroke();
     // text inside the villa's own frame (turned with it), clipped to the villa
     const F=VFR[n]||(VFR[n]=vFrame(v.poly)),w=F.w*k,h=F.h*k,cx=ox+(F.cx-box[0])*k,cy=oy+(F.cy-box[1])*k;
-    let fN=Math.min(h*(st.sub?0.42:0.6),w/2.1,o.maxFs||34),fP=st.sub?Math.min(h*0.3,fN*0.66):0;const gp=fN*0.12,top=-(fN+fP+(st.sub?gp:0))/2;
+    let fN=Math.min(h*(st.sub?0.36:0.48),w/2.1,o.maxFs||34),fP=st.sub?Math.min(h*0.26,fN*0.66):0,fM=fN*0.46;const gp=fN*0.1,top=-(fN+gp+fM+fP+(st.sub?gp:0))/2;
     x.save();x.clip();x.translate(cx,cy);x.rotate(F.a*Math.PI/180);x.fillStyle=st.ink;x.textAlign='center';x.textBaseline='middle';x.direction='ltr';
-    x.font=`700 ${fN}px Cairo,Arial`;x.fillText(n,0,top+fN/2);if(st.sub){x.font=`700 ${fP}px Cairo,Arial`;x.fillText(st.sub,0,top+fN+gp+fP/2)}
+    x.font=`700 ${fN}px Cairo,Arial`;x.fillText(n,0,top+fN/2);x.font=`600 ${fM}px Cairo,Arial`;x.fillText(modelOf(v.code),0,top+fN+gp+fM/2);if(st.sub){x.font=`700 ${fP}px Cairo,Arial`;x.fillText(st.sub,0,top+fN+gp+fM+gp+fP/2)}
     if(st.dot){const r=Math.max(2.5,Math.min(w,h)*0.07);x.fillStyle=st.dot;x.beginPath();x.arc(w/2-r*1.6,-h/2+r*1.6,r,0,7);x.fill()}x.restore()}
   x.restore()}
 /* style of a villa on the current screen (filters, colour mode, comparison) */
