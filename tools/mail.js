@@ -102,7 +102,7 @@ async function main(db, auth, queueOnly) {
     return ws; };
   const all = async c => (await db.collection(c).get()).docs.map(d => ({ id: d.id, ...d.data() }));
   const dt = t => t ? new Date(t + 3 * 36e5).toISOString().slice(0, 16).replace('T', ' ') : '';
-  const users = await all('users'), cos = await all('companies'), v = await all('v'), prog = await all('prog'), rep = await all('rep');
+  const users = await all('users'), cos = await all('companies'), v = await all('v'), prog = await all('prog'), rep = (await all('rep')).filter(r => r.kind !== 'cperm');
   const coN = Object.fromEntries(cos.map(c => [c.id, c.name]));
   sheet('الحسابات', [['م', 5], ['الاسم', 24], ['اسم المستخدم', 18], ['البريد الإلكتروني', 30], ['النوع', 10], ['الشركة', 26], ['الحالة', 12]],
     users.map((u, i) => [i + 1, u.name || '', u.username || '', u.email || '', u.role === 'contractor' ? 'مقاول' : 'فريق تام', coN[u.company] || '', u.disabled ? 'موقوف' : u.approved ? 'مفعّل' : 'بانتظار الاعتماد']));
