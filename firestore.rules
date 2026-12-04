@@ -99,6 +99,11 @@ service cloud.firestore {
       allow delete: if (col == 'rep' || col == 't_rep') && isAdmin();
     }
 
+    // Taam consolidated daily report (team/admin only; contractors have no access)
+    match /{col}/{id} {
+      allow read, write: if (col == 'taamrep' || col == 't_taamrep') && team();
+    }
+
     // Report photos
     match /{col}/{id} {
       allow read: if (col == 'rph' || col == 't_rph')
