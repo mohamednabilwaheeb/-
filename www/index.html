@@ -109,14 +109,14 @@ img.fvp{display:block;width:100%;max-width:none;margin:0 auto 12px;background:#f
 .dwv{display:flex;flex-wrap:wrap;gap:5px}.dwv span{border:1px solid var(--line,#d7deea);border-radius:8px;padding:2px 9px;font:700 12px Cairo}
 .dwvw .dwst{flex:1;position:relative;overflow:hidden;background:#fff}.dwvw .dwst.fvc{overflow:auto;background:#1b2230}.dwvw .fvb{flex-wrap:wrap}.dwt{display:flex;gap:6px;align-items:center;overflow-x:auto;order:3;width:100%;padding-top:6px;scrollbar-width:none}.dwt .chip button{white-space:nowrap}.dwt .chip{display:inline-flex}.dwt .chip button{padding:5px 9px}
 canvas.fvp{display:block;width:100%;margin:0 auto 12px;background:#fff;box-shadow:0 4px 20px #0006}
-.ptabs{display:flex;gap:6px;margin:6px 0 10px}.ptabs button{flex:1;border:1px solid var(--line,#ddd);background:#fff;border-radius:10px;padding:8px;font:700 13px Cairo,Arial;color:#13294b}.ptabs button.on{background:#13294b;color:#fff;border-color:#13294b}
-.pbody{max-height:60vh;overflow:auto}.pcard{border:1px solid var(--line,#e3e3e3);border-radius:12px;padding:8px 10px;margin:0 0 8px;background:#fafbfd}.pch{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pch small{color:var(--mute,#888)}.pch .sp{flex:1}
-.pmem{border-top:1px dashed #ddd;margin-top:6px;padding-top:6px}.pgrid{display:grid;grid-template-columns:1fr;gap:2px;margin-top:6px}.prow .psw{margin-inline-start:auto}.prow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0}
-.psw{position:relative;display:inline-block;width:42px;height:24px;flex:none}.psw input{position:absolute;opacity:0;width:100%!important;height:100%;margin:0;cursor:pointer;z-index:1}.psw i{position:absolute;inset:0;background:#cfd5de;border-radius:12px;transition:.2s}.psw i:after{content:'';position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0003}
+.ptabs{display:flex;gap:6px;margin:6px 0 10px}.ptabs button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px;font:700 13px Cairo,Arial;color:var(--ink)}.ptabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pbody{max-height:60vh;overflow:auto}.pcard{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 8px;background:var(--bg);color:var(--ink)}.pcard b,.pmrow span{color:var(--ink)}.pch{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pch small{color:var(--mute,#888)}.pch .sp{flex:1}
+.pmem{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px}.pgrid{display:grid;grid-template-columns:1fr;gap:2px;margin-top:6px}.pmrow .psw{margin-inline-start:auto}.pmrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0}
+.psw{position:relative;display:inline-block;width:42px;height:24px;flex:none}.psw input{position:absolute;opacity:0;width:100%!important;height:100%;margin:0;cursor:pointer;z-index:1}.psw i{position:absolute;inset:0;background:light-dark(#cfd5de,#46536a);border-radius:12px;transition:.2s}.psw i:after{content:'';position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0003}
 .psw.on i{background:#1f8a4c}.psw.on i:after{right:21px}.psw.dis{opacity:.55}.btn.sm{padding:3px 8px;font-size:11px;min-height:0}
 .pcardh{display:flex;flex-direction:column;align-items:flex-start}
 .box>.row:last-child{position:sticky;bottom:-16px;background:var(--card);margin:10px -16px -16px;padding:10px 16px 12px;z-index:3;box-shadow:0 -6px 12px -8px #0004}
-.box{max-height:92dvh}body:has(#sbx) .dlg{bottom:44px}body:has(#sbx) .box{max-height:calc(92dvh - 44px)}
+.box{max-height:92dvh}body:has(#sbx) .dlg{bottom:var(--sbxh,44px)}body:has(#sbx) .box{max-height:calc(92dvh - var(--sbxh,44px))}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -936,7 +936,7 @@ async function installSandbox(){
   // ----- role switcher bar -----
   const bar=document.createElement('div');bar.id='sbx';
   bar.innerHTML='<b>🧪 تجربة:</b><button data-sbx="admin@test">مدير</button><button data-sbx="team@test">فريق تام</button><button data-sbx="con@test">مدير المقاول</button><button data-sbx="con2@test">مهندس المقاول</button><button id="sbxR" title="إرجاع بيانات التجربة لأولها">♻️ تصفير</button><span id="sbxNow"></span>';
-  document.body.appendChild(bar);
+  document.body.appendChild(bar);{const fit=()=>document.documentElement.style.setProperty('--sbxh',bar.offsetHeight+'px');fit();addEventListener('resize',fit)}
   document.querySelectorAll('[data-sec=boq],[data-sec=dwg]').forEach(b=>{b.classList.remove('soon');const sm=b.querySelector('small');if(sm)sm.textContent='🧪 نسخة تجريبية — جرّبها'});
   bar.querySelectorAll('[data-sbx]').forEach(b=>b.onclick=()=>sandboxRole(b.dataset.sbx,b.textContent));bar.querySelector('#sbxR').onclick=()=>location.reload();
 }
@@ -1891,11 +1891,11 @@ async function permsPanel(tab){if(!isAdmin())return;tab=tab||'t';dlg('<h3>👥 �
     box.innerHTML=`<h3>👥 صلاحيات فريق العمل</h3><div class="ptabs"><button data-tab="t" class="${tab==='t'?'on':''}">فريق تام (${team.length})</button><button data-tab="c" class="${tab==='c'?'on':''}">المقاولين (${Object.keys(COS).length})</button></div>
     <div class="pbody">${tab==='t'?`<p class="q">مدير النظام عنده كل الصلاحيات. الأعضاء الجداد بياخدوا كل الصلاحيات ماعدا تعديل الموقف التنفيذي والماليات، لحد ما تغيّرهم.</p>
       ${team.map(u=>`<div class="pcard"><div class="pch"><b>${esc(u.name||u.username)}</b><small dir="ltr">${esc(u.username||'')}</small><span class="sp"></span><button class="btn g sm" data-all="${esc(u.id)}">✓ الكل</button><button class="btn g sm" data-none="${esc(u.id)}">✗ الكل</button></div>
-        <div class="pgrid">${TPERM.map(([k,ic,l])=>`<div class="prow"><span>${ic} ${l}</span>${pSw(tv(u.id,k),`data-u="${esc(u.id)}" data-k="${k}"`)}</div>`).join('')}</div></div>`).join('')||'<p class="q">مفيش أعضاء معتمدين في فريق تام.</p>'}`
+        <div class="pgrid">${TPERM.map(([k,ic,l])=>`<div class="pmrow"><span>${ic} ${l}</span>${pSw(tv(u.id,k),`data-u="${esc(u.id)}" data-k="${k}"`)}</div>`).join('')}</div></div>`).join('')||'<p class="q">مفيش أعضاء معتمدين في فريق تام.</p>'}`
      :`<p class="q">اختار <b>مدير الشركة</b> لكل مقاول — هو اللي يتحكم في صلاحيات فريقه من حسابه (عنده كل صلاحيات شركته).</p>
       ${Object.values(COS).map(c=>{const mem=us.filter(u=>u.role==='contractor'&&u.company===c.id);return `<div class="pcard"><div class="pch">${coBadge(c.id,26)}<b>${esc(c.name)}</b><span class="sp"></span><small>${mem.length} حساب</small></div>
         ${mem.map(u=>{const m=mgr[c.id].has(u.id);return `<div class="pmem"><div class="pch"><b>${esc(u.name||u.username)}</b><span class="sp"></span><span class="q" style="font-size:11px">مدير الشركة</span>${pSw(m,`data-mg="${esc(c.id)}" data-u="${esc(u.id)}"`)}</div>
-          <div class="pgrid">${CPERMS.map(([k,ic,l])=>`<div class="prow"><span>${ic} ${l}</span>${pSw(m||cv(c.id,u.id,k),`data-c="${esc(c.id)}" data-u="${esc(u.id)}" data-k="${k}"`,m)}</div>`).join('')}</div></div>`}).join('')||'<p class="q">مفيش حسابات معتمدة للشركة دي لسه.</p>'}</div>`}).join('')||'<p class="q">مفيش مقاولين مسجّلين.</p>'}`}</div>
+          <div class="pgrid">${CPERMS.map(([k,ic,l])=>`<div class="pmrow"><span>${ic} ${l}</span>${pSw(m||cv(c.id,u.id,k),`data-c="${esc(c.id)}" data-u="${esc(u.id)}" data-k="${k}"`,m)}</div>`).join('')}</div></div>`}).join('')||'<p class="q">مفيش حسابات معتمدة للشركة دي لسه.</p>'}</div>`}).join('')||'<p class="q">مفيش مقاولين مسجّلين.</p>'}`}</div>
     <div class="row"><button class="btn" id="pmOk">✓ حفظ الصلاحيات</button><span class="sp"></span><button class="btn g" id="pmX">إغلاق</button></div>`;
     box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw()});
     box.querySelectorAll('input[data-k][data-u]:not([data-c])').forEach(i=>i.onchange=()=>{ts(i.dataset.u,i.dataset.k,i.checked);i.closest('.psw').classList.toggle('on',i.checked)});
@@ -1914,7 +1914,7 @@ if(TEST)window.__perm={can:k=>can(k),cp:k=>cp(k),mgr:()=>isCoMgr()};
 function coPermsPanel(){if(!isCoMgr())return;const c=COS[myCo()]||{},mem=Object.entries((CPERM.mem)||{}).filter(([u])=>u!==USER.uid&&!(c.mgr||[]).includes(u)).sort((a,b)=>String(a[1].n).localeCompare(String(b[1].n),'ar'));
   const Pm=JSON.parse(JSON.stringify(CPERM.perm||{}));const v=(u,k)=>(((Pm[u]||{})[k])!==0);
   dlg(`<h3>👥 صلاحيات فريق الشركة</h3><p class="q">${esc(c.name||'')} — إنت مدير الشركة وعندك كل الصلاحيات. أفراد فريقك بيظهروا هنا بعد أول دخول ليهم للتطبيق.</p>
-    ${mem.map(([u,x])=>`<div class="pcard"><div class="pch"><b>${esc(x.n||'عضو')}</b><span class="sp"></span><small>آخر دخول ${x.t?dayLabel(dstr(new Date(x.t))):'—'}</small></div><div class="pgrid">${CPERMS.map(([k,ic,l])=>`<div class="prow"><span>${ic} ${l}</span>${pSw(v(u,k),`data-u="${esc(u)}" data-k="${k}"`)}</div>`).join('')}</div></div>`).join('')||'<p class="q">لسه مفيش أفراد سجّلوا دخول من شركتك.</p>'}
+    ${mem.map(([u,x])=>`<div class="pcard"><div class="pch"><b>${esc(x.n||'عضو')}</b><span class="sp"></span><small>آخر دخول ${x.t?dayLabel(dstr(new Date(x.t))):'—'}</small></div><div class="pgrid">${CPERMS.map(([k,ic,l])=>`<div class="pmrow"><span>${ic} ${l}</span>${pSw(v(u,k),`data-u="${esc(u)}" data-k="${k}"`)}</div>`).join('')}</div></div>`).join('')||'<p class="q">لسه مفيش أفراد سجّلوا دخول من شركتك.</p>'}
     <div class="row"><button class="btn" id="cpOk">✓ حفظ</button><span class="sp"></span><button class="btn g" id="cpX">إغلاق</button></div>`);
   $('#box').querySelectorAll('input[data-k]').forEach(i=>i.onchange=()=>{(Pm[i.dataset.u]=Pm[i.dataset.u]||{})[i.dataset.k]=i.checked?1:0;i.closest('.psw').classList.toggle('on',i.checked)});
   $('#cpX').onclick=close;$('#cpOk').onclick=async()=>{try{await repCol().doc('cp_'+myCo()).set({cid:myCo(),kind:'cperm',status:'cfg',perm:Pm,by:ME,t:Date.now()},{merge:true});toast('تم حفظ صلاحيات فريق الشركة ✓');close()}catch(e){toast('تعذّر الحفظ: '+(e.code||''),3500)}}}
