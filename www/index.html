@@ -81,6 +81,15 @@ img.fvp{display:block;width:100%;max-width:none;margin:0 auto 12px;background:#f
 .wxh{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.wxh::-webkit-scrollbar{display:none}
 .wxh>div{flex:0 0 50px;display:flex;flex-direction:column;align-items:center;gap:1px;background:#ffffff14;border-radius:9px;padding:4px 2px}
 .wxh>div.rn{background:#4ba3ff55}.wxh small{font:600 10px Cairo;opacity:.85;white-space:nowrap}.wxh span{font-size:18px}.wxh b{font:700 13px Cairo}.wxh em{font:600 9px Cairo;font-style:normal;color:#bfe0ff;min-height:12px}
+.geq input,.gdl input{width:100%;min-width:0;padding:6px}.geq td:first-child{white-space:nowrap;font:600 12px Cairo}.geq td:nth-child(2){width:64px}
+.xr{font-family:Cairo,Arial;color:#111;direction:rtl}.xr .xlogo{text-align:left;direction:ltr;margin-bottom:6px}.xr .xlogo img{height:46px}.xt{width:100%;border-collapse:collapse;margin:0 0 6px;font:600 12px Cairo}.xt td,.xt th{border:1px solid #000;padding:5px 6px;text-align:center}
+.xt .lb{background:#DCE6F1;font-weight:800}.xt .xtt{font-size:15px}.xt .rd{background:#C00000;color:#fff;font-weight:800}.xt .yl{background:#FFC000;color:#C00000;font-weight:800}
+.xt .yh th,.xt .yh td{background:#FFC000;font-weight:800}.xt .yt td{background:#FFC000;font-weight:800;font-size:15px}.xt .gr td{background:#BFBFBF}.xt .cap{font-weight:800;border:1px solid #000;background:#fff}.xt .r{text-align:right}.xt .red{color:#C00000;font-weight:800}
+.xband{background:#FFC000;color:#C00000;font:800 14px Cairo;text-align:center;border:1px solid #000;padding:8px;margin:12px 0 0}
+.xmp{display:flex;gap:2%;align-items:flex-start}.xmp>div{flex:1}
+.xsum{display:flex;gap:4%;align-items:stretch;margin:10px 0}.xsum>table{flex:0 0 44%}.xch{flex:1;border:1px solid #ccc;display:flex;align-items:flex-end;justify-content:space-around;padding:8px 6px 4px;min-height:150px}
+.xb{display:flex;flex-direction:column;align-items:center;height:140px;justify-content:flex-end;width:40%}.xb i{display:block;width:60%;background:#5B9BD5;min-height:3px}.xb span{font:800 12px Cairo}.xb b{font:700 10px Cairo;color:#C00000;text-align:center;margin-top:4px}
+.xbrk{height:14px;border-bottom:2px dashed #bbb;margin:8px 0 6px}.xft{font:600 11px Cairo;color:#777;margin-top:8px}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -862,6 +871,7 @@ async function installSandbox(){
   const t=todayS();
   store['t_rep/'+t+'_cPCC']={cid:'cPCC',date:t,status:'sent',sentAt:now,eq:2,eqn:'بوبكات، ماكينة رش فوم',deliv:'استلام 300م² بلاط عازل، 2 طن أسمنت',villas:{'D01-367':{items:{'الرغوية':{w:3,pct:60},'العزل المائي':{w:2}},note:'تم رش الرغوية في السطح'},'V18-360':{items:{'اللياسة':{w:4,pct:100}}}}};
   {const yd=addD(t,-1);store['t_rep/'+yd+'_cPCC']={cid:'cPCC',date:yd,status:'sent',sentAt:now-864e5,eq:2,staff:[{r:'مدير مشروع',n:1},{r:'مهندس موقع',n:2},{r:'مراقب',n:6},{r:'مساح',n:1}],staffN:'م. السيد لبيب، م. أحمد، م. خالد',villas:{'D01-367':{items:{'الرغوية':{w:4}}}}};
+   store['t_rep/'+t+'_cPCC'].eqt=[{n:'بوبكات',c:0,w:''},{n:'البولي يوريثان',c:0,w:''},{n:'ونش تشوين',c:1,w:'رفع المواد للأسطح'},{n:'رماله',c:0,w:''},{n:'ماكينة رش الفوم',c:1,w:'رش الرغوية'},{n:'سيارة نقل',c:0,w:''}];store['t_rep/'+t+'_cPCC'].dlv=[{b:'بلاط عازل',q:'300 م²',s:'مصنع الزامل'},{b:'أسمنت',q:'2 طن',s:'اليمامة'}];
    store['t_rep/'+t+'_cPCC'].staff=[{r:'مدير مشروع',n:1},{r:'مهندس موقع',n:2},{r:'مراقب',n:6},{r:'مساح',n:1}];store['t_rep/'+t+'_cPCC'].staffN='م. السيد لبيب، م. أحمد، م. خالد';}
   curU=mkU('admin@test');
   // ----- role switcher bar -----
@@ -1618,16 +1628,20 @@ function sendReport(){const r=myRep();if(!r)return;const t=repTot(r);const late=
     <p class="q">👷‍♂️ الجهاز الفني والإشرافي في الموقع اليوم:</p><div class="stf">${STAFF_ROLES.map((ro,i)=>`<label>${ro}<input type="number" min="0" inputmode="numeric" class="gSt" data-i="${i}" value="${+(((r.staff||[]).find(x=>x.r===ro)||{}).n)||0}"></label>`).join('')}</div>
     <input id="gStN" placeholder="أسماء المهندسين والمشرفين (اختياري)" value="${esc(r.staffN||'')}">
     <p class="q" id="gStH" style="font-size:11px;margin-top:2px"></p>${(()=>{const tr=tradesOf([r]);return tr.length?`<p class="q">👷 العمالة حسب المهن (من الفلل والبنود على المخطط): ${tr.map(x=>`${esc(x.r)} <b>${x.n}</b>`).join(' · ')}</p>`:''})()}
-    <p class="q">🚜 عدد المعدات في الموقف اليوم:</p><div class="row" style="margin:0"><input type="number" id="gEq" min="0" inputmode="numeric" value="${+r.eq||0}" style="max-width:110px"><input id="gEqn" placeholder="نوعها (اختياري) — مثال: خلاطة، رافعة" value="${esc(r.eqn||'')}" style="flex:1"></div>
-    <p class="q">📦 التوريدات الواردة اليوم (اختياري):</p><textarea id="gDeliv" placeholder="مثال: استلام 300م² بلاط، 2 طن أسمنت">${esc(r.deliv||'')}</textarea>
+    <p class="q">🚜 المعدات في الموقع اليوم:</p><table class="ttbl geq"><thead><tr><th>المعدة</th><th>العدد</th><th>الأعمال</th></tr></thead><tbody>${EQ_TYPES.map((n,i)=>{const e=(r.eqt||[]).find(x=>x.n===n)||{};return `<tr><td>${n}</td><td><input type="number" min="0" inputmode="numeric" class="gEc" data-i="${i}" value="${+e.c||0}"></td><td><input class="gEw" data-i="${i}" value="${esc(e.w||'')}" placeholder="—"></td></tr>`}).join('')}</tbody></table>
+    <p class="q">📦 التوريدات الواردة اليوم:</p><table class="ttbl gdl"><thead><tr><th>بيان</th><th>الكمية</th><th>المورد</th></tr></thead><tbody id="gDl">${(()=>{const L=(r.dlv&&r.dlv.length?r.dlv:[]).slice();if(!L.length&&r.deliv)L.push({b:r.deliv});while(L.length<3)L.push({});return L.map(x=>`<tr><td><input class="gDb" value="${esc(x.b||'')}" placeholder="مثال: بلاط"></td><td><input class="gDq" value="${esc(x.q||'')}" placeholder="300 م²"></td><td><input class="gDs" value="${esc(x.s||'')}" placeholder="المورد"></td></tr>`).join('')})()}</tbody></table>
+    <button class="btn g" id="gDlAdd" style="margin:4px 0 8px">＋ صف توريد</button>
     <p class="q">ملاحظة عامة على اليوم (اختياري):</p><textarea id="gNote" placeholder="مثال: تأخر توريد المواد">${esc(r.note||'')}</textarea>
     <p class="q">لا يمكن تعديل التقرير بعد إرساله.</p>
     <div class="row"><button class="btn" id="sOk">✓ تأكيد الإرسال</button><span class="sp"></span><button class="btn g" id="sX">رجوع</button></div>`);
+  $('#gDlAdd').onclick=()=>{const tr=document.createElement('tr');tr.innerHTML='<td><input class="gDb"></td><td><input class="gDq"></td><td><input class="gDs"></td></tr>';$('#gDl').appendChild(tr)};
+  if(!r.eqt)(async()=>{try{const y=await repCol().doc(repId(addD(repDate,-1),r.cid||myCo())).get();const yt=y.exists&&y.data().eqt;if(!yt||!document.querySelector('.gEc'))return;document.querySelectorAll('.gEc').forEach(el=>{const e=yt.find(x=>x.n===EQ_TYPES[+el.dataset.i]);if(e&&!(+el.value))el.value=+e.c||0});document.querySelectorAll('.gEw').forEach(el=>{const e=yt.find(x=>x.n===EQ_TYPES[+el.dataset.i]);if(e&&!el.value)el.value=e.w||''})}catch(e){}})();
   if(!r.staff)(async()=>{try{const y=await repCol().doc(repId(addD(repDate,-1),r.cid||myCo())).get();const ys=y.exists&&y.data().staff;if(!ys||!document.querySelector('.gSt'))return;
       document.querySelectorAll('.gSt').forEach(el=>{const v=(ys.find(x=>x.r===STAFF_ROLES[+el.dataset.i])||{}).n;if(v!=null&&!(+el.value))el.value=v});
       if(!$('#gStN').value&&y.data().staffN)$('#gStN').value=y.data().staffN;$('#gStH').textContent='مُعبّأ زي تقرير أمس — عدّل لو فيه تغيير.'}catch(e){}})();
   $('#sX').onclick=close;$('#sOk').onclick=async()=>{$('#sOk').disabled=true;const now=Date.now();const staff=[...document.querySelectorAll('.gSt')].map(el=>({r:STAFF_ROLES[+el.dataset.i],n:Math.max(0,+el.value||0)}));
-    try{await repCol().doc(r.id).update({status:'sent',sentAt:now,sentBy:ME,late:isLate(repDate,now),note:$('#gNote').value.trim(),deliv:$('#gDeliv').value.trim().slice(0,400),eq:Math.max(0,+$('#gEq').value||0),eqn:$('#gEqn').value.trim().slice(0,120),staff,staffN:$('#gStN').value.trim().slice(0,300),ut:now,ub:ME});close();toast('تم إرسال تقرير اليوم ✓',3000);scheduleReminders()}
+    try{await repCol().doc(r.id).update({status:'sent',sentAt:now,sentBy:ME,late:isLate(repDate,now),note:$('#gNote').value.trim(),...(()=>{const eqt=EQ_TYPES.map((n,i)=>({n,c:Math.max(0,+$(`.gEc[data-i="${i}"]`).value||0),w:$(`.gEw[data-i="${i}"]`).value.trim().slice(0,120)}));const dlv=[...document.querySelectorAll('#gDl tr')].map(tr=>({b:tr.querySelector('.gDb').value.trim().slice(0,120),q:tr.querySelector('.gDq').value.trim().slice(0,40),s:tr.querySelector('.gDs').value.trim().slice(0,80)})).filter(x=>x.b||x.q||x.s);
+      return {eqt,eq:eqt.reduce((a,e)=>a+e.c,0),eqn:eqt.filter(e=>e.c).map(e=>e.n+' '+e.c).join('، '),dlv,deliv:dlv.map(x=>[x.b,x.q,x.s].filter(Boolean).join(' ')).join('، ')}})(),staff,staffN:$('#gStN').value.trim().slice(0,300),ut:now,ub:ME});close();toast('تم إرسال تقرير اليوم ✓',3000);scheduleReminders()}
     catch(e){$('#sOk').disabled=false;toast('تعذّر الإرسال: '+(e.code||e.message)+(navigator.onLine?'':' — لا يوجد اتصال بالإنترنت'),4000)}}}
 
 
@@ -1635,23 +1649,33 @@ function sendReport(){const r=myRep();if(!r)return;const t=repTot(r);const late=
 const taamCol=()=>FS.collection(C('boq'));const taamDoc=d=>taamCol().doc('taam_'+d);
 const TAAM_ROLES=['مدير مشروع','مدير موقع','مهندس موقع','مهندس كهرباء','مراقب','كهربائي','مساح','مستودع','عمال'];
 const STAFF_ROLES=['مدير مشروع','مهندس موقع','مراقب','مساح'];
+const CO_MP=['مدير مشروع','مهندس موقع','مراقب','صنايعي لياسة','عمال','صنايعي عزل','صنايعي سيراميك','مساح','الكتروميكانيكل'];
+const EQ_TYPES=['بوبكات','البولي يوريثان','ونش تشوين','رماله','ماكينة رش الفوم','سيارة نقل'];
 const TRADES=['صنايعي لياسة','صنايعي عزل','صنايعي سيراميك','الكتروميكانيكل','عمال'];
 function tradeOf(item){const t=String(item||'');if(/كهرب|ميكانيك|تكييف|مواسير|الكترو/.test(t))return 'الكتروميكانيكل';if(/بلاط|سيراميك|وزر|رخام/.test(t))return 'صنايعي سيراميك';
   if(/عزل|رغوي|غمر|فوم|بيتومين|بولي|ممبرين|مميرين/.test(t))return 'صنايعي عزل';if(/لياس|ميول|أوتار|اوتار/.test(t))return 'صنايعي لياسة';return 'عمال'}
 function tradesOf(reps){const tr={};reps.forEach(r=>{for(const e of Object.values(r.villas||{}))for(const[n,it] of Object.entries(e.items||{})){const w=+it.w||0;if(w){const k=tradeOf(n);tr[k]=(tr[k]||0)+w}}});return TRADES.filter(k=>tr[k]).map(k=>({r:k,n:tr[k]}))}
 function taamData(date){
   const reps=Object.values(REPS).filter(r=>r.date===date&&r.status==='sent'&&r.villas&&Object.keys(r.villas).length);
-  const perItem={};let coW=0,eq=0;const eqn=[],deliv=[],codes=new Set(),stf={},stN=[];
+  const perItem={};let coW=0,eq=0;const eqn=[],deliv=[],codes=new Set(),stf={},stN=[],eqm={},eqw={},dlv=[];
   reps.forEach(r=>{eq+=(+r.eq||0);if(r.eqn)eqn.push(r.eqn);if(r.deliv)deliv.push(r.deliv);(r.staff||[]).forEach(x=>{if(+x.n>0)stf[x.r]=(stf[x.r]||0)+(+x.n)});if(r.staffN)stN.push(r.staffN);
+    if(r.eqt&&r.eqt.length)r.eqt.forEach(e=>{eqm[e.n]=(eqm[e.n]||0)+(+e.c||0);if(e.w)(eqw[e.n]=eqw[e.n]||[]).push(e.w)});
+    else if(+r.eq){const k=r.eqn||'معدات';eqm[k]=(eqm[k]||0)+(+r.eq)}
+    if(r.dlv&&r.dlv.length)r.dlv.forEach(x=>{if(x&&(x.b||x.q||x.s))dlv.push(x)});else if(r.deliv)dlv.push({b:r.deliv,q:'',s:''});
     for(const[c,e] of Object.entries(r.villas)){codes.add(c);
       for(const[n,it] of Object.entries(e.items||{})){const k=n;(perItem[k]=perItem[k]||{item:k,villas:new Set(),w:0});perItem[k].villas.add(c);const w=+it.w||0;perItem[k].w+=w;coW+=w}}});
   const rows=Object.values(perItem).map(x=>({item:x.item,villas:[...x.villas],w:x.w,status:taamStatus(x.item,[...x.villas])})).sort((a,b)=>b.villas.length-a.villas.length);
-  return {reps,rows,coW,eq,eqn:eqn.join('، '),deliv:deliv.join('، '),codes:[...codes],cos:reps.map(r=>r.cid),trades:tradesOf(reps),staff:STAFF_ROLES.filter(ro=>stf[ro]).map(ro=>({r:ro,n:stf[ro]})),staffN:stN.join('، '),coS:Object.values(stf).reduce((a,b)=>a+b,0)};
+  const trades=tradesOf(reps),trm={};trades.forEach(t=>trm[t.r]=t.n);
+  const coMp=CO_MP.map(ro=>({r:ro,n:(stf[ro]||0)+(trm[ro]||0)}));
+  const eqRows=[...EQ_TYPES,...Object.keys(eqm).filter(k=>!EQ_TYPES.includes(k))].map(n=>({n,c:eqm[n]||0,w:[...new Set(eqw[n]||[])].join('، ')}));
+  const coNames=[...new Set(reps.map(r=>coName(r.cid)))].join(' و ');
+  return {reps,rows,coW,eq,eqn:eqn.join('، '),deliv:deliv.join('، '),codes:[...codes],cos:reps.map(r=>r.cid),trades,coMp,coA:coMp.reduce((a,b)=>a+b.n,0),eqRows,dlv,coNames,
+    staff:STAFF_ROLES.filter(ro=>stf[ro]).map(ro=>({r:ro,n:stf[ro]})),staffN:stN.join('، '),coS:Object.values(stf).reduce((a,b)=>a+b,0)};
 }
 function taamStatus(item,codes){ // منجز لو كل الفلل عند 100% في الموقف التنفيذي لهذا البند، غير ذلك قيد التنفيذ
-  const key=PKEYS.find(k=>PIT[k]===item);if(!key)return 'قيد التنفيذ';
+  const key=PKEYS.find(k=>PIT[k]===item);if(!key)return 'جاري';
   const done=codes.every(c=>{const p=PROG[c];return p&&(+p[key]||0)>=99.95});
-  return done?'منجز':'قيد التنفيذ';
+  return done?'منتهي':'جاري';
 }
 async function loadTaamDoc(date){let cur={};try{const d=await taamDoc(date).get();if(d.exists)cur=d.data()}catch(e){}
   if(!cur.mp){ // افتراضي: عمالة تام زي أمس
@@ -1662,26 +1686,26 @@ async function loadTaamDoc(date){let cur={};try{const d=await taamDoc(date).get(
 }
 async function taamBuilder(date){
   const d=taamData(date);if(!d.reps.length){toast('لا توجد تقارير مقاولين مُرسلة في '+dayLabel(date)+' لإنشاء تقرير تام.',4000);return}
-  const cur=await loadTaamDoc(date);
-  const mpRows=cur.mp.map((m,i)=>`<tr><td>${esc(m.r)}</td><td><input type="number" min="0" inputmode="numeric" class="tmN" data-i="${i}" value="${+m.n||0}" style="width:80px"></td></tr>`).join('');
-  const workRows=d.rows.map((x,i)=>`<tr><td style="text-align:right">${esc(x.item)}</td><td class="q">${x.villas.length} فيلا<br><small>${x.villas.slice(0,8).map(esc).join('، ')}${x.villas.length>8?' …':''}</small></td><td>${esc(x.status)}</td><td><input class="tWir" data-k="${esc(x.item)}" value="${esc(cur.wir[x.item]||'')}" placeholder="WIR-…" style="width:120px"></td></tr>`).join('');
+  const cur=await loadTaamDoc(date);cur.mpn=cur.mpn||{};
+  const mpRows=cur.mp.map((m,i)=>`<tr><td>${esc(m.r)}</td><td><input type="number" min="0" inputmode="numeric" class="tmN" data-i="${i}" value="${+m.n||0}" style="width:70px"></td><td><input class="tmR" data-i="${i}" value="${esc(cur.mpn[m.r]||'')}" placeholder="—" style="width:100%;min-width:90px"></td></tr>`).join('');
+  const workRows=d.rows.map(x=>`<tr><td><input class="tWir" data-k="${esc(x.item)}" value="${esc(cur.wir[x.item]||'')}" placeholder="WIR" style="width:90px"></td><td style="text-align:right">${esc(x.item)}</td><td class="q" style="font-size:11px">${x.villas.map(villaNo).map(esc).join(' - ')}</td><td>${esc(x.status)}</td></tr>`).join('');
   dlg(`<h3>📤 تقرير تام اليومي — ${dayLabel(date)}</h3>
-    <p class="q">يُجمَّع من تقارير المقاولين المُرسلة، وتُضيف تام أرقام WIR وعمالتها ومعداتها. ${cur._fromPrev?'<b>عمالة تام مُعبّأة كأمس</b> — عدّلها إن لزم.':''}</p>
-    <div class="trh">👷 العمالة</div>
-    <p class="q">مقاول تخطيط: <b>${d.coW}</b> عامل على المخطط (${d.trades.map(x=>`${esc(x.r)} ${x.n}`).join('، ')||'—'})${d.staff.length?' · الجهاز الفني: '+d.staff.map(x=>`${esc(x.r)} <b>${x.n}</b>`).join(' · '):' · <span style="color:#a91a2c">لم يُسجَّل جهاز فني</span>'} · إجمالي بنود: <b>${d.rows.length}</b></p>${d.staffN?`<p class="q" style="font-size:11px">الأسماء: ${esc(d.staffN)}</p>`:''}
+    <p class="q">يُجمَّع من تقارير المقاولين المُرسلة، وتُضيف تام أرقام WIR وعمالتها. ${cur._fromPrev?'<b>عمالة تام مُعبّأة كأمس</b> — عدّلها إن لزم.':''}</p>
+    <div class="trh">👷 MAN POWER</div>
+    <p class="q">${esc(d.coNames)}: ${d.coMp.filter(x=>x.n).map(x=>`${esc(x.r)} <b>${x.n}</b>`).join(' · ')||'—'} — الإجمالي <b>${d.coA}</b></p>
     ${(()=>{const m=manpowerAssess(d.codes.length,d.coW,'');return m?`<div class="mpa ${m.cls}">📅 تقييم العمالة مقابل الجدول: ${m.ic} ${m.msg}</div>`:''})()}
-    <table class="ttbl"><thead><tr><th>فئة عمالة تام</th><th>العدد</th></tr></thead><tbody>${mpRows}</tbody></table>
+    <table class="ttbl"><thead><tr><th>شركة تام — بيان</th><th>عدد</th><th>ملاحظات</th></tr></thead><tbody>${mpRows}</tbody></table>
     <div class="trh">🚜 المعدات والتوريدات</div>
-    <p class="q">معدات المقاولين: <b>${d.eq}</b>${d.eqn?' — '+esc(d.eqn):''}</p>
+    <p class="q">معدات المقاول: ${d.eqRows.filter(e=>e.c).map(e=>`${esc(e.n)} <b>${e.c}</b>`).join(' · ')||'لا يوجد'}</p>
+    <p class="q">توريدات المقاول: ${d.dlv.length?d.dlv.map(x=>esc([x.b,x.q,x.s].filter(Boolean).join(' — '))).join(' · '):'لا يوجد'}</p>
     <label class="tlbl">معدات تام (اختياري)</label><input id="tEqn" value="${esc(cur.eqn||'')}" placeholder="مثال: ونش، سيارة نقل">
-    <p class="q" style="margin-top:8px">توريدات المقاولين: ${d.deliv?esc(d.deliv):'—'}</p>
-    <label class="tlbl">توريدات/ملاحظات تام (اختياري)</label><textarea id="tDeliv" placeholder="مثال: استلام دفعة بلاط">${esc(cur.deliv||'')}</textarea>
-    <div class="trh">🧾 الأعمال وأرقام WIR</div>
-    <div style="max-height:34vh;overflow:auto"><table class="ttbl"><thead><tr><th>وصف العمل</th><th>الفلل/الموقع</th><th>الموقف</th><th>رقم WIR</th></tr></thead><tbody>${workRows}</tbody></table></div>
+    <label class="tlbl">توريدات تام (اختياري)</label><textarea id="tDeliv" placeholder="مثال: استلام دفعة بلاط">${esc(cur.deliv||'')}</textarea>
+    <div class="trh">🧾 الأعمال بالموقع</div>
+    <div style="max-height:34vh;overflow:auto"><table class="ttbl"><thead><tr><th>رقم WIR</th><th>وصف الأعمال</th><th>الموقع</th><th>موقف التسليم</th></tr></thead><tbody>${workRows}</tbody></table></div>
     <div class="row" style="margin-top:14px"><button class="btn" id="tSave">💾 حفظ</button><button class="btn g" id="tPrev">👁 معاينة</button><button class="btn g" id="tPdf">⬇ PDF</button><span class="sp"></span><button class="btn g" id="tX">إغلاق</button></div>`);
-  const collect=()=>{const mp=cur.mp.map((m,i)=>({r:m.r,n:Math.max(0,+$(`.tmN[data-i="${i}"]`).value||0)}));
+  const collect=()=>{const mp=cur.mp.map((m,i)=>({r:m.r,n:Math.max(0,+$(`.tmN[data-i="${i}"]`).value||0)}));const mpn={};cur.mp.forEach((m,i)=>{const v=$(`.tmR[data-i="${i}"]`).value.trim();if(v)mpn[m.r]=v.slice(0,80)});
     const wir={};document.querySelectorAll('.tWir').forEach(el=>{const v=el.value.trim();if(v)wir[el.dataset.k]=v.slice(0,40)});
-    return {date,mp,wir,eqn:$('#tEqn').value.trim().slice(0,160),deliv:$('#tDeliv').value.trim().slice(0,400),ut:Date.now(),by:ME};};
+    return {date,mp,mpn,wir,eqn:$('#tEqn').value.trim().slice(0,160),deliv:$('#tDeliv').value.trim().slice(0,400),ut:Date.now(),by:ME};};
   const save=async()=>{try{await taamDoc(date).set({...collect(),kind:'taam'},{merge:true});return true}catch(e){toast('تعذّر الحفظ: '+(e.code||''));return false}};
   $('#tX').onclick=close;
   $('#tSave').onclick=async()=>{if(await save())toast('تم حفظ تقرير تام ✓')};
@@ -1689,76 +1713,92 @@ async function taamBuilder(date){
   $('#tPdf').onclick=async()=>{Object.assign(cur,collect());await save();toast('جارٍ تجهيز PDF…');taamPdf(date,d,cur)};
 }
 function taamKpis(d,cur){const taamW=cur.mp.reduce((a,m)=>a+(+m.n||0),0);
-  const coA=d.coW+(d.coS||0);return {coW:d.coW,coA,taamW:taamW,totW:coA+taamW,villas:d.codes.length,items:d.rows.length,wir:Object.keys(cur.wir).length};}
-function taamPreview(date,d,cur){const k=taamKpis(d,cur);
-  const ov=document.createElement('div');ov.className='tovr';ov.id='tovr';
-  const mp=cur.mp.filter(m=>+m.n>0).map(m=>`<tr><td>— ${esc(m.r)}</td><td>${+m.n}</td></tr>`).join('');
-  const works=d.rows.map(x=>`<tr><td style="text-align:right">${esc(x.item)}</td><td>${x.villas.length} فيلا — <span class="q">${x.villas.slice(0,10).map(esc).join('، ')}${x.villas.length>10?' …':''}</span></td><td>${esc(x.status)}</td><td>${esc(cur.wir[x.item]||'—')}</td></tr>`).join('');
-  ov.innerHTML=`<div class="tpg"><div class="tpgInner" id="tpgI">
-    <div class="trep-h"><img src="img/logo.png" class="trep-logo" alt="TAAM"><div class="trep-ht"><b>تقرير الأعمال اليومي</b><span>إدارة مشروع Dhahiat Sumou — Block 5</span><span>${dayLabel(date)}</span></div></div>
-    <div class="trep-kpi"><div><b>${k.totW}</b><span>إجمالي العمالة</span></div><div><b>${k.coA}</b><span>تخطيط</span></div><div><b>${k.taamW}</b><span>تام</span></div><div><b>${k.villas}</b><span>فيلا</span></div><div><b>${k.items}</b><span>بند</span></div></div>
-    <div class="trep-s">👷 العمالة</div>
-    <table class="trep-t"><tr><th>الجهة / الفئة</th><th>العدد</th></tr><tr class="hd"><td>مقاول تخطيط</td><td>${k.coA}</td></tr>${d.staff.map(x=>`<tr><td>— ${esc(x.r)}</td><td>${x.n}</td></tr>`).join('')}${d.trades.map(x=>`<tr><td>— ${esc(x.r)}</td><td>${x.n}</td></tr>`).join('')}${d.staffN?`<tr><td colspan="2" class="q">الأسماء: ${esc(d.staffN)}</td></tr>`:''}<tr class="hd"><td>شركة تام</td><td>${k.taamW}</td></tr>${mp}<tr class="tot"><td>الإجمالي</td><td>${k.totW}</td></tr></table>
-    <div class="trep-s">🚜 المعدات والتوريدات</div>
-    <table class="trep-t"><tr><th>البند</th><th>التفاصيل</th></tr>
-      <tr><td>معدات المقاولين</td><td>${d.eq} ${d.eqn?'— '+esc(d.eqn):''}</td></tr>
-      ${cur.eqn?`<tr><td>معدات تام</td><td>${esc(cur.eqn)}</td></tr>`:''}
-      ${d.deliv?`<tr><td>توريدات المقاولين</td><td>${esc(d.deliv)}</td></tr>`:''}
-      ${cur.deliv?`<tr><td>توريدات/ملاحظات تام</td><td>${esc(cur.deliv)}</td></tr>`:''}</table>
-    <div class="trep-s">🧾 الأعمال المنفّذة</div>
-    <table class="trep-t wk"><tr><th>وصف العمل</th><th>الفلل / الموقع</th><th>الموقف</th><th>رقم WIR</th></tr>${works}</table>
-    <div class="trep-f">أُعدّ بواسطة فريق تام للإنشاء والتعمير — ${esc(cur.by||ME)}</div>
-    </div></div>
-    <div class="tovr-bar"><button class="btn" id="tovPdf">⬇ تنزيل PDF</button><span class="sp"></span><button class="btn g" id="tovX">إغلاق</button></div>`;
-  document.body.appendChild(ov);
-  $('#tovX').onclick=()=>ov.remove();
-  $('#tovPdf').onclick=()=>taamPdf(date,d,cur);
-}
-async function taamPdf(date,d,cur){const k=taamKpis(d,cur);
-  const PW=2480,PH=3508,m=90;const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');
-  x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.strokeStyle='#13294b';x.lineWidth=5;x.strokeRect(m/2,m/2,PW-m,PH-m);
-  // header: logo left, dept right
-  const lg=await logoImg();if(lg){const lh=190;x.drawImage(lg,m+10,m/2+30,lh*lg.width/lg.height,lh)}
-  x.fillStyle='#13294b';x.direction='rtl';x.textAlign='right';x.textBaseline='alphabetic';
-  x.font='800 70px Cairo,Arial';x.fillText('تقرير الأعمال اليومي',PW-m-20,m/2+105);
-  x.font='600 42px Cairo,Arial';x.fillStyle='#555';x.fillText('إدارة مشروع Dhahiat Sumou — Block 5',PW-m-20,m/2+175);
-  x.fillText(dayLabel(date),PW-m-20,m/2+235);
-  x.strokeStyle='#a91a2c';x.lineWidth=7;x.beginPath();x.moveTo(m/2,m/2+300);x.lineTo(PW-m/2,m/2+300);x.stroke();
-  let y=m/2+360;
-  // KPIs
-  const kp=[[k.totW,'إجمالي العمالة'],[k.coA,'تخطيط'],[k.taamW,'تام'],[k.villas,'فيلا'],[k.items,'بند'],[k.wir,'WIR']];
-  const kw=(PW-2*m)/kp.length;x.textAlign='center';
-  kp.forEach((p,i)=>{const cx=PW-m-kw*(i+0.5);x.fillStyle='#f3f5f9';x.fillRect(PW-m-kw*(i+1)+8,y,kw-16,150);
-    x.fillStyle='#13294b';x.font='800 64px Cairo,Arial';x.fillText(p[0],cx,y+78);x.fillStyle='#667';x.font='600 34px Cairo,Arial';x.fillText(p[1],cx,y+128)});
-  y+=210;
-  const sec=t=>{x.fillStyle='#13294b';x.fillRect(m,y,PW-2*m,66);x.fillStyle='#fff';x.font='700 44px Cairo,Arial';x.textAlign='right';x.fillText(t,PW-m-24,y+46);y+=66};
-  const row=(cells,ws,h=70,head=false,tot=false)=>{let cx=PW-m;x.lineWidth=2;x.strokeStyle='#cfd8e6';
-    x.fillStyle=head?'#e9eef5':tot?'#dde7f5':'#fff';x.fillRect(m,y,PW-2*m,h);
-    x.fillStyle=head||tot?'#13294b':'#2b2b30';x.font=(head||tot?'700 ':'500 ')+'38px Cairo,Arial';x.textAlign='center';x.textBaseline='middle';
-    cells.forEach((cell,i)=>{const w=ws[i]*(PW-2*m);cx-=w;x.strokeRect(cx,y,w,h);
-      const s=String(cell);const maxw=w-24;let fs=38;x.font=(head||tot?'700 ':'500 ')+fs+'px Cairo,Arial';
-      while(x.measureText(s).width>maxw&&fs>22){fs-=2;x.font=(head||tot?'700 ':'500 ')+fs+'px Cairo,Arial'}
-      x.fillText(s,cx+w/2,y+h/2)});x.textBaseline='alphabetic';y+=h};
-  // manpower
-  sec('👷 العمالة');row(['الجهة / الفئة','العدد'],[0.7,0.3],66,true);
-  row(['مقاول تخطيط',k.coA],[0.7,0.3],70,false,true);d.staff.forEach(x=>row(['— '+x.r,x.n],[0.7,0.3]));d.trades.forEach(x=>row(['— '+x.r,x.n],[0.7,0.3]));if(d.staffN)row(['الأسماء: '+d.staffN],[1]);row(['شركة تام',k.taamW],[0.7,0.3],70,false,true);cur.mp.filter(mm=>+mm.n>0).forEach(mm=>row(['— '+mm.r,+mm.n],[0.7,0.3]));
-  row(['الإجمالي',k.totW],[0.7,0.3],66,false,true);y+=24;
-  // equipment/deliveries
-  sec('🚜 المعدات والتوريدات');row(['البند','التفاصيل'],[0.32,0.68],66,true);
-  row(['معدات المقاولين',(d.eq+(d.eqn?' — '+d.eqn:''))||'—'],[0.32,0.68]);
-  if(cur.eqn)row(['معدات تام',cur.eqn],[0.32,0.68]);
-  if(d.deliv)row(['توريدات المقاولين',d.deliv],[0.32,0.68]);
-  if(cur.deliv)row(['توريدات/ملاحظات تام',cur.deliv],[0.32,0.68]);y+=24;
-  // works
-  sec('🧾 الأعمال المنفّذة');row(['وصف العمل','الفلل/الموقع','الموقف','WIR'],[0.3,0.4,0.16,0.14],66,true);
-  d.rows.forEach(r2=>{const vs=r2.villas.length+' فيلا — '+r2.villas.slice(0,6).map(esc).join('، ')+(r2.villas.length>6?' …':'');
-    row([r2.item,vs,r2.status,cur.wir[r2.item]||'—'],[0.3,0.4,0.16,0.14])});
-  x.fillStyle='#889';x.font='500 32px Cairo,Arial';x.textAlign='center';x.fillText('أُعدّ بواسطة فريق تام للإنشاء والتعمير — '+(cur.by||ME),PW/2,PH-m/2-30);
+  return {coW:d.coW,coA:d.coA,taamW,totW:d.coA+taamW,villas:d.codes.length,items:d.rows.length,wir:Object.keys(cur.wir||{}).length};}
+const AR_DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],AR_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function taamDate(date){const p=parseD(date);return {day:AR_DAYS[p.getDay()],dt:`${String(p.getDate()).padStart(2,'0')}-${AR_MON[p.getMonth()]}-${p.getFullYear()}`}}
+const TR_PROJ='مشروع بلوك 05 - ضاحية سمو - استكمال المرحلة الأولى',TR_TAAM='شركة تام للإنشاء والتعمير المحدودة';
+function taamParts(d,cur){const k=taamKpis(d,cur),coCap='مقاول باطن - '+(d.coNames||'المقاول');
+  const taamEq=cur.eqn?[{n:cur.eqn,c:'',w:''}]:[],taamDl=cur.deliv?[{b:cur.deliv,q:'',s:''}]:[];
+  const dl=d.dlv.slice();while(dl.length<4)dl.push({b:'',q:'',s:''});
+  return {k,coCap,taamEq,taamDl,dl,works:d.rows.map(r=>({wir:(cur.wir||{})[r.item]||'',item:r.item,loc:r.villas.map(villaNo).join(' - '),st:r.status}))}}
+function taamHtml(date,d,cur){const {day,dt}=taamDate(date),P=taamParts(d,cur),k=P.k;
+  const g=i=>i%2?' class="gr"':'';
+  const mpT=(cap,rows,notes,total)=>`<table class="xt"><tr><td colspan="${notes?4:3}" class="cap">${esc(cap)}</td></tr><tr class="yh"><th>م</th><th>بيان</th><th>عدد</th>${notes?'<th>ملاحظات</th>':''}</tr>
+    ${rows.map((r,i)=>`<tr${g(i)}><td>${i+1}</td><td class="r">${esc(r.r)}</td><td>${+r.n||0}</td>${notes?`<td>${esc((cur.mpn||{})[r.r]||'')}</td>`:''}</tr>`).join('')}
+    <tr class="yt"><td colspan="2">اجمالي</td><td>${total}</td>${notes?'<td></td>':''}</tr></table>`;
+  const mx=Math.max(k.coA,k.taamW,1),bar=(v,l)=>`<div class="xb"><span>${v}</span><i style="height:${Math.round(v/mx*100)}%"></i><b>${esc(l)}</b></div>`;
+  return `<div class="xr"><div class="xlogo"><img src="img/logo.png" alt="TAAM"></div>
+  <table class="xt xh"><tr><td colspan="5" class="lb xtt">التقرير اليومي للأعمال</td></tr>
+   <tr><td colspan="2" class="lb">${TR_PROJ}</td><td class="lb">الموقع</td><td colspan="2" class="lb">مكة المكرمة</td></tr>
+   <tr><td class="rd">اليوم</td><td class="yl">${day}</td><td class="rd">التاريخ</td><td class="yl">${dt}</td><td class="rd"></td></tr></table>
+  <div class="xband">MAN POWER</div>
+  <div class="xmp"><div>${mpT(P.coCap,d.coMp,false,k.coA)}</div><div>${mpT(TR_TAAM,cur.mp,true,k.taamW)}</div></div>
+  <div class="xsum"><table class="xt"><tr><td colspan="2" class="cap">اجمالي</td></tr><tr class="yh"><th>الشركة</th><th>العدد</th></tr>
+   <tr><td class="r">شركة تام للإنشاء والتعمير</td><td>${k.taamW}</td></tr><tr class="gr"><td class="r">${esc(d.coNames||'المقاول')}</td><td>${k.coA}</td></tr><tr><td class="red">الإجمالي</td><td class="red">${k.totW}</td></tr></table>
+   <div class="xch">${bar(k.taamW,'شركة تام للإنشاء والتعمير')}${bar(k.coA,d.coNames||'المقاول')}</div></div>
+  <div class="xband">EQUIPMENT - المعدات</div>
+  <table class="xt"><tr><td colspan="4" class="cap">${esc(d.coNames||'المقاول')}</td></tr><tr class="yh"><th>م</th><th>المعدة</th><th>العدد</th><th>الأعمال</th></tr>
+   ${d.eqRows.map((e,i)=>`<tr${g(i)}><td>${i+1}</td><td>${esc(e.n)}</td><td>${e.c}</td><td>${esc(e.w)}</td></tr>`).join('')}
+   ${P.taamEq.length?`<tr><td colspan="4" class="cap">${TR_TAAM}</td></tr>${P.taamEq.map((e,i)=>`<tr><td>${i+1}</td><td colspan="3" class="r">${esc(e.n)}</td></tr>`).join('')}`:''}</table>
+  <div class="xbrk"></div>
+  <div class="xband">DELIVERY - التوريدات</div>
+  <table class="xt"><tr><td colspan="4" class="cap">${esc(d.coNames||'المقاول')}</td></tr><tr class="yh"><th>م</th><th>بيان</th><th>الكمية</th><th>المورد</th></tr>
+   ${P.dl.map((x,i)=>`<tr${g(i)}><td>${i+1}</td><td>${esc(x.b)}</td><td>${esc(x.q)}</td><td>${esc(x.s)}</td></tr>`).join('')}
+   ${P.taamDl.length?`<tr><td colspan="4" class="cap">${TR_TAAM}</td></tr>${P.taamDl.map((x,i)=>`<tr><td>${i+1}</td><td colspan="3" class="r">${esc(x.b)}</td></tr>`).join('')}`:''}</table>
+  <div class="xband">الأعمال بالموقع</div>
+  <table class="xt xw"><tr><td colspan="4" class="cap">${esc(d.coNames||'المقاول')}</td></tr><tr class="yh"><th>رقم WIR</th><th>وصف الأعمال</th><th>الموقع</th><th>موقف التسليم</th></tr>
+   ${P.works.map(w=>`<tr><td>${esc(w.wir)}</td><td>${esc(w.item)}</td><td>${esc(w.loc)}</td><td>${esc(w.st)}</td></tr>`).join('')}</table>
+  <p class="xft">أُعدّ بواسطة: ${esc(cur.by||ME)}</p></div>`}
+function taamPreview(date,d,cur){const ov=document.createElement('div');ov.className='tovr';ov.id='tovr';
+  ov.innerHTML=`<div class="tpg"><div class="tpgInner">${taamHtml(date,d,cur)}</div></div><div class="tovr-bar"><button class="btn" id="tovPdf">⬇ تنزيل PDF</button><span class="sp"></span><button class="btn g" id="tovX">إغلاق</button></div>`;
+  document.body.appendChild(ov);$('#tovX').onclick=()=>ov.remove();$('#tovPdf').onclick=()=>taamPdf(date,d,cur)}
+async function taamPdf(date,d,cur){const {day,dt}=taamDate(date),P=taamParts(d,cur),k=P.k;try{await document.fonts.load('800 40px Cairo')}catch(e){}
+  const PW=2480,PH=3508,M=110,W=PW-2*M,YEL='#FFC000',GR='#BFBFBF',RED='#C00000',LB='#DCE6F1';const pages=[];let c,x,y=0;const lg=await logoImg();
+  const font=(s,b)=>`${b?800:600} ${s}px Cairo,Arial`;
+  const wrap=(t,mw,s,b)=>{x.font=font(s,b);t=String(t==null?'':t);if(!t||x.measureText(t).width<=mw)return [t];const ws=t.split(' ');const L=[];let cu='';for(const w of ws){const tr=cu?cu+' '+w:w;if(x.measureText(tr).width>mw&&cu){L.push(cu);cu=w}else cu=tr}if(cu)L.push(cu);return L};
+  const table=(tx,tw,cols,rows,o={})=>{for(const r of rows){const s=r.sz||o.sz||38;let ci=0,rh=r.h||o.h||64;const cells=[];
+      for(const cell of r.c){const q=(cell&&typeof cell==='object')?cell:{t:cell};const sp=q.span||1;let cw=0;for(let i=0;i<sp;i++)cw+=cols[ci+i]*tw;ci+=sp;const fs=q.sz||s,b=q.b!=null?q.b:r.b;const L=wrap(q.t,cw-26,fs,b);rh=Math.max(rh,L.length*fs*1.4+20);cells.push({q,cw,L,fs,b})}
+      if(!o.noBreak&&y+rh>PH-M-40){newPage();if(o.head)table(tx,tw,cols,o.head,{...o,head:null})}
+      let cx=tx+tw;for(const k2 of cells){cx-=k2.cw;x.fillStyle=k2.q.bg||r.bg||'#fff';x.fillRect(cx,y,k2.cw,rh);x.strokeStyle='#000';x.lineWidth=2.5;x.strokeRect(cx,y,k2.cw,rh);
+        x.fillStyle=k2.q.fg||r.fg||'#111';x.font=font(k2.fs,k2.b);x.direction='rtl';x.textAlign='center';x.textBaseline='middle';const lh=k2.fs*1.4,t0=y+rh/2-(k2.L.length-1)*lh/2;
+        k2.L.forEach((ln,i)=>x.fillText(ln,cx+k2.cw/2,t0+i*lh))}
+      y+=rh}};
+  const header=()=>{if(lg){const h=120;x.drawImage(lg,M,M-20,h*lg.width/lg.height,h);y=M+120}else y=M;
+    table(M,W,[0.12,0.26,0.14,0.3,0.18],[{c:[{t:'التقرير اليومي للأعمال',span:5,b:true,sz:44}],bg:LB,h:78},
+      {c:[{t:TR_PROJ,span:2,b:true},{t:'الموقع',b:true},{t:'مكة المكرمة',span:2,b:true}],bg:LB,h:72},
+      {c:[{t:'اليوم',bg:RED,fg:'#fff',b:true},{t:day,bg:YEL,fg:RED,b:true},{t:'التاريخ',bg:RED,fg:'#fff',b:true},{t:dt,bg:YEL,fg:RED,b:true},{t:'',bg:RED}],h:72}],{noBreak:true});y+=40};
+  const newPage=()=>{c=document.createElement('canvas');c.width=PW;c.height=PH;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);pages.push(c);header()};
+  const band=(t,need=320)=>{if(y+need>PH-M)newPage();table(M,W,[1],[{c:[{t,b:true,fg:RED,sz:42}],bg:YEL,h:84}],{noBreak:true})};
+  const cap=(t,tw=W,tx=M)=>table(tx,tw,[1],[{c:[{t,b:true,sz:40}],h:76}],{noBreak:true});
+  newPage();
+  // MAN POWER — contractor (right) and Taam (left)
+  band('MAN POWER',1500);const y0=y,hw=W*0.49;
+  const mpRows=(rows,notes)=>rows.map((r,i)=>({c:notes?[i+1,{t:r.r},+r.n||0,(cur.mpn||{})[r.r]||'']:[i+1,{t:r.r},+r.n||0],bg:i%2?GR:'#fff'}));
+  cap(P.coCap,hw,M+W-hw);table(M+W-hw,hw,[0.14,0.6,0.26],[{c:['م','بيان','عدد'],bg:YEL,b:true},...mpRows(d.coMp,false),{c:[{t:'اجمالي',span:2,sz:46},{t:k.coA,sz:46}],bg:YEL,b:true,h:84}],{noBreak:true});const y1=y;
+  y=y0;cap(TR_TAAM,hw,M);table(M,hw,[0.12,0.4,0.16,0.32],[{c:['م','بيان','عدد','ملاحظات'],bg:YEL,b:true},...mpRows(cur.mp,true),{c:[{t:'اجمالي',span:2,sz:46},{t:k.taamW,sz:46},''],bg:YEL,b:true,h:84}],{noBreak:true});
+  y=Math.max(y,y1)+50;
+  // totals + chart
+  const sw=W*0.4,sx=M+W-sw-W*0.05;const ys=y;cap('اجمالي',sw,sx);
+  table(sx,sw,[0.68,0.32],[{c:['الشركة','العدد'],bg:YEL,b:true},{c:['شركة تام للإنشاء والتعمير',k.taamW]},{c:[d.coNames||'المقاول',k.coA],bg:GR},{c:[{t:'الإجمالي',fg:RED,b:true,sz:44},{t:k.totW,fg:RED,b:true,sz:44}]}],{noBreak:true});
+  {const cw=W*0.46,cx0=M+W*0.02,ch=y-ys,top=ys;x.strokeStyle='#ccc';x.lineWidth=2;x.strokeRect(cx0,top,cw,ch);const mx=Math.max(k.coA,k.taamW,1),base=top+ch-90,hh=ch-170;
+    [[k.taamW,'شركة تام للإنشاء والتعمير'],[k.coA,d.coNames||'المقاول']].forEach(([v,l],i)=>{const bw=cw*0.24,bx=cx0+cw*(i?0.62:0.14),bh=Math.max(4,hh*v/mx);x.fillStyle='#5B9BD5';x.fillRect(bx,base-bh,bw,bh);
+      x.fillStyle='#222';x.font=font(36,true);x.textAlign='center';x.textBaseline='bottom';x.fillText(String(v),bx+bw/2,base-bh-8);x.fillStyle=RED;x.font=font(28,true);x.textBaseline='top';x.direction='rtl';x.fillText(l,bx+bw/2,base+14)});
+    x.strokeStyle='#888';x.beginPath();x.moveTo(cx0+20,base);x.lineTo(cx0+cw-20,base);x.stroke()}
+  y+=50;
+  // EQUIPMENT
+  band('EQUIPMENT - المعدات',500);cap(d.coNames||'المقاول');const eqH=[{c:['م','المعدة','العدد','الأعمال'],bg:YEL,b:true}];
+  table(M,W,[0.07,0.25,0.12,0.56],[...eqH,...d.eqRows.map((e,i)=>({c:[i+1,e.n,e.c,e.w],bg:i%2?GR:'#fff'}))],{head:eqH});
+  if(P.taamEq.length){cap(TR_TAAM);table(M,W,[0.07,0.93],P.taamEq.map((e,i)=>({c:[i+1,e.n]})))}
+  // page 2: DELIVERY + works
+  newPage();band('DELIVERY - التوريدات',400);cap(d.coNames||'المقاول');const dlH=[{c:['م','بيان','الكمية','المورد'],bg:YEL,b:true}];
+  table(M,W,[0.07,0.38,0.15,0.4],[...dlH,...P.dl.map((q,i)=>({c:[i+1,q.b,q.q,q.s],bg:i%2?GR:'#fff'}))],{head:dlH});
+  if(P.taamDl.length){cap(TR_TAAM);table(M,W,[0.07,0.93],P.taamDl.map((q,i)=>({c:[i+1,q.b]})))}
+  y+=50;band('الأعمال بالموقع',400);cap(d.coNames||'المقاول');const wH=[{c:['رقم WIR','وصف الأعمال','الموقع','موقف التسليم'],bg:YEL,b:true}];
+  table(M,W,[0.1,0.3,0.36,0.24],[...wH,...P.works.map(w=>({c:[w.wir,w.item,w.loc,w.st],h:96}))],{head:wH});
+  y+=40;x.fillStyle='#777';x.font=font(30,false);x.textAlign='right';x.direction='rtl';x.textBaseline='top';x.fillText('أُعدّ بواسطة: '+(cur.by||ME),M+W,Math.min(y,PH-M-30));
   const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'px',format:[PW,PH]});
-  pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,PW,PH);
-  const fn=`تقرير-تام-اليومي-${date}.pdf`;const blob=pdf.output('blob');
-  await (downloads&&downloads.save?downloads.save:fileChooser)({filename:fn,data:blob});
-  toast('تم تجهيز تقرير تام ✓',3000);
+  pages.forEach((cv,i)=>{if(i)pdf.addPage([PW,PH],'portrait');pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,PW,PH)});
+  const fn=`التقرير-اليومي-للأعمال-${date}.pdf`;await (downloads&&downloads.save?downloads.save:fileChooser)({filename:fn,data:pdf.output('blob')});
 }
 
 /* ---------- work items (admin) ---------- */
