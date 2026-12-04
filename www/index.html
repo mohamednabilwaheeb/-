@@ -76,6 +76,11 @@ img.fvp{display:block;width:100%;max-width:none;margin:0 auto 12px;background:#f
 .fvs{background:#fff;margin-bottom:14px;border-radius:6px;overflow:hidden}.fvsh{background:#a91a2c;color:#fff;font:700 13px Cairo;padding:6px 10px;text-align:right}
 .fvtw{overflow:auto}.fvt{border-collapse:collapse;font:500 12px Cairo;direction:ltr}.fvt td{border:1px solid #d0d7e2;padding:4px 7px;white-space:nowrap;color:#222;background:#fff}
 .stf{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:4px 0 6px}.stf label{display:flex;flex-direction:column;font:600 12px Cairo;color:var(--ink);gap:3px}.stf input{width:100%}
+.wxs{display:flex;flex-direction:column;gap:8px;align-items:stretch;background:linear-gradient(135deg,#13294b,#22457a);color:#fff;border-radius:14px;padding:10px 12px;margin:0 0 10px;cursor:pointer;box-shadow:0 4px 14px #13294b33}
+.wxn{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ffffff33;padding-bottom:7px}.wxn .wxi{font-size:30px}.wxn b{font:800 26px Cairo}.wxn small{font:600 11px Cairo;opacity:.9;line-height:1.5}
+.wxh{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.wxh::-webkit-scrollbar{display:none}
+.wxh>div{flex:0 0 50px;display:flex;flex-direction:column;align-items:center;gap:1px;background:#ffffff14;border-radius:9px;padding:4px 2px}
+.wxh>div.rn{background:#4ba3ff55}.wxh small{font:600 10px Cairo;opacity:.85;white-space:nowrap}.wxh span{font-size:18px}.wxh b{font:700 13px Cairo}.wxh em{font:600 9px Cairo;font-style:normal;color:#bfe0ff;min-height:12px}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -326,7 +331,7 @@ details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.b
 
 <section class="view on" id="vHome"><div class="home">
   <img class="hlogo" src="img/logo.png" alt="TAAM"><div class="hen">DHAHIAT SUMOU MAKKAH · BLOCK 5</div><h2 id="hHi"></h2>
-  <div class="cards"><div id="hTask"></div><div id="hDash"></div>
+  <div class="cards"><div id="hWx"></div><div id="hTask"></div><div id="hDash"></div>
     <div class="phc"><div class="phh"><b>المرحلة الأولى</b><span class="st ok">جارية</span></div>
       <div class="cards2"><button class="card" data-sec="snag" data-ph="1"><span class="ci">📍</span><b>Snag List</b><small id="hSnag">ملاحظات الفلل على اللوحات</small></button>
       <button class="card" data-sec="prog"><span class="ci">📊</span><b>الموقف التنفيذي</b><small id="hProg">إنجاز أعمال الأسطح</small></button><button class="card soon" data-sec="dwg" data-ph="1"><span class="ci">📄</span><b>اللوحات</b><small>تُرفع قريباً</small></button></div></div>
@@ -1394,7 +1399,7 @@ function nav(sec){
   else if(sec==='rep'){$('#vRep').classList.add('on');$('#ttl').textContent=contr?'تقرير الأعمال اليومي':'تقارير المقاولين';$('#sub').textContent=contr?coName(myCo()):'Dhahiat Sumou – Block 5';$('#back').style.display=contr?'none':'';
     if(!repPZ)drawRepPlan();renderRep();setTimeout(()=>repPZ&&repPZ.refit(),30)}
 }
-function renderHome(){$('#hHi').textContent=greet();try{usageTick()}catch(e){}renderDash();try{renderTasks();widgetPush()}catch(e){}{const hf=$('#hFin');if(hf){if(finOk()&&USER){const due=PAYS.filter(p=>!p.paid&&p.d<=todayS());hf.innerHTML=`<button class="card" id="hFinB"><span class="ci">💰</span><b>المستخلصات والدفعات</b><small>${due.length?`مستحقة الآن: ${due.length} دفعة`:'قسم خاص — يظهر لك وللمدير فقط'}</small></button>`;$('#hFinB').onclick=()=>finPanel('pay')}else hf.innerHTML=''}}if(ROOF&&Object.keys(PROG).length){{const a0=aggr();$('#hProg').textContent=`الإنجاز ${r1(a0.pct)}% — المخطط ${r1(plannedOf(a0.cs))}%`}}
+function renderHome(){$('#hHi').textContent=greet();{const hw=$('#hWx');if(hw){hw.innerHTML=USER?wxStrip():'';if(USER&&(!WX||WX.hk!==todayS()+'T'+String(new Date().getHours()).padStart(2,'0')))wxCheck()}}try{usageTick()}catch(e){}renderDash();try{renderTasks();widgetPush()}catch(e){}{const hf=$('#hFin');if(hf){if(finOk()&&USER){const due=PAYS.filter(p=>!p.paid&&p.d<=todayS());hf.innerHTML=`<button class="card" id="hFinB"><span class="ci">💰</span><b>المستخلصات والدفعات</b><small>${due.length?`مستحقة الآن: ${due.length} دفعة`:'قسم خاص — يظهر لك وللمدير فقط'}</small></button>`;$('#hFinB').onclick=()=>finPanel('pay')}else hf.innerHTML=''}}if(ROOF&&Object.keys(PROG).length){{const a0=aggr();$('#hProg').textContent=`الإنجاز ${r1(a0.pct)}% — المخطط ${r1(plannedOf(a0.cs))}%`}}
   const t=Object.values(REPS).filter(r=>r.date===todayS()&&r.status==='sent').length,n=Object.values(COS).filter(c=>c.active!==false).length;
   $('#hRep').textContent=n?`اليوم: أرسل ${t} من أصل ${n} مقاولين تقاريرهم`:'التقارير اليومية والأسبوعية'}
 $('#vHome').onclick=e=>{const b=e.target.closest('[data-sec]');if(!b)return;const s=b.dataset.sec;if(b.dataset.ph&&phase!==+b.dataset.ph){const pb=$(`#phase [data-p="${b.dataset.ph}"]`);if(pb)pb.click()}
@@ -1611,7 +1616,7 @@ function sendReport(){const r=myRep();if(!r)return;const t=repTot(r);const late=
 
 
 /* ========== تقرير تام اليومي (فريق تام/المدير) ========== */
-const taamCol=()=>FS.collection(C('taamrep'));
+const taamCol=()=>FS.collection(C('boq'));const taamDoc=d=>taamCol().doc('taam_'+d);
 const TAAM_ROLES=['مدير مشروع','مدير موقع','مهندس موقع','مهندس كهرباء','مراقب','كهربائي','مساح','مستودع','عمال'];
 const STAFF_ROLES=['مدير مشروع','مهندس موقع','مراقب','مساح'];
 const TRADES=['صنايعي لياسة','صنايعي عزل','صنايعي سيراميك','الكتروميكانيكل','عمال'];
@@ -1632,9 +1637,9 @@ function taamStatus(item,codes){ // منجز لو كل الفلل عند 100% ف
   const done=codes.every(c=>{const p=PROG[c];return p&&(+p[key]||0)>=99.95});
   return done?'منجز':'قيد التنفيذ';
 }
-async function loadTaamDoc(date){let cur={};try{const d=await taamCol().doc(date).get();if(d.exists)cur=d.data()}catch(e){}
+async function loadTaamDoc(date){let cur={};try{const d=await taamDoc(date).get();if(d.exists)cur=d.data()}catch(e){}
   if(!cur.mp){ // افتراضي: عمالة تام زي أمس
-    let prev=null;try{const ps=await taamCol().where('date','<',date).orderBy('date','desc').limit(1).get();if(!ps.empty)prev=ps.docs[0].data()}catch(e){}
+    let prev=null;for(let i=1;i<=10&&!prev;i++){try{const pd=await taamDoc(addD(date,-i)).get();if(pd.exists&&pd.data().mp)prev=pd.data()}catch(e){break}}
     cur.mp=TAAM_ROLES.map(ro=>({r:ro,n:+(((prev&&prev.mp)||[]).find(x=>x.r===ro)||{}).n||0}));
     if(!cur.eqn&&prev&&prev.eqn)cur.eqn=prev.eqn;cur._fromPrev=!!prev;}
   cur.wir=cur.wir||{};return cur;
@@ -1661,7 +1666,7 @@ async function taamBuilder(date){
   const collect=()=>{const mp=cur.mp.map((m,i)=>({r:m.r,n:Math.max(0,+$(`.tmN[data-i="${i}"]`).value||0)}));
     const wir={};document.querySelectorAll('.tWir').forEach(el=>{const v=el.value.trim();if(v)wir[el.dataset.k]=v.slice(0,40)});
     return {date,mp,wir,eqn:$('#tEqn').value.trim().slice(0,160),deliv:$('#tDeliv').value.trim().slice(0,400),ut:Date.now(),by:ME};};
-  const save=async()=>{try{await taamCol().doc(date).set(collect(),{merge:true});return true}catch(e){toast('تعذّر الحفظ: '+(e.code||''));return false}};
+  const save=async()=>{try{await taamDoc(date).set({...collect(),kind:'taam'},{merge:true});return true}catch(e){toast('تعذّر الحفظ: '+(e.code||''));return false}};
   $('#tX').onclick=close;
   $('#tSave').onclick=async()=>{if(await save())toast('تم حفظ تقرير تام ✓')};
   $('#tPrev').onclick=async()=>{Object.assign(cur,collect());await save();taamPreview(date,d,cur)};
@@ -2062,7 +2067,7 @@ function renderProg0(){if(!$('#vProg').classList.contains('on')||!ROOF)return;
     <div class="pmeta"><span>⚡ الكهرباء: <b>${A.elec}</b> / ${A.n}</span><span>🔧 الميكانيكا: <b>${A.mech}</b> / ${A.n}</span></div>
     ${(contr?[progMine]:Object.keys(PCO).filter(k=>!progCo||k===progCo)).map(k=>`<div class="pscale"><img src="${coMark(k)}" alt=""><span>0%</span><i style="background:linear-gradient(to left,${GSC[k].slice(1).join(',')})"></i><span>100%</span></div>`).join('')}
     <div class="rsum">تخطيط (PCC): المنطقة الأولى كحلي والثانية أزرق أفتح، ويغمق اللون كلما زاد الإنجاز ·${durOn()?' <i class="rdot" style="background:#f97316"></i> متأخرة ·':''} قرّب على المخطط لعرض تفاصيل كل فيلا${A.n!==Aall.n?` · المعروض ${A.n} من ${Aall.n} فيلا`:''}${progMulti?` · <b>${progSel.size}</b> فيلا محددة`:''}</div>`;
-  $('#progFoot').querySelectorAll('[data-wx]').forEach(b=>b.onclick=wxPanel);$('#progFoot').querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ps;if(progStg!==i&&!AP.cnt[i]){toast(`لا توجد فلل في مرحلة «${stName(i)}» حالياً.`);return}progStg=progStg===i?-1:i;renderProg()});
+  $('#progFoot').querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ps;if(progStg!==i&&!AP.cnt[i]){toast(`لا توجد فلل في مرحلة «${stName(i)}» حالياً.`);return}progStg=progStg===i?-1:i;renderProg()});
   if($('#pFx'))$('#pFx').onclick=()=>{progDay='';progCmp='';$('#pTime').style.display='none';progStg=-1;progFlag=false;progLate=false;progRoof='';progQ='';if(!progMine)progCo='';renderProg()};
   const nx=$('#progNext');nx.style.display=progMulti&&progSel.size?'':'none';nx.textContent=`تحديث ${progSel.size} فيلا ←`;
   colorProg()}
@@ -2561,19 +2566,32 @@ function sugPanel(){if(!canProg()){toast('هذا القسم للمسؤولين �
   $('#box').querySelectorAll('[data-sx]').forEach(b=>b.onclick=async()=>{try{await fsCommit(psugCol().doc(b.dataset.sx).set({st:'x',by:ME,t:Date.now()}));SUGR=SUGR.filter(x=>x.id!==b.dataset.sx);sugFilter();sugPanel();renderHome();toast('تم تجاهل الاقتراح.')}catch(e){toast('تعذّر: '+(e.code||e.message))}})}
 
 /* ---------- weather alert for insulation and foam works ---------- */
-async function wxCheck(){if(WX&&WX.d===todayS())return WX;try{const j=await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=21.42&longitude=39.83&daily=precipitation_sum,precipitation_probability_max,temperature_2m_max,wind_speed_10m_max&timezone=Asia%2FRiyadh&forecast_days=3')).json();
-    const d=j.daily;const days=d.time.map((t,i)=>({d:t,p:+d.precipitation_probability_max[i]||0,mm:+d.precipitation_sum[i]||0,tx:+d.temperature_2m_max[i]||0,ws:+d.wind_speed_10m_max[i]||0}));
+function wxIcon(c,h){const n=h<6||h>=18;c=+c;return c===0?[n?'🌙':'☀️','صحو']:c<=2?[n?'🌙':'⛅','غائم جزئياً']:c===3?['☁️','غائم']:c<=48?['🌫️','ضباب']:c<=57?['🌦️','رذاذ']:c<=67?['🌧️','مطر']:c<=77?['❄️','ثلج']:c<=82?['🌧️','زخات مطر']:['⛈️','عاصفة رعدية']}
+function wxHr(h){return h===0?'12 ص':h<12?h+' ص':h===12?'12 م':(h-12)+' م'}
+let wxBusy=null;
+async function wxCheck(force){const hr=new Date().getHours(),hk=todayS()+'T'+String(hr).padStart(2,'0');if(!force&&WX&&WX.hk===hk)return WX;if(wxBusy)return wxBusy;
+  wxBusy=(async()=>{try{const j=await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=21.42&longitude=39.83&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m&daily=precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,wind_speed_10m_max&timezone=Asia%2FRiyadh&forecast_days=3')).json();
+    const d=j.daily;const days=d.time.map((t,i)=>({d:t,p:+d.precipitation_probability_max[i]||0,mm:+d.precipitation_sum[i]||0,tx:+d.temperature_2m_max[i]||0,tn:+(d.temperature_2m_min||[])[i]||0,ws:+d.wind_speed_10m_max[i]||0}));
     const risk=days.map(x=>{const r=[];if(x.p>=40||x.mm>=1)r.push(`أمطار متوقعة (${x.p}%${x.mm?` · ${r1(x.mm)} مم`:''})`);if(x.tx>=45)r.push(`حرارة ${Math.round(x.tx)}°`);if(x.ws>=40)r.push(`رياح ${Math.round(x.ws)} كم/س`);return {...x,r}}).filter(x=>x.r.length);
-    WX={d:todayS(),days,risk}}catch(e){WX={d:todayS(),days:[],risk:[],err:1}}
-  wxAlert();if(SECTION==='prog')renderProg();if(SECTION==='home')renderHome();return WX}
+    const H=j.hourly||{time:[]};const hours=H.time.map((t,i)=>({t,d:t.slice(0,10),h:+t.slice(11,13),tc:+H.temperature_2m[i],p:+(H.precipitation_probability[i]||0),mm:+(H.precipitation[i]||0),c:+H.weather_code[i],ws:+H.wind_speed_10m[i]})).filter(x=>x.t.slice(0,13)>=hk).slice(0,24);
+    const c=j.current||{};WX={d:todayS(),hk,days,risk,hours,cur:{tc:+c.temperature_2m,c:+c.weather_code,ws:+c.wind_speed_10m,rh:+c.relative_humidity_2m},at:Date.now()}}
+  catch(e){WX={d:todayS(),hk,days:[],risk:[],hours:[],err:1}}
+  wxBusy=null;wxAlert();if(SECTION==='prog')renderProg();if(SECTION==='home')renderHome();return WX})();return wxBusy}
+function wxStrip(){if(!WX)return '<div class="wxs" data-wx><div class="wxn"><span class="wxi">🌡</span><small>جارٍ تحميل الطقس…</small></div></div>';
+  if(WX.err||!WX.hours.length)return '<div class="wxs" data-wx><div class="wxn"><span class="wxi">🌡</span><small>تعذّر تحميل الطقس — اضغط للمحاولة</small></div></div>';
+  const c=WX.cur,[ic,tx]=wxIcon(c.c,new Date().getHours()),td=WX.days[0]||{};let pd='';
+  return `<div class="wxs" data-wx><div class="wxn"><span class="wxi">${ic}</span><b>${Math.round(c.tc)}°</b><small>${tx} · مكة<br>${td.tx?`العظمى ${Math.round(td.tx)}° · الصغرى ${Math.round(td.tn)}°`:''}${isFinite(c.ws)?` · رياح ${Math.round(c.ws)} كم/س`:''}</small></div>
+    <div class="wxh">${WX.hours.map((x,i)=>{const [hi]=wxIcon(x.c,x.h);const lb=i===0?'الآن':(x.d!==pd&&i&&x.h===0?'غداً':wxHr(x.h));pd=x.d;return `<div class="${x.p>=40||x.mm>=0.5?'rn':''}"><small>${lb}</small><span>${hi}</span><b>${Math.round(x.tc)}°</b><em>${x.p?'💧'+x.p+'%':''}</em></div>`}).join('')}</div></div>`}
 const wxVillas=()=>Object.keys(ROOF||{}).filter(c=>(!progMine||ROOF[c].co===progMine)&&[3,4].includes(vStage(c)));
 function wxText(){if(!WX||!WX.risk.length||!ROOF)return '';const vs=wxVillas();if(!vs.length)return '';const r=WX.risk[0];return `${r.d===todayS()?'اليوم':r.d===addD(todayS(),1)?'غداً':dayLabel(r.d)}: ${r.r.join('، ')} — يُنصح بتأجيل أعمال العزل والرغوية في ${vs.length} فيلا`}
 function wxAlert(){const s=wxText();if(!s||lsGet('snag5_wx')===todayS())return;if(!(canProg()||!isTeam()))return;lsSet('snag5_wx',todayS());notify('🌧 تنبيه الطقس — أعمال العزل والرغوية',s,{rep:'wx'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wx]');if(!b)return;if(!WX||WX.err){wxCheck(true);return}wxPanel()});
+setInterval(()=>{if(USER&&(SECTION==='home'||SECTION==='prog'))wxCheck()},10*60*1000);
 function wxPanel(){const vs=wxVillas();
-  dlg(`<h3>🌧 تنبيه الطقس — أعمال العزل والرغوية</h3>${WX&&WX.days.length?`<div class="ptwrap"><table class="wtab pcmp"><tr><th>اليوم</th><th>احتمال المطر</th><th>كمية المطر</th><th>العظمى</th><th>الرياح</th></tr>${WX.days.map(d=>`<tr class="${WX.risk.some(r=>r.d===d.d)?'ovr':''}"><td>${dayLabel(d.d)}</td><td>${d.p}%</td><td>${r1(d.mm)} مم</td><td>${Math.round(d.tx)}°</td><td>${Math.round(d.ws)} كم/س</td></tr>`).join('')}</table></div>`:'<p class="q">تعذّر تحميل توقعات الطقس.</p>'}
+  dlg(`<h3>🌤 الطقس — مكة المكرمة</h3>${WX&&WX.hours&&WX.hours.length?`<p class="q"><b>ساعة بساعة</b> (آخر تحديث ${new Date(WX.at).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'})})</p><div class="ptwrap" style="max-height:38vh"><table class="wtab pcmp"><tr><th>الساعة</th><th>الحالة</th><th>الحرارة</th><th>احتمال المطر</th><th>الرياح</th></tr>${WX.hours.map((x,i)=>{const [hi,ht]=wxIcon(x.c,x.h);return `<tr class="${x.p>=40||x.mm>=0.5?'ovr':''}"><td>${i===0?'الآن':(x.d!==todayS()?'غداً ':'')+wxHr(x.h)}</td><td>${hi} ${ht}</td><td>${Math.round(x.tc)}°</td><td>${x.p}%${x.mm?` · ${r1(x.mm)} مم`:''}</td><td>${Math.round(x.ws)} كم/س</td></tr>`}).join('')}</table></div>`:''}<p class="q" style="margin-top:10px"><b>الأيام القادمة</b></p>${WX&&WX.days.length?`<div class="ptwrap"><table class="wtab pcmp"><tr><th>اليوم</th><th>احتمال المطر</th><th>كمية المطر</th><th>العظمى</th><th>الرياح</th></tr>${WX.days.map(d=>`<tr class="${WX.risk.some(r=>r.d===d.d)?'ovr':''}"><td>${dayLabel(d.d)}</td><td>${d.p}%</td><td>${r1(d.mm)} مم</td><td>${Math.round(d.tx)}°</td><td>${Math.round(d.ws)} كم/س</td></tr>`).join('')}</table></div>`:'<p class="q">تعذّر تحميل توقعات الطقس.</p>'}
     <p class="q">${wxText()||'لا توجد مخاطر طقس على أعمال العزل والرغوية خلال اليومين القادمين ✓'}</p>
     ${vs.length?`<div class="sumsec"><b>فلل في مرحلة الميول والرغوية (${vs.filter(c=>vStage(c)===3).length})</b><div>${chips(vs.filter(c=>vStage(c)===3))}</div><b>فلل في مرحلة العزل (${vs.filter(c=>vStage(c)===4).length})</b><div>${chips(vs.filter(c=>vStage(c)===4))}</div></div>`:''}
-    <p class="q" style="font-size:12px">المصدر: Open-Meteo — توقعات مكة المكرمة.</p><div class="row"><span class="sp"></span><button class="btn g" id="wxX">إغلاق</button></div>`);$('#wxX').onclick=close}
+    <p class="q" style="font-size:12px">المصدر: Open-Meteo — توقعات مكة المكرمة، تتحدّث كل ساعة.</p><div class="row"><button class="btn g" id="wxR">↻ تحديث</button><span class="sp"></span><button class="btn g" id="wxX">إغلاق</button></div>`);$('#wxX').onclick=close;$('#wxR').onclick=async()=>{close();await wxCheck(true);wxPanel()}}
 
 /* ---------- "my tasks today" on the home screen ---------- */
 function renderTasks(){const el=$('#hTask');if(!el)return;if(!USER){el.innerHTML='';return}const T=[],t=todayS(),fr=parseD(t).getDay()===5;const A=ROOF&&Object.keys(PROG).length?aggr():null;
@@ -2621,7 +2639,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.id==='mDel'&&!b.dataset.c)return;if(b.matches('#mSt [data-st]')&&b.classList.contains('on'))return;
   e.preventDefault();e.stopImmediatePropagation();cfmAsk(cfmText(b)).then(ok=>{if(!ok)return;b._cfm=1;try{b.click()}finally{b._cfm=0}})},true);
 
-function progExtras(A){let h='';const wx=wxText();if(wx&&!progDay)h+=`<div class="pwarn" style="cursor:pointer" data-wx>🌧 ${esc(wx)} — اضغط للتفاصيل</div>`;
+function progExtras(A){let h=progDay?'':wxStrip();const wx=wxText();if(wx&&!progDay)h+=`<div class="pwarn" style="cursor:pointer" data-wx>🌧 ${esc(wx)} — اضغط للتفاصيل</div>`;
   if(progDay)h+=`<div class="pinfo">🕓 تعرض موقف يوم ${dayLabel(progDay)} — ليس الموقف الحالي.</div>`;
   if(progCmp){const cm=cmpMap();let a0=0,adv=0,stg=0;A.cs.forEach(c=>{const o=cm[c]||[0,0];a0+=o[0];if(vPct(c)>o[0]+0.05)adv++;stg+=Math.max(0,vStage(c)-o[1])});a0=A.n?a0/A.n:0;const d=A.pct-a0;
     h+=`<div class="pok">📊 من ${dayLabel(progCmp)} إلى ${progDay?dayLabel(progDay):'اليوم'}: الإنجاز ${r1(a0)}% ← ${r1(A.pct)}% (${d>=0?'+':''}${r1(d)}%) · <b>${adv}</b> فيلا تقدّمت (بإطار أزرق) · <b>${stg}</b> مرحلة اكتملت</div>`}
