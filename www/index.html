@@ -503,7 +503,7 @@ function startSync(){if(unsubV)return;mode='fs';
 let unsubR=null,REQ=0;
 function startReq(){if(unsubR||!FS||!isAdmin())return;let first=true,seen=new Set(),PU=0,PQ=0,PD=0;const badge=()=>{REQ=PU+PQ;const b=$('#reqN');b.textContent=REQ>9?'9+':REQ;b.classList.toggle('on',REQ>0)};
   const push=(t,body)=>{toast('👥 '+body,6000);try{if(!LN()&&'Notification' in window&&Notification.permission==='granted'&&document.hidden){const n=new Notification(t,{body,icon:'img/icon-192.png'});n.onclick=()=>{window.focus();usersPanel()}}}catch(e){}
-    const L=LN();if(L&&notifReady)L.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title:t,body,extra:{code:'__USERS__'},smallIcon:'ic_stat_notify'}]}).catch(()=>{})};
+    const L=LN();if(L&&notifReady&&!PUSH_OK)L.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title:t,body,extra:{code:'__USERS__'},smallIcon:'ic_stat_notify',channelId:'taam_alerts'}]}).catch(()=>{})};
   const u1=FS.collection('users').onSnapshot(s=>{const pend=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!r.approved&&!r.disabled&&r.username!==ADMIN);PU=pend.length;badge();
     const fresh=pend.filter(r=>!seen.has(r.id));pend.forEach(r=>seen.add(r.id));
     if(first){first=false;if(PU)setTimeout(()=>toast(`👥 يوجد ${PU} طلب انضمام بانتظار الاعتماد — من 👤 ثم «إدارة المستخدمين».`,6000),2500);return}
@@ -542,7 +542,21 @@ setTimeout(showDua,25000);setInterval(showDua,6*60*1000);
 
 /* ---------- activity feed + notifications ---------- */
 let ACT=[],unsubA=null,notifReady=false;const LN=()=>{try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications}catch(e){return null}};
-async function notifPerm(){const L=LN();if(!L){try{if(!NATIVE_APP&&'Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}return}if(notifReady)return;try{let p=await L.checkPermissions();if(p.display!=='granted')p=await L.requestPermissions();notifReady=p.display==='granted';
+/* ---------- instant push (FCM): arrives even when the app is closed; loud «تنبيهات تام» channel ---------- */
+const PN=()=>{try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications}catch(e){return null}};
+let PUSH_OK=false,pushStarted=false,chanDone=false;
+async function chanInit(){if(chanDone)return;chanDone=true;const ch={id:'taam_alerts',name:'تنبيهات تام',description:'تقارير المقاولين وطلبات الحسابات وتنبيهات العمل',importance:5,visibility:1,vibration:true,lights:true,lightColor:'#A91A2C',sound:'taam_alert.wav'};
+  try{const L=LN();if(L&&L.createChannel)await L.createChannel(ch)}catch(e){}try{const P=PN();if(P&&P.createChannel)await P.createChannel(ch)}catch(e){}}
+function tokHash(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)+t.length.toString(36)}
+async function pushInit(){const P=PN();if(!P||pushStarted||!USER||!FS)return;pushStarted=true;
+  try{await chanInit();let p=await P.checkPermissions();if(p.receive!=='granted')p=await P.requestPermissions();if(p.receive!=='granted'){pushStarted=false;return}
+    await P.removeAllListeners().catch(()=>{});
+    P.addListener('registration',async t=>{const tok=t&&t.value;if(!tok||!USER)return;const ro=ROLE(),ref=FS.collection(C('rph')).doc('pt_'+USER.uid+'_'+tokHash(tok));
+      try{await ref.set({kind:'push',uid:USER.uid,tok,role:ro,cid:ro==='contractor'?myCo():'',t:Date.now()});PUSH_OK=true}catch(e){try{PUSH_OK=(await ref.get()).exists}catch(e2){}}});
+    P.addListener('pushNotificationActionPerformed',a=>{const d=(a&&a.notification&&a.notification.data)||{};if(d.kind==='users'&&isAdmin()){usersPanel();return}if(d.code&&D&&D.villas&&D.villas[d.code]){openVilla(d.code);return}if(d.rep)openFromNotif(d)});
+    await P.register()}catch(e){pushStarted=false}}
+if(typeof TEST!=='undefined'&&TEST)window.__push={pushInit:()=>pushInit(),get ok(){return PUSH_OK}};
+async function notifPerm(){const L=LN();if(!L){try{if(!NATIVE_APP&&'Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}return}if(notifReady)return;try{let p=await L.checkPermissions();if(p.display!=='granted')p=await L.requestPermissions();notifReady=p.display==='granted';if(notifReady)chanInit();
   L.addListener('localNotificationActionPerformed',a=>{const c=a.notification&&a.notification.extra&&a.notification.extra.code;if(c==='__USERS__'&&isAdmin()){usersPanel();return}const ex=a.notification&&a.notification.extra;if(ex&&ex.rep){openFromNotif(ex);return}if(c&&D&&D.villas[c])openVilla(c)})}catch(e){}}
 function villaNo(code){return String(code).split('-')[1]||code}
 function modelOf(code){const v=(typeof D!=='undefined'&&D&&D.villas&&D.villas[code])||{};return v.model||String(code).split('-')[0]}
@@ -563,7 +577,7 @@ function startAct(){if(unsubA||!FS)return;notifPerm();$('#actB').style.display='
     if(first){first=false;if(unseen.length)setTimeout(()=>toast(`🔔 ${unseen.length} تحديثات من الفريق أثناء غيابك — اضغط 🔔`,4500),3200);return}
     for(const a of fresh){if(a.t<since)continue;toast('🔔 '+a.by+': '+a.txt,4500);
       try{if(!LN()&&'Notification' in window&&Notification.permission==='granted'&&document.hidden){const n=new Notification(a.by+' — Dhahiat Sumou',{body:a.txt,icon:'img/icon-192.png'});n.onclick=()=>{window.focus();if(D.villas[a.code])openVilla(a.code)}}}catch(e){}
-      const L=LN();if(L&&notifReady)L.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title:a.by+' — Dhahiat Sumou',body:a.txt,extra:{code:a.code},smallIcon:'ic_stat_notify'}]}).catch(()=>{})}
+      const L=LN();if(L&&notifReady&&!PUSH_OK)L.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title:a.by+' — Dhahiat Sumou',body:a.txt,extra:{code:a.code},smallIcon:'ic_stat_notify',channelId:'taam_alerts'}]}).catch(()=>{})}
   },()=>{})}
 function actPanel(){const mine=USER&&USER.uid;const seen=+(lsGet('snag5_actseen')||0);
   dlg(`<h3>آخر تحديثات الفريق</h3>`+(ACT.length?ACT.map(a=>`<div class="act ${a.uid!==mine&&a.t>seen?'new':''}" data-c="${esc(a.code)}"><div class="av">${esc((a.by||'?').trim()[0]||'?')}</div><div><p><b>${esc(a.by||'')}</b> ${esc(a.txt||'')}</p><small>${esc(new Date(a.t).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}))}</small></div></div>`).join(''):'<p class="q">لا توجد تحديثات حتى الآن.</p>')+
@@ -744,13 +758,13 @@ function afterProfile(){if(!USER)return;ME=(PROFILE&&PROFILE.name)||USER.email.s
     const wasLocked=$('#auth').classList.contains('on');hideAuth();
     if(ROLE()==='contractor'){startRepBase();scheduleReminders();startProg();lateAlert()}else{startSync();startAct();startReq();startRepBase();startTeamWatch();startProg();scheduleMorning();startPay()}
     if(!navDone){navDone=true;if(!(cur&&$('#vVilla').classList.contains('on')))nav(ROLE()==='contractor'?'rep':'home')}
-    accountChecks();if(wasLocked)toast(greet(),3500)}
+    accountChecks();if(!TEST)setTimeout(pushInit,1500);if(wasLocked)toast(greet(),3500)}
   else{stopSync();showAuth(PROFILE&&PROFILE.disabled?'disabled':'pending')}}
 function startFirebase(){
   firebase.initializeApp(CFG);FS=firebase.firestore();try{FS.enablePersistence({synchronizeTabs:false}).catch(()=>{})}catch(e){}
   AUTH=firebase.auth();AUTH.languageCode='ar';showAuth('loading');let first=true;
   AUTH.onAuthStateChanged(u=>{USER=u;ADMIN_UID=null;if(unsubU){unsubU();unsubU=null}
-    if(!u){PROFILE=null;ME='';emailAsked=false;$('#userB').style.display='none';stopSync();showAuth('login');first=false;return}
+    if(!u){PROFILE=null;ME='';pushStarted=false;PUSH_OK=false;emailAsked=false;$('#userB').style.display='none';stopSync();showAuth('login');first=false;return}
     if(first&&lsGet('snag5_bio')==='1'&&BIO())lockPending=true;first=false;
     FS.collection('admins').doc(u.uid).get().then(d=>{if(d.exists&&USER&&USER.uid===u.uid){ADMIN_UID=u.uid;afterProfile()}}).catch(()=>{});
     unsubU=FS.collection('users').doc(u.uid).onSnapshot(s=>{PROFILE=s.exists?s.data():null;afterProfile()},e=>{PROFILE=null;afterProfile()})});
@@ -1419,13 +1433,13 @@ function stopRep(){[unsubCo,unsubW,unsubRep,unsubToday].forEach(u=>u&&u());unsub
 
 /* ---------- notifications ---------- */
 function notify(title,body,extra){toast(body,6000);
-  try{const L=LN();if(L&&notifReady){L.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title,body,extra:extra||{},smallIcon:'ic_stat_notify'}]}).catch(()=>{});return}
+  try{const L=LN();if(L&&notifReady){L.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title,body,extra:extra||{},smallIcon:'ic_stat_notify',channelId:'taam_alerts'}]}).catch(()=>{});return}
     if(!NATIVE_APP&&'Notification' in window&&Notification.permission==='granted'&&document.hidden){const n=new Notification(title,{body,icon:'img/icon-192.png'});n.onclick=()=>{window.focus();if(extra&&extra.rep)openFromNotif(extra)}}}catch(e){}}
 function openFromNotif(x){if(x.rep==='pweek'){progWeekly();return}if(x.rep==='pmon'){progMonthAsk(addD(todayS(),-1).slice(0,7));return}if(x.rep==='wx'){wxPanel();return}if(x.rep==='sug'){sugPanel();return}if(x.rep==='sum'){morningSummary();return}if(x.rep==='pay'){payPanel();return}if(x.rep==='late'){progLate=true;nav('prog');return}nav('rep');if(x.rep==='week')weeklyPanel();else if(x.rep==='month')monthlyPanel()}
 function startTeamWatch(){if(unsubToday||!FS||!isTeam())return;let first=true;const seen=new Set();
   unsubToday=repCol().where('date','==',todayS()).onSnapshot(s=>{const now=Date.now();
     s.docs.forEach(d=>{const r=d.data();if(r.status!=='sent')return;if(seen.has(d.id))return;seen.add(d.id);if(first)return;
-      const t=repTot(r);notify('تقرير مقاول — Dhahiat Sumou',`أرسلت ${coName(r.cid)} تقرير اليوم: ${t.v} فيلا – ${t.w} عامل${r.late?' (متأخر ⏰)':''}`,{rep:'day'});
+      const t=repTot(r);(PUSH_OK?(a,b)=>toast(b,6000):notify)('تقرير مقاول — Dhahiat Sumou',`أرسلت ${coName(r.cid)} تقرير اليوم: ${t.v} فيلا – ${t.w} عامل${r.late?' (متأخر ⏰)':''}`,{rep:'day'});
       const d0=parseD(r.date);d0.setHours(WEEKLY_H,0,0,0);if(isAdmin()&&parseD(r.date).getDay()===4&&r.sentAt>d0.getTime())notify('تحديث التقرير الأسبوعي',`ورد تقرير متأخر من ${coName(r.cid)} وأُضيف إلى التقرير الأسبوعي.`,{rep:'week'});
       if(isAdmin()&&r.date===monthEnd(r.date)&&r.sentAt>d0.getTime())notify('تحديث التقرير الشهري',`ورد تقرير متأخر من ${coName(r.cid)} وأُضيف إلى التقرير الشهري.`,{rep:'month'})});
     first=false},()=>{})}
@@ -1444,7 +1458,7 @@ async function scheduleReminders(){const L=LN();if(!L||ROLE()!=='contractor')ret
   try{await L.cancel({notifications:[0,1,2,3,4,5,6,7].map(k=>({id:7700+k}))})}catch(e){}
   const t=todayS(),mine=REPS[repId(t,myCo())],sent=mine&&mine.status==='sent';const list=[];
   for(let k=0;k<8;k++){const ds=addD(t,k);const d=parseD(ds);if(d.getDay()===5)continue;if(k===0&&sent)continue;d.setHours(REMIND,0,0,0);if(d.getTime()<=Date.now())continue;
-    list.push({id:7700+k,title:'تذكير — تقرير اليوم',body:'تبقّت ساعة على الموعد النهائي لإرسال تقرير اليوم (10:00 صباحاً).',schedule:{at:d},extra:{rep:'day'},smallIcon:'ic_stat_notify'})}
+    list.push({id:7700+k,title:'تذكير — تقرير اليوم',body:'تبقّت ساعة على الموعد النهائي لإرسال تقرير اليوم (10:00 صباحاً).',schedule:{at:d},extra:{rep:'day'},smallIcon:'ic_stat_notify',channelId:'taam_alerts'})}
   try{if(list.length)await L.schedule({notifications:list})}catch(e){}}
 
 /* ---------- block plan for reports ---------- */
@@ -2774,7 +2788,7 @@ async function morningSummary(day){day=day||addD(todayS(),-1);dlg(`<h3>☀️ م
   $('#smX').onclick=close;$('#smP').onclick=()=>morningSummary(addD(day,-1));if($('#smN'))$('#smN').onclick=()=>morningSummary(addD(day,1))}
 async function scheduleMorning(){const L=LN();if(!L||!isTeam())return;await notifPerm();if(!notifReady)return;
   try{await L.cancel({notifications:[{id:7801}]})}catch(e){}
-  try{await L.schedule({notifications:[{id:7801,title:'☀️ صباح الخير — ملخص الأمس',body:'ملخص الموقف التنفيذي وتقارير المقاولين لأمس جاهز. اضغط للعرض.',schedule:{on:{hour:8,minute:0},allowWhileIdle:true},extra:{rep:'sum'},smallIcon:'ic_stat_notify'}]})}catch(e){}}
+  try{await L.schedule({notifications:[{id:7801,title:'☀️ صباح الخير — ملخص الأمس',body:'ملخص الموقف التنفيذي وتقارير المقاولين لأمس جاهز. اضغط للعرض.',schedule:{on:{hour:8,minute:0},allowWhileIdle:true},extra:{rep:'sum'},smallIcon:'ic_stat_notify',channelId:'taam_alerts'}]})}catch(e){}}
 
 /* ---------- admin dashboard on the home screen ---------- */
 async function renderDash(){const el=$('#hDash');if(!el)return;if(!isAdmin()||!ROOF){el.innerHTML='';return}

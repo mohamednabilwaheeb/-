@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "547526766334",
+    "project_id": "dhahiat-sumou-mecca-taam",
+    "storage_bucket": "dhahiat-sumou-mecca-taam.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:547526766334:android:b678bb6e8decef900fbfaf",
+        "android_client_info": {
+          "package_name": "com.taam.snagblock5"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCtxE4-GqQ3bVgCm-Q8KYtS8H4TFOJ5kiA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:547526766334:android:57e6f2ad277479af0fbfaf",
+        "android_client_info": {
+          "package_name": "com.taam.snagblock5.test"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCtxE4-GqQ3bVgCm-Q8KYtS8H4TFOJ5kiA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
