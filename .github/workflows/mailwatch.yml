@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tools/mailwatch.js', 'tools/mail.js', '.github/workflows/mailwatch.yml']
+    paths: ['tools/mailwatch.js', 'tools/mail.js', 'tools/push.js', '.github/workflows/mailwatch.yml']
 concurrency:
   group: mailwatch
   cancel-in-progress: false
@@ -20,12 +20,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Listen for new account e-mails
+      - name: Listen for new account e-mails and push notifications
         env:
           FB_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           WATCH_MIN: '335'
         run: |
-          mkdir -p /tmp/mw && cp tools/mail.js tools/mailwatch.js tools/logo.png /tmp/mw/ && cd /tmp/mw
+          mkdir -p /tmp/mw && cp tools/mail.js tools/mailwatch.js tools/push.js tools/logo.png /tmp/mw/ && cd /tmp/mw
           npm init -y >/dev/null && npm i --no-audit --no-fund firebase-admin@12 nodemailer@6 exceljs@4 >/dev/null
           node mailwatch.js

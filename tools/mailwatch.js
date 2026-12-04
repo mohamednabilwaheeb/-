@@ -4,6 +4,7 @@ const admin = require('firebase-admin');
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FB_SA)) });
 const db = admin.firestore(), auth = admin.auth();
 const mail = require('./mail.js');
+try { require('./push.js')(admin, db); } catch (e) { console.log('push init', e.message); }
 const END = Date.now() + (+process.env.WATCH_MIN || 335) * 6e4;
 let busy = false, again = false;
 async function run() {

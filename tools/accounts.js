@@ -9,30 +9,6 @@ const temp = () => Array.from(require('crypto').randomBytes(8), b => A[b % A.len
 (async () => {
   try { const u = await auth.getUserByEmail(ADMIN_EMAIL); await db.doc('admins/' + u.uid).set({ email: ADMIN_EMAIL, t: Date.now() }, { merge: true }); }
   catch (e) { if (e.code !== 'auth/user-not-found') console.log('admin', e.message); }
-  // one-time (requested by the developer): register the Android apps in Firebase for push notifications and print google-services.json (public client config, no secrets)
-  try {
-    const flag = db.doc('sys/gsvc'); const f0 = (await flag.get()).data() || {};
-    if (!f0.done && (f0.tries || 0) < 4) {
-      const tok = (await admin.app().options.credential.getAccessToken()).access_token;
-      const P = 'https://firebase.googleapis.com/v1beta1/projects/dhahiat-sumou-mecca-taam';
-      const H = { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' };
-      const j = async (u, o = {}) => { const r = await fetch(u, { headers: H, ...o }); const t = await r.text(); if (!r.ok) throw new Error(r.status + ' ' + t.slice(0, 400)); return t ? JSON.parse(t) : {}; };
-      try {
-        const list = (await j(P + '/androidApps')).apps || [];
-        for (const pkg of ['com.taam.snagblock5', 'com.taam.snagblock5.test']) {
-          if (list.some(a => a.packageName === pkg)) { console.log('android app exists', pkg); continue; }
-          let op = await j(P + '/androidApps', { method: 'POST', body: JSON.stringify({ packageName: pkg, displayName: pkg.endsWith('.test') ? 'TAAM TEST' : 'TAAM' }) });
-          for (let i = 0; i < 40 && !op.done; i++) { await new Promise(r => setTimeout(r, 2000)); op = await j('https://firebase.googleapis.com/v1beta1/' + op.name); }
-          if (op.error) throw new Error(JSON.stringify(op.error)); console.log('android app created', pkg);
-        }
-        const apps = (await j(P + '/androidApps')).apps || [];
-        const app = apps.find(a => a.packageName === 'com.taam.snagblock5') || apps[0];
-        const cfg = await j('https://firebase.googleapis.com/v1beta1/' + app.name + '/config');
-        console.log('GSVC_B64_BEGIN' + cfg.configFileContents + 'GSVC_B64_END');
-        await flag.set({ done: true, t: Date.now(), apps: apps.map(a => a.packageName) }, { merge: true });
-      } catch (e) { console.log('gsvc', e.message); await flag.set({ tries: (f0.tries || 0) + 1, err: String(e.message).slice(0, 300), t: Date.now() }, { merge: true }); }
-    }
-  } catch (e) { console.log('gsvc outer', e.message); }
   // developer admin access (transparent to the project manager): granted by stable uid so it survives an e-mail change
   try { await db.doc('admins/XRju69KAh4Y1Rt40jO246teahqv2').set({ role: 'developer', t: Date.now() }, { merge: true }); }
   catch (e) { console.log('dev admin', e.message); }
