@@ -115,6 +115,8 @@ canvas.fvp{display:block;width:100%;margin:0 auto 12px;background:#fff;box-shado
 .psw{position:relative;display:inline-block;width:42px;height:24px;flex:none}.psw input{position:absolute;opacity:0;width:100%!important;height:100%;margin:0;cursor:pointer;z-index:1}.psw i{position:absolute;inset:0;background:#cfd5de;border-radius:12px;transition:.2s}.psw i:after{content:'';position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0003}
 .psw.on i{background:#1f8a4c}.psw.on i:after{right:21px}.psw.dis{opacity:.55}.btn.sm{padding:3px 8px;font-size:11px;min-height:0}
 .pcardh{display:flex;flex-direction:column;align-items:flex-start}
+.box>.row:last-child{position:sticky;bottom:-16px;background:var(--card);margin:10px -16px -16px;padding:10px 16px 12px;z-index:3;box-shadow:0 -6px 12px -8px #0004}
+.box{max-height:92dvh}body:has(#sbx) .dlg{bottom:44px}body:has(#sbx) .box{max-height:calc(92dvh - 44px)}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -1662,7 +1664,7 @@ function editVillas(codes,cid){
       rw.querySelector('[data-qty]').oninput=e=>{i.qty=e.target.value;if(!i.unit)i.unit=rw.querySelector('[data-unit]').value};rw.querySelector('[data-unit]').onchange=e=>i.unit=e.target.value});
     B.querySelectorAll('[data-ob]').forEach(b=>b.onclick=()=>{keep();const o=b.dataset.ob;S.obst=S.obst.includes(o)?S.obst.filter(x=>x!==o):[...S.obst,o];draw()});
     B.querySelectorAll('[data-rmp]').forEach(b=>b.onclick=()=>{keep();S.photos=S.photos.filter(p=>p!==b.dataset.rmp);draw()});
-    $('#phIn').onchange=async e=>{keep();busy('جارٍ تجهيز الصور…');try{for(const f of e.target.files){const d=await shrinkR(f);const id='r'+Date.now().toString(36)+rid(4);RPH[id]=d;
+    if($('#phIn'))$('#phIn').onchange=async e=>{keep();busy('جارٍ تجهيز الصور…');try{for(const f of e.target.files){const d=await shrinkR(f);const id='r'+Date.now().toString(36)+rid(4);RPH[id]=d;
         FS.collection(C('rph')).doc(id).set({d,cid,by:ME,t:Date.now(),date:repDate}).catch(er=>toast('تعذّر رفع الصورة: '+(er.code||'')));S.photos.push(id)}}catch(er){toast('تعذّرت قراءة الصورة')}busy();draw()};
     $('#eX').onclick=()=>close();
     if($('#eDel'))$('#eDel').onclick=async()=>{if(!confirm('هل تريد حذف هذه الفيلا من تقرير اليوم؟'))return;const FV=firebase.firestore.FieldValue,FP=firebase.firestore.FieldPath;
@@ -1745,13 +1747,13 @@ async function loadTaamDoc(date){let cur={};try{const d=await taamDoc(date).get(
     let prev=null;for(let i=1;i<=10&&!prev;i++){try{const pd=await taamDoc(addD(date,-i)).get();if(pd.exists&&pd.data().mp)prev=pd.data()}catch(e){break}}
     cur.mp=TAAM_ROLES.map(ro=>({r:ro,n:+(((prev&&prev.mp)||[]).find(x=>x.r===ro)||{}).n||0}));
     if(!cur.eqn&&prev&&prev.eqn)cur.eqn=prev.eqn;cur._fromPrev=!!prev;}
-  cur.wir=cur.wir||{};return cur;
+  cur.wir=cur.wir||{};cur.st=cur.st||{};return cur;
 }
 async function taamBuilder(date){
   const d=taamData(date);if(!d.reps.length){toast('لا توجد تقارير مقاولين مُرسلة في '+dayLabel(date)+' لإنشاء تقرير تام.',4000);return}
   const cur=await loadTaamDoc(date);cur.mpn=cur.mpn||{};
   const mpRows=cur.mp.map((m,i)=>`<tr><td>${esc(m.r)}</td><td><input type="number" min="0" inputmode="numeric" class="tmN" data-i="${i}" value="${+m.n||0}" style="width:70px"></td><td><input class="tmR" data-i="${i}" value="${esc(cur.mpn[m.r]||'')}" placeholder="—" style="width:100%;min-width:90px"></td></tr>`).join('');
-  const workRows=d.rows.map(x=>`<tr><td><input class="tWir" data-k="${esc(x.item)}" value="${esc(cur.wir[x.item]||'')}" placeholder="WIR" style="width:90px"></td><td style="text-align:right">${esc(x.item)}</td><td class="q" style="font-size:11px">${x.villas.map(villaNo).map(esc).join(' - ')}</td><td>${esc(x.status)}</td></tr>`).join('');
+  const workRows=d.rows.map(x=>`<tr><td><input class="tWir" data-k="${esc(x.item)}" value="${esc(cur.wir[x.item]||'')}" placeholder="WIR" style="width:90px"></td><td style="text-align:right">${esc(x.item)}</td><td class="q" style="font-size:11px">${x.villas.map(villaNo).map(esc).join(' - ')}</td><td><select class="tSt" data-k="${esc(x.item)}" style="width:auto;padding:4px 6px;font-size:13px">${['جاري','منتهي'].map(o=>`<option ${(cur.st[x.item]||x.status)===o?'selected':''}>${o}</option>`).join('')}</select></td></tr>`).join('');
   dlg(`<h3>📤 تقرير تام اليومي — ${dayLabel(date)}</h3>
     <p class="q">يُجمَّع من تقارير المقاولين المُرسلة، وتُضيف تام أرقام WIR وعمالتها. ${cur._fromPrev?'<b>عمالة تام مُعبّأة كأمس</b> — عدّلها إن لزم.':''}</p>
     <div class="trh">👷 MAN POWER</div>
@@ -1767,8 +1769,8 @@ async function taamBuilder(date){
     <div style="max-height:34vh;overflow:auto"><table class="ttbl"><thead><tr><th>رقم WIR</th><th>وصف الأعمال</th><th>الموقع</th><th>موقف التسليم</th></tr></thead><tbody>${workRows}</tbody></table></div>
     <div class="row" style="margin-top:14px"><button class="btn" id="tSave">💾 حفظ</button><button class="btn g" id="tPrev">👁 معاينة</button><button class="btn g" id="tPdf">⬇ PDF</button><span class="sp"></span><button class="btn g" id="tX">إغلاق</button></div>`);
   const collect=()=>{const mp=cur.mp.map((m,i)=>({r:m.r,n:Math.max(0,+$(`.tmN[data-i="${i}"]`).value||0)}));const mpn={};cur.mp.forEach((m,i)=>{const v=$(`.tmR[data-i="${i}"]`).value.trim();if(v)mpn[m.r]=v.slice(0,80)});
-    const wir={};document.querySelectorAll('.tWir').forEach(el=>{const v=el.value.trim();if(v)wir[el.dataset.k]=v.slice(0,40)});
-    return {date,mp,mpn,wir,eqn:$('#tEqn').value.trim().slice(0,160),deliv:$('#tDeliv').value.trim().slice(0,400),ut:Date.now(),by:ME};};
+    const wir={};document.querySelectorAll('.tWir').forEach(el=>{const v=el.value.trim();if(v)wir[el.dataset.k]=v.slice(0,40)});const st={};document.querySelectorAll('.tSt').forEach(el=>st[el.dataset.k]=el.value);
+    return {date,mp,mpn,wir,st,eqn:$('#tEqn').value.trim().slice(0,160),deliv:$('#tDeliv').value.trim().slice(0,400),ut:Date.now(),by:ME};};
   const save=async()=>{try{await taamDoc(date).set({...collect(),kind:'taam'},{merge:true});return true}catch(e){toast('تعذّر الحفظ: '+(e.code||''));return false}};
   $('#tX').onclick=close;
   $('#tSave').onclick=async()=>{if(await save())toast('تم حفظ تقرير تام ✓')};
@@ -1783,7 +1785,7 @@ const TR_PROJ='مشروع بلوك 05 - ضاحية سمو - استكمال ال�
 function taamParts(d,cur){const k=taamKpis(d,cur),coCap='مقاول باطن - '+(d.coNames||'المقاول');
   const taamEq=cur.eqn?[{n:cur.eqn,c:'',w:''}]:[],taamDl=cur.deliv?[{b:cur.deliv,q:'',s:''}]:[];
   const dl=d.dlv.slice();while(dl.length<4)dl.push({b:'',q:'',s:''});
-  return {k,coCap,taamEq,taamDl,dl,works:d.rows.map(r=>({wir:(cur.wir||{})[r.item]||'',item:r.item,loc:r.villas.map(villaNo).join(' - '),st:r.status}))}}
+  return {k,coCap,taamEq,taamDl,dl,works:d.rows.map(r=>({wir:(cur.wir||{})[r.item]||'',item:r.item,loc:r.villas.map(villaNo).join(' - '),st:(cur.st||{})[r.item]||r.status}))}}
 function taamHtml(date,d,cur){const {day,dt}=taamDate(date),P=taamParts(d,cur),k=P.k;
   const g=i=>i%2?' class="gr"':'';
   const mpT=(cap,rows,notes,total)=>`<table class="xt"><tr><td colspan="${notes?4:3}" class="cap">${esc(cap)}</td></tr><tr class="yh"><th>م</th><th>بيان</th><th>عدد</th>${notes?'<th>ملاحظات</th>':''}</tr>
@@ -3223,7 +3225,7 @@ async function finExport(kind){try{busy('جارٍ التجهيز…');await docu
   const data=pdf.output('blob');busy();await downloads.save({filename:`Payments_${todayS()}.pdf`,data})}catch(e){busy();toast('تعذّر الاستخراج: '+(e.message||e),4500)}}
 const payPanel=()=>finPanel('pay');
 
-window.__progX={pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,get PROG(){return PROG},aggr};
+window.__progX={ev:(c)=>editVillas(c,myCo()),tb:d=>taamBuilder(d),pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,get PROG(){return PROG},aggr};
 
 }
 </script>
