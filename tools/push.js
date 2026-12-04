@@ -50,7 +50,8 @@ module.exports = function startPush(admin, db) {
     })), e => console.log('push act listen', e.message));
   }
   db.collection('users').where('approved', '==', false).onSnapshot(s => s.docChanges().forEach(safe(async ch => {
-    if (ch.type !== 'added') return; const u = ch.doc.data(); if (u.disabled || Date.now() - (u.t || 0) > 2 * 864e5) return;
+    if (ch.type !== 'added') return; const u = ch.doc.data(); if (u.disabled || u.blockedName || Date.now() - (u.t || 0) > 2 * 864e5) return;
+    if (/(^|[^\u0600-\u06FF])عم+ا+ر(?=$|[^\u0600-\u06FF])|(^|[^a-z])a+m+a+r(?=$|[^a-z])/.test(String((u.name || '') + ' ' + (u.username || '')).replace(/[\u064B-\u0652\u0640]/g, '').toLowerCase())) return;
     if (!(await once('user_' + ch.doc.id))) return;
     await send('', 'admin', '👥 طلب حساب جديد', `${u.name || 'مستخدم'} يطلب الانضمام${u.role === 'contractor' ? ' (مقاول)' : ''} — بانتظار الاعتماد.`, { kind: 'users' });
   })), e => console.log('push users listen', e.message));

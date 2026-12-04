@@ -693,8 +693,10 @@ async function doLogin(){const u=$('#aU').value.trim(),p=$('#aP').value;if(!u||!
   const rem=$('#aRem').checked;lsSet('snag5_rem',rem?'1':'0');$('#aGo').disabled=true;
   try{try{await AUTH.setPersistence(rem?P_LOCAL():P_SESSION())}catch(e){}await signInId(u,p);lsSet('snag5_lastid',u);offerBio(u,p)}
   catch(e){$('#aE').textContent=authErr(e);$('#aGo').disabled=false}}
+function isAmmar(x){const t=String(x||'').replace(/[ً-ْـ]/g,'').toLowerCase();return /(^|[^؀-ۿ])عم+ا+ر(?=$|[^؀-ۿ])/.test(t)||/(^|[^a-z])a+m+a+r(?=$|[^a-z])/.test(t)}
 async function doRegister(){const n=$('#rN').value.trim(),m=$('#rM').value.trim().toLowerCase(),u=$('#rU').value.trim().toLowerCase(),p=$('#rP').value,p2=$('#rP2').value;const E=$('#aE');
   if(n.length<3){E.textContent='يُرجى إدخال الاسم الكامل.';return}
+  if(isAmmar(n)||isAmmar(u)||isAmmar(m.split('@')[0])){E.textContent='لا يمكن إنشاء حساب بهذا الاسم. يُرجى التواصل مع إدارة المشروع.';return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)||legacyMail(m)){E.textContent='يُرجى إدخال بريد إلكتروني صحيح.';return}
   if(!/^[a-z0-9._-]{3,24}$/.test(u)){E.textContent='اسم المستخدم: أحرف إنجليزية صغيرة وأرقام فقط، من 3 إلى 24 حرفاً.';return}
   if(p.length<6){E.textContent='يجب ألا تقل كلمة المرور عن 6 أحرف.';return}if(p!==p2){E.textContent='كلمتا المرور غير متطابقتين.';return}

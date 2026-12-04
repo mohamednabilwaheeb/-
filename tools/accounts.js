@@ -9,6 +9,19 @@ const temp = () => Array.from(require('crypto').randomBytes(8), b => A[b % A.len
 (async () => {
   try { const u = await auth.getUserByEmail(ADMIN_EMAIL); await db.doc('admins/' + u.uid).set({ email: ADMIN_EMAIL, t: Date.now() }, { merge: true }); }
   catch (e) { if (e.code !== 'auth/user-not-found') console.log('admin', e.message); }
+  // block any NEW account named «عمار» (requested by the developer). The approved Ammar account(s) found on the first run stay allowed.
+  try {
+    const isAmmar = x => { const t = String(x || '').replace(/[ً-ْـ]/g, '').toLowerCase(); return /(^|[^؀-ۿ])عم+ا+ر(?=$|[^؀-ۿ])/.test(t) || /(^|[^a-z])a+m+a+r(?=$|[^a-z])/.test(t); };
+    const ref = db.doc('sys/ammar'); let cfg = (await ref.get()).data();
+    const hits = (await db.collection('users').get()).docs.filter(d => { const u = d.data(); return isAmmar(u.name) || isAmmar(u.username) || isAmmar(String(u.email || '').split('@')[0]); });
+    if (!cfg) { cfg = { allow: hits.filter(d => d.data().approved && !d.data().disabled).map(d => d.id), t: Date.now() }; await ref.set(cfg); console.log('ammar: allowed existing', cfg.allow.length, 'of', hits.length); }
+    for (const d of hits) {
+      if (cfg.allow.includes(d.id) || d.data().blockedName) continue;
+      await d.ref.set({ approved: false, disabled: true, blockedName: true }, { merge: true });
+      try { await auth.updateUser(d.id, { disabled: true }); } catch (e) { console.log('ammar auth', e.message); }
+      console.log('ammar: blocked new account', d.id);
+    }
+  } catch (e) { console.log('ammar', e.message); }
   // developer admin access (transparent to the project manager): granted by stable uid so it survives an e-mail change
   try { await db.doc('admins/XRju69KAh4Y1Rt40jO246teahqv2').set({ role: 'developer', t: Date.now() }, { merge: true }); }
   catch (e) { console.log('dev admin', e.message); }
