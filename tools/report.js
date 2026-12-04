@@ -40,6 +40,7 @@ function model(prog, cfg, ROOF, SCHED) {
   const vStage = r => { for (let i = 0; i < PSTG.length; i++) if (sPct(r, PSTG[i]) < 99.95) return i; return PSTG.length; };
   const vFlag = r => 0;
   const vWin = (c, i) => { if (!SCHED) return null; const z = SCHED.villa[c]; if (!z) return null; const acts = SCHED.zones[z]; const a = acts.find(x => x[1].includes(i)); if (a) return [a[2], a[3]];
+    if (i === 1) { const n = acts.find(x => x[1].includes(2)); if (n) return [n[2], n[3]]; }
     const first = Math.min(...acts.flatMap(x => x[1])); if (i < first) return [SCHED.data, SCHED.data]; return null; };
   const vPlan = (c, day) => { if (!SCHED || !SCHED.villa[c]) return 100; const t = dN(day); let S = 0, T = 0;
     PSTG.forEach((s, i) => { const w = +W[s.k] || 0; T += w; const win = vWin(c, i); if (!win) { S += w; return; } const a = dN(win[0]), b = dN(win[1]); S += w * Math.max(0, Math.min(1, (t - a + 1) / (b - a + 1))); }); return T ? S / T * 100 : 0; };

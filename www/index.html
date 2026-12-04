@@ -2399,6 +2399,7 @@ async function loadRoof(){if(!ROOF){try{ROOF=await (await fetch('data/roof.json'
 /* time schedule (Primavera, data date 01-Dec-26): each villa follows the activities of its zone */
 const dN=s=>Math.round(parseD(s).getTime()/864e5);
 function vWin(c,i){if(!SCHED)return null;const z=SCHED.villa[c];if(!z)return null;const acts=SCHED.zones[z];const a=acts.find(x=>x[1].includes(i));if(a)return [a[2],a[3],a[0]];
+  if(i===1){const n=acts.find(x=>x[1].includes(2));if(n)return [n[2],n[3],n[0]]}
   const first=Math.min(...acts.flatMap(x=>x[1]));if(i<first)return [SCHED.data,SCHED.data,'منتهية حسب الجدول الزمني',1];return null}
 function zoneSchedHtml(zk,k){if(!SCHED||!SCHED.zones[zk])return '';const acts=SCHED.zones[zk],t=refD(),first=Math.min(...acts.flatMap(x=>x[1]));
   const done=PSTG.slice(0,first).map(s=>s.t);const st=Math.min(...acts.map(a=>a[2])),en=acts.reduce((m,a)=>a[3]>m?a[3]:m,'');
