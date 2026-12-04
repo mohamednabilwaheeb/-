@@ -116,7 +116,10 @@ canvas.fvp{display:block;width:100%;margin:0 auto 12px;background:#fff;box-shado
 .psw.on i{background:#1f8a4c}.psw.on i:after{right:21px}.psw.dis{opacity:.55}.btn.sm{padding:3px 8px;font-size:11px;min-height:0}
 .pcardh{display:flex;flex-direction:column;align-items:flex-start}
 .box>.row:last-child{position:sticky;bottom:-16px;background:var(--card);margin:10px -16px -16px;padding:10px 16px 12px;z-index:3;box-shadow:0 -6px 12px -8px #0004}
-.box{max-height:92dvh}body:has(#sbx) .dlg{bottom:var(--sbxh,44px)}body:has(#sbx) .box{max-height:calc(92dvh - var(--sbxh,44px))}
+.box{max-height:92dvh}body:has(#sbx) .dlg{bottom:var(--sbxh,44px)}body:has(#sbx) #wel{bottom:var(--sbxh,44px)}#sbx{overflow-x:auto;white-space:nowrap;scrollbar-width:none}#sbx button{white-space:nowrap;flex:none}#sbx b{flex:none}body:has(#sbx) .box{max-height:calc(92dvh - var(--sbxh,44px))}
+.r2d{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)}.r2d summary{font-weight:700;cursor:pointer;color:var(--ink)}
+.r2a{border-top:1px dashed var(--line);padding:8px 0}.r2g{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.r2g label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:2px}.r2g input{width:100%;padding:6px 8px;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.tpg2{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:14px}.tpg2 img{width:min(820px,100%);box-shadow:0 2px 12px #0005;background:#fff}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -1720,8 +1723,8 @@ const TRADES=['صنايعي لياسة','صنايعي عزل','صنايعي سي
 function tradeOf(item){const t=String(item||'');if(/كهرب|ميكانيك|تكييف|مواسير|الكترو/.test(t))return 'الكتروميكانيكل';if(/بلاط|سيراميك|وزر|رخام/.test(t))return 'صنايعي سيراميك';
   if(/عزل|رغوي|غمر|فوم|بيتومين|بولي|ممبرين|مميرين/.test(t))return 'صنايعي عزل';if(/لياس|ميول|أوتار|اوتار/.test(t))return 'صنايعي لياسة';return 'عمال'}
 function tradesOf(reps){const tr={};reps.forEach(r=>{for(const e of Object.values(r.villas||{}))for(const[n,it] of Object.entries(e.items||{})){const w=+it.w||0;if(w){const k=tradeOf(n);tr[k]=(tr[k]||0)+w}}});return TRADES.filter(k=>tr[k]).map(k=>({r:k,n:tr[k]}))}
-function taamData(date){
-  const reps=Object.values(REPS).filter(r=>r.date===date&&r.status==='sent'&&r.villas&&Object.keys(r.villas).length);
+function taamData(date,only){
+  const reps=only||Object.values(REPS).filter(r=>r.date===date&&r.status==='sent'&&r.villas&&Object.keys(r.villas).length);
   const perItem={};let coW=0,eq=0;const eqn=[],deliv=[],codes=new Set(),stf={},stN=[],eqm={},eqw={},dlv=[];
   reps.forEach(r=>{eq+=(+r.eq||0);if(r.eqn)eqn.push(r.eqn);if(r.deliv)deliv.push(r.deliv);(r.staff||[]).forEach(x=>{if(+x.n>0)stf[x.r]=(stf[x.r]||0)+(+x.n)});if(r.staffN)stN.push(r.staffN);
     if(r.eqt&&r.eqt.length)r.eqt.forEach(e=>{eqm[e.n]=(eqm[e.n]||0)+(+e.c||0);if(e.w)(eqw[e.n]=eqw[e.n]||[]).push(e.w)});
@@ -1747,7 +1750,7 @@ async function loadTaamDoc(date){let cur={};try{const d=await taamDoc(date).get(
     let prev=null;for(let i=1;i<=10&&!prev;i++){try{const pd=await taamDoc(addD(date,-i)).get();if(pd.exists&&pd.data().mp)prev=pd.data()}catch(e){break}}
     cur.mp=TAAM_ROLES.map(ro=>({r:ro,n:+(((prev&&prev.mp)||[]).find(x=>x.r===ro)||{}).n||0}));
     if(!cur.eqn&&prev&&prev.eqn)cur.eqn=prev.eqn;cur._fromPrev=!!prev;}
-  cur.wir=cur.wir||{};cur.st=cur.st||{};return cur;
+  cur.wir=cur.wir||{};cur.st=cur.st||{};cur.act=cur.act||{};cur.ph=cur.ph||[];return cur;
 }
 async function taamBuilder(date){
   const d=taamData(date);if(!d.reps.length){toast('لا توجد تقارير مقاولين مُرسلة في '+dayLabel(date)+' لإنشاء تقرير تام.',4000);return}
@@ -1767,15 +1770,35 @@ async function taamBuilder(date){
     <label class="tlbl">توريدات تام (اختياري)</label><textarea id="tDeliv" placeholder="مثال: استلام دفعة بلاط">${esc(cur.deliv||'')}</textarea>
     <div class="trh">🧾 الأعمال بالموقع</div>
     <div style="max-height:34vh;overflow:auto"><table class="ttbl"><thead><tr><th>رقم WIR</th><th>وصف الأعمال</th><th>الموقع</th><th>موقف التسليم</th></tr></thead><tbody>${workRows}</tbody></table></div>
-    <div class="row" style="margin-top:14px"><button class="btn" id="tSave">💾 حفظ</button><button class="btn g" id="tPrev">👁 معاينة</button><button class="btn g" id="tPdf">⬇ PDF</button><span class="sp"></span><button class="btn g" id="tX">إغلاق</button></div>`);
+    <details class="r2d"><summary>📑 بيانات تقرير 2 (الطقس، تفاصيل الأنشطة، الملاحظات، الصور)</summary>
+      <label class="tlbl">الطقس</label><select id="tWx"><option value="">— غير محدد —</option>${WX5.map(o=>`<option ${(cur.wx||wxDefault(date))===o?'selected':''}>${o}</option>`).join('')}</select>
+      <label class="tlbl">تفاصيل الأنشطة <small class="q">(تتملى تلقائي من تقارير المقاولين — عدّل أي خانة)</small></label>
+      <div style="max-height:40vh;overflow:auto">${(()=>{const seen=new Set(),A=[];r2Co(date,cur).forEach(o=>o.rows.forEach(r=>{if(!seen.has(r.item)){seen.add(r.item);A.push(r)}}));
+        return A.map(r=>`<div class="r2a"><b>${esc(r.sp)}</b> <small class="q">${esc(r.vil)}</small>
+          <div class="r2g"><label>الدور<input class="tA" data-k="${esc(r.item)}" data-f="dor" list="r2dor" value="${esc(r.dor)}"></label><label>الحرفة<input class="tA" data-k="${esc(r.item)}" data-f="tr" value="${esc(r.tr)}"></label>
+          <label>الكمية<input class="tA" data-k="${esc(r.item)}" data-f="q" value="${esc(r.q)}" placeholder="—"></label><label>الوصف<input class="tA" data-k="${esc(r.item)}" data-f="ds" value="${esc(r.ds)}"></label></div></div>`).join('')})()}</div>
+      <datalist id="r2dor">${R2DOR.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
+      <label class="tlbl">الملاحظات (NOTES)</label><textarea id="tNotes" placeholder="ملاحظات اليوم…">${esc(cur.notes||'')}</textarea>
+      <label class="tlbl">صور تام <small class="q">(صور تقارير المقاولين بتدخل لوحدها: ${r2Co(date,cur).reduce((a,o)=>a+o.ph.length,0)} صورة)</small></label>
+      <div class="thumbs" id="tPhs"></div>
+    </details>
+    <div class="row" style="margin-top:14px"><button class="btn" id="tSave">💾 حفظ</button><button class="btn g" id="tPrev">👁 تقرير 1</button><button class="btn g" id="tPdf">⬇ تقرير 1</button><button class="btn g" id="tPrev2">👁 تقرير 2</button><button class="btn g" id="tPdf2">⬇ تقرير 2</button><span class="sp"></span><button class="btn g" id="tX">إغلاق</button></div>`);
+  const drawPh=async()=>{const el=$('#tPhs');if(!el)return;el.innerHTML=cur.ph.map(id=>`<span class="tw"><img data-tph="${esc(id)}" alt=""><button data-rmt="${esc(id)}">×</button></span>`).join('')+'<label class="addph">📷<input type="file" accept="image/*" multiple id="tPhIn" hidden></label>';
+    el.querySelectorAll('[data-rmt]').forEach(b=>b.onclick=()=>{cur.ph=cur.ph.filter(z=>z!==b.dataset.rmt);drawPh()});
+    $('#tPhIn').onchange=async e=>{busy('جارٍ تجهيز الصور…');try{for(const f of e.target.files){const dd=await shrinkR(f);const id='t'+Date.now().toString(36)+rid(4);RPH[id]=dd;
+        await FS.collection(C('rph')).doc(id).set({d:dd,cid:'taam',by:ME,t:Date.now(),date});cur.ph.push(id)}}catch(er){toast('تعذّر رفع الصورة: '+(er.code||er.message||''))}busy();drawPh()};
+    for(const im of el.querySelectorAll('img[data-tph]'))im.src=await rphUrl(im.dataset.tph)};drawPh();
   const collect=()=>{const mp=cur.mp.map((m,i)=>({r:m.r,n:Math.max(0,+$(`.tmN[data-i="${i}"]`).value||0)}));const mpn={};cur.mp.forEach((m,i)=>{const v=$(`.tmR[data-i="${i}"]`).value.trim();if(v)mpn[m.r]=v.slice(0,80)});
     const wir={};document.querySelectorAll('.tWir').forEach(el=>{const v=el.value.trim();if(v)wir[el.dataset.k]=v.slice(0,40)});const st={};document.querySelectorAll('.tSt').forEach(el=>st[el.dataset.k]=el.value);
-    return {date,mp,mpn,wir,st,eqn:$('#tEqn').value.trim().slice(0,160),deliv:$('#tDeliv').value.trim().slice(0,400),ut:Date.now(),by:ME};};
+    const act={};document.querySelectorAll('.tA').forEach(el=>{(act[el.dataset.k]=act[el.dataset.k]||{})[el.dataset.f]=el.value.trim().slice(0,160)});
+    return {date,mp,mpn,wir,st,act,wx:$('#tWx')?$('#tWx').value:'',notes:$('#tNotes')?$('#tNotes').value.trim().slice(0,1500):'',ph:cur.ph.slice(0,30),eqn:$('#tEqn').value.trim().slice(0,160),deliv:$('#tDeliv').value.trim().slice(0,400),ut:Date.now(),by:ME};};
   const save=async()=>{try{await taamDoc(date).set({...collect(),kind:'taam'},{merge:true});return true}catch(e){toast('تعذّر الحفظ: '+(e.code||''));return false}};
   $('#tX').onclick=close;
   $('#tSave').onclick=async()=>{if(await save())toast('تم حفظ تقرير تام ✓')};
   $('#tPrev').onclick=async()=>{Object.assign(cur,collect());await save();taamPreview(date,d,cur)};
   $('#tPdf').onclick=async()=>{Object.assign(cur,collect());await save();toast('جارٍ تجهيز PDF…');taamPdf(date,d,cur)};
+  $('#tPrev2').onclick=async()=>{Object.assign(cur,collect());await save();taamPreview2(date,d,cur)};
+  $('#tPdf2').onclick=async()=>{Object.assign(cur,collect());await save();taamPdf2(date,d,cur)};
 }
 function taamKpis(d,cur){const taamW=cur.mp.reduce((a,m)=>a+(+m.n||0),0);
   return {coW:d.coW,coA:d.coA,taamW,totW:d.coA+taamW,villas:d.codes.length,items:d.rows.length,wir:Object.keys(cur.wir||{}).length};}
@@ -1865,6 +1888,148 @@ async function taamPdf(date,d,cur){const {day,dt}=taamDate(date),P=taamParts(d,c
   pages.forEach((cv,i)=>{if(i)pdf.addPage([PW,PH],'portrait');pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,PW,PH)});
   const fn=`التقرير-اليومي-للأعمال-${date}.pdf`;await (downloads&&downloads.save?downloads.save:fileChooser)({filename:fn,data:pdf.output('blob')});
 }
+
+/* ========== تقرير تام — الشكل الثاني (تقرير 2) ========== */
+const R2={red:'#7b1523',mar:'#6e1420',blue:'#2563eb',green:'#15803d',bad:'#b91c1c',track:'#e5e7eb',prev:'#9ca3af',lab:'#f3f4f6',mute:'#6b7280',ln:'#1f1f1f'};
+const R2PAL=['#6e1420','#2563eb','#d97706','#15803d','#7c3aed','#0891b2','#be185d','#475569','#ca8a04','#0f766e'];
+const WX5=['غائم جزئيًا','مشمس غالبًا','غبار وعواصف ترابية','رياح وأمطار','عواصف رعدية'];
+const R2INFO={proj:'مشروع ضاحية سمو - المرحلة الاولى',code:'DHS-000',owner:'شركة ضاحية سمو',dev:'شركة تام للانشاء والتعمير المحدودة',pm:'شركة سمو العقارية',sup:'شركة MTMM',main:'شركة تام للانشاء والتعمير المحدودة',loc:'مكة المكرمة'};
+const R2DOR=['ROOF (السطح)','UPPER ROOF (السطح العلوي)','ROOF - UPPER ROOF','1ST FLOOR (الدور الأول)','2ND FLOOR (الدور الثاني)','GROUND FLOOR (الدور الأرضي)'];
+function wx5(c,ws){c=+c;if(c>=95)return WX5[4];if(c>=51)return WX5[3];if(ws>=40||(c>=45&&c<=48))return WX5[2];if(c<=1)return WX5[1];return WX5[0]}
+function wxDefault(date){try{if(!WX||WX.err)return '';if(date===todayS()&&WX.cur)return wx5(WX.cur.c,WX.cur.ws);const hs=(WX.hours||[]).filter(h=>h.d===date);if(hs.length)return wx5(Math.max(...hs.map(h=>h.c)),Math.max(...hs.map(h=>h.ws)))}catch(e){}return ''}
+const zoneLbl=z=>String(z).split('-').map(p=>{const m=p.match(/^(\d+)([AB])$/);return m?`ZONE-${m[1].padStart(2,'0')}/${m[2]}`:p}).join(' - ');
+const coShort=cid=>{const n=coName(cid);return n.replace(/^شركة\s+/,'').split(/\s+ل(?=[ا-ي])/)[0]||n};
+const spOf=it=>/^(اعمال|أعمال)/.test(it)?it.replace(/^أعمال/,'اعمال'):'اعمال '+it;
+function r2Co(date,cur){const d0=taamData(date);return d0.reps.map(r=>{const dd=taamData(date,[r]);
+  const rows=dd.rows.map(xr=>{const zs=[...new Set(xr.villas.map(c=>SCHED&&SCHED.villa&&SCHED.villa[c]).filter(Boolean))].map(zoneLbl);const q={},notes=new Set();
+    xr.villas.forEach(c=>{const e=r.villas[c]||{},it=(e.items||{})[xr.item]||{};if(it.qty){const u=it.unit||'م²';q[u]=(q[u]||0)+(+it.qty||0)}if(e.note)notes.add(String(e.note).trim())});
+    const A=(cur.act||{})[xr.item]||{};
+    return {item:xr.item,sp:spOf(xr.item),vil:xr.villas.map(villaNo).join('-'),zone:zs.join(' - '),dor:A.dor!=null?A.dor:R2DOR[0],tr:A.tr!=null?A.tr:tradeOf(xr.item),
+      q:A.q!=null?A.q:Object.entries(q).map(([u,v])=>r1(v)+' '+u).join(' + '),ds:A.ds!=null?A.ds:([...notes].filter(Boolean).join('، ')||xr.item),wir:(cur.wir||{})[xr.item]||'',st:(cur.st||{})[xr.item]||xr.status}});
+  const ph=[];Object.values(r.villas||{}).forEach(e=>(e.photos||[]).forEach(p=>{if(!ph.includes(p))ph.push(p)}));
+  return {cid:r.cid,name:coShort(r.cid),rows,mp:dd.coMp.filter(m=>m.n),eq:dd.eqRows.filter(e=>e.c),dlv:dd.dlv.filter(z=>z&&(z.b||z.q||z.s)),ph}})}
+async function r2Prev(date){for(let i=1;i<=10;i++){const pd=addD(date,-i);try{const s=await repCol().where('date','==',pd).get();
+    const reps=s.docs.map(z=>z.data()).filter(r=>r.status==='sent'&&r.villas&&Object.keys(r.villas).length);if(!reps.length)continue;
+    const dd=taamData(pd,reps);let tw=0;try{const t=await taamDoc(pd).get();if(t.exists)tw=((t.data().mp)||[]).reduce((a,m)=>a+(+m.n||0),0)}catch(e){}
+    return {date:pd,w:dd.coA+tw,eq:dd.eqRows.reduce((a,e)=>a+(+e.c||0),0),act:dd.rows.length}}catch(e){return null}}return null}
+const r2img=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+async function r2Pages(date,d,cur){try{await document.fonts.load('700 40px Cairo');await document.fonts.load('400 24px Cairo')}catch(e){}
+  const CO=r2Co(date,cur),prev=await r2Prev(date),lg=await logoImg();const p=parseD(date),dd2=n=>String(n).padStart(2,'0');
+  const dts=`${dd2(p.getDate())}/${dd2(p.getMonth()+1)}/${p.getFullYear()} — ${AR_DAYS[p.getDay()]}`;
+  const taamMp=(cur.mp||[]).filter(m=>+m.n>0),taamW=taamMp.reduce((a,m)=>a+(+m.n||0),0),coW=CO.reduce((a,o)=>a+o.mp.reduce((s,m)=>s+m.n,0),0),totW=coW+taamW;
+  const eqAll=[];CO.forEach(o=>o.eq.forEach(e=>eqAll.push({n:e.n,co:o.name,c:+e.c||0,ok:+e.c||0,bad:0,w:e.w||''})));if(cur.eqn)eqAll.push({n:cur.eqn,co:'تام للانشاء والتعمير',c:0,ok:0,bad:0,w:''});
+  const eqN=eqAll.reduce((a,e)=>a+e.c,0),eqOk=eqAll.reduce((a,e)=>a+e.ok,0),acts=CO.reduce((a,o)=>a+o.rows.length,0);
+  const dlvAll=[];CO.forEach(o=>o.dlv.forEach(z=>dlvAll.push({...z,co:o.name})));if(cur.deliv)dlvAll.push({b:cur.deliv,q:'',s:'',co:'تام للانشاء والتعمير'});
+  const PW=1654,PH=2339,M=110,W=PW-2*M,pages=[];let c,x,y=0;
+  const F=(s,b)=>`${b?700:400} ${s}px Cairo,Arial`;
+  const np=()=>{c=document.createElement('canvas');c.width=PW;c.height=PH;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);pages.push(c);y=M};
+  const T=(t,X,Y,s,b,col,al,bl)=>{x.font=F(s,b);x.fillStyle=col||'#111';x.textAlign=al||'right';x.textBaseline=bl||'alphabetic';x.direction='rtl';x.fillText(String(t==null?'':t),X,Y)};
+  const tw=(t,s,b)=>{x.font=F(s,b);return x.measureText(String(t)).width};
+  const wrap=(t,mw,s,b)=>{t=String(t==null?'':t);if(!t)return [''];const out=[];for(const para of t.split('\n')){x.font=F(s,b);const toks=[];para.split(' ').forEach(w=>{if(x.measureText(w).width<=mw)toks.push(w);else{const ps=w.split(/(?<=-)/);let cu='';ps.forEach(q=>{if(cu&&x.measureText(cu+q).width>mw){toks.push(cu);cu=q}else cu+=q});if(cu)toks.push(cu)}});
+      let cu='';toks.forEach(w=>{const tr=cu?(cu.endsWith('-')?cu+w:cu+' '+w):w;if(cu&&x.measureText(tr).width>mw){out.push(cu);cu=w}else cu=tr});out.push(cu)}return out};
+  const rr=(X,Y,w,h,r,fill,stroke,lw)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||2;x.stroke()}};
+  const need=h=>{if(y+h>PH-M)np()};
+  // table: cols = fractions from right; rows {c:[cell], bg, b, h}; cell {t,span,bg,b,al,fg,sz}
+  const table=(X,w,cols,rows,o={})=>{const s=o.sz||24,pad=14;for(const r of rows){let ci=0,rh=r.h||o.h||52;const cells=[];
+      for(const cell of r.c){const q=(cell&&typeof cell==='object')?cell:{t:cell};const sp=q.span||1;let cw=0;const al=q.al||(o.al&&o.al[ci])||'right';for(let i=0;i<sp;i++)cw+=cols[ci+i]*w;ci+=sp;
+        const fs=q.sz||r.sz||s,b=q.b!=null?q.b:!!r.b;const L=wrap(q.t,cw-2*pad,fs,b);rh=Math.max(rh,L.length*fs*1.45+2*pad-4);cells.push({q,cw,L,fs,b,al})}
+      if(!o.noBreak&&y+rh>PH-M){np();if(o.head)table(X,w,cols,o.head,{...o,head:null})}
+      let cx=X+w;for(const k of cells){cx-=k.cw;x.fillStyle=k.q.bg||r.bg||'#fff';x.fillRect(cx,y,k.cw,rh);x.strokeStyle=R2.ln;x.lineWidth=2;x.strokeRect(cx,y,k.cw,rh);
+        const lh=k.fs*1.45,tx=k.al==='center'?cx+k.cw/2:k.al==='left'?cx+pad:cx+k.cw-pad;k.L.forEach((ln,i)=>T(ln,tx,y+pad+k.fs*1.05+i*lh,k.fs,k.b,k.q.fg||r.fg||'#111',k.al))}
+      y+=rh}};
+  const sec=(t,h=120)=>{need(h);y+=18;x.fillStyle=R2.red;x.fillRect(M+W-9,y,9,40);T(t,M+W-26,y+32,30,true,R2.red);y+=66};
+  const kcards=(arr,h=150)=>{need(h+20);const g=22,cw=(W-g*(arr.length-1))/arr.length;arr.forEach((k,i)=>{const X=M+W-cw-i*(cw+g);rr(X,y,cw,h,14,'#fff',R2.ln,2);
+      const L=wrap(k.l,cw-30,22);L.forEach((ln,j)=>T(ln,X+cw/2,y+40+j*30,22,false,R2.mute,'center'));T(k.v,X+cw/2,y+40+L.length*30+22,32,true,k.vc||'#111','center');if(k.s)T(k.s,X+cw/2,y+h-22,19,false,R2.mute,'center')});y+=h+30};
+  const donut=(cx,cy,R,th,segs,center,sub)=>{const tot=segs.reduce((a,s)=>a+s.v,0)||1;let a0=-Math.PI/2;if(!segs.some(s=>s.v>0)){x.beginPath();x.arc(cx,cy,R-th/2,0,Math.PI*2);x.strokeStyle=R2.track;x.lineWidth=th;x.stroke()}
+    segs.forEach(sg=>{if(!(sg.v>0))return;const a1=a0+Math.PI*2*sg.v/tot;x.beginPath();x.arc(cx,cy,R-th/2,a0,a1);x.strokeStyle=sg.col;x.lineWidth=th;x.stroke();
+      if(segs.filter(z=>z.v>0).length>1){x.beginPath();x.arc(cx,cy,R-th/2,a1-0.012,a1+0.012);x.strokeStyle='#fff';x.lineWidth=th+2;x.stroke()}a0=a1});
+    T(center,cx,cy+(sub?4:12),34,true,'#111','center');if(sub)T(sub,cx,cy+34,18,false,R2.mute,'center')};
+  const bar=(X,Y,w,h,frac,col)=>{rr(X,Y,w,h,h/2,R2.track);const fw=Math.max(frac>0?h:0,w*Math.min(1,frac));if(fw>0)rr(X,Y,fw,h,h/2,col)};
+  const box=(X,Y,w,h,title)=>{rr(X,Y,w,h,14,'#fff',R2.ln,2);if(title)T(title,X+w-26,Y+48,24,false,'#111')};
+  // ---------- page 1 ----------
+  np();
+  if(lg){const h=150;x.drawImage(lg,M,52,h*lg.width/lg.height,h)}
+  T('التقرير اليومي للأعمال — DAILY REPORT',PW*0.53,118,40,true,R2.red,'center');T(R2INFO.proj,PW*0.53,166,26,false,'#222','center');T(dts,PW*0.53,206,24,false,R2.mute,'center');
+  T('شركة تام للإنشاء والتعمير',M+W,112,24,false,'#222');T(R2INFO.code,M+W,150,24,false,'#222');
+  x.fillStyle=R2.red;x.fillRect(M,252,W,5);y=300;
+  const L=o=>({t:o,bg:R2.lab}),wxSel=cur.wx||'';
+  table(M,W,[0.29,0.18,0.2,0.33],[{c:[L('المشروع (Project)'),{t:`${R2INFO.proj} (${R2INFO.code})`,span:3}]},
+    {c:[L('المالك (Owner)'),R2INFO.owner,L('المطوّر (Developer)'),R2INFO.dev]},{c:[L('إدارة المشروع (Project Management)'),R2INFO.pm,L('الإشراف (Supervision)'),R2INFO.sup]},
+    {c:[L('المقاول الرئيسي (Main Contractor)'),{t:R2INFO.main,span:3}]},{c:[L('الموقع'),R2INFO.loc,L('التاريخ'),dts]},{c:[L('الطقس (Weather)'),{t:' ',span:3}],h:96}],{noBreak:true});
+  {const yy=y-96+38;let cx=M+W*0.71-18;WX5.forEach((o,i)=>{if(i===4){cx=M+W*0.71-18}const Y=i===4?yy+40:yy,on=o===wxSel,s=23;const bx=cx-26;
+      if(on){rr(bx,Y-20,26,26,5,'#555');T('✓',bx+13,Y+1,20,true,'#fff','center')}else{x.strokeStyle='#999';x.lineWidth=2;x.strokeRect(bx+4,Y-15,18,18)}
+      T(o,bx-10,Y+2,s,on,on?'#111':R2.mute);cx=bx-10-tw(o,s,on)-36})}
+  y+=30;
+  kcards([{l:'إجمالي العمالة',v:totW},{l:'الشركات',v:CO.length+1},{l:'المعدات (عاملة / الكل)',v:`${eqOk} / ${eqN}`},{l:'الأنشطة',v:acts},{l:'التوريدات',v:dlvAll.length}],140);
+  sec('قوة العمالة (MAN POWER)',500);
+  {const g=30,cw=(W-g)/2,tabs=[...CO.map(o=>({t:o.name,mp:o.mp})),{t:'تام للانشاء والتعمير',mp:taamMp.map(m=>({r:m.r,n:+m.n}))}];
+    for(let i=0;i<tabs.length;i+=2){const y0=y;let yMax=y0;[tabs[i],tabs[i+1]].forEach((tb,j)=>{if(!tb)return;y=y0;const X=j?M:M+W-cw;const tot=tb.mp.reduce((a,m)=>a+(+m.n||0),0);
+        table(X,cw,[0.15,0.65,0.2],[{c:[{t:tb.t,span:3,b:true,al:'center'}],bg:R2.lab,h:56},{c:['م','الوظيفة (Trade)','العدد'],b:true,bg:R2.lab},...tb.mp.map((m,k)=>({c:[k+1,m.r,m.n]})),{c:[{t:'الإجمالي (Total)',span:2},tot]}],{al:['right','right','center'],noBreak:true});yMax=Math.max(yMax,y)});y=yMax+30}}
+  {const segs=[...CO.map((o,i)=>({l:o.name,v:o.mp.reduce((a,m)=>a+m.n,0),col:i?R2PAL[(i+2)%R2PAL.length]:R2.mar})),{l:'تام للانشاء والتعمير',v:taamW,col:R2.blue}];const h=Math.max(200,90+segs.length*46);need(h+20);
+    box(M,y,W,h);const cx=M+W-130,cy=y+h/2;donut(cx,cy,92,34,segs.map(s=>({v:s.v,col:s.col})),totW,'الإجمالي الكلي');
+    T('مقارنة العمالة بين المقاولين (Contractors)',M+W-260,y+70,24,false,'#111');segs.forEach((s,i)=>{const yy=y+118+i*46;x.fillStyle=s.col;x.fillRect(M+W-272,yy-14,10,10);T(s.l,M+W-284,yy,22,false,'#111');
+      bar(M+W*0.18,yy-18,W*0.34,22,totW?s.v/totW:0,s.col);T(`${s.v}`,M+30,yy,22,true,'#111','left');T(`(${totW?r1(100*s.v/totW):0}%)`,M+30+tw(String(s.v),22,true)+8,yy,20,false,R2.mute,'left')});y+=h+30}
+  // ---------- page 2: equipment + activities ----------
+  np();sec('المعدات (EQUIPMENT)',300);
+  {const H=[{c:['م','الفئة (Category)','الشركة','الكمية','عاملة','معطلة / صيانة','الأعمال'],b:true,bg:R2.lab}];
+    table(M,W,[0.06,0.2,0.14,0.1,0.1,0.13,0.27],[...H,...(eqAll.length?eqAll.map((e,i)=>({c:[i+1,e.n,e.co,e.c||'',e.c?e.ok:'',e.c?e.bad:'',e.w]})):[{c:[{t:'لا توجد معدات',span:7,al:'center',fg:R2.mute}]}]),
+      {c:[{t:'الإجمالي (Total)',span:3},eqN,eqOk,0,'']}],{head:H,al:['center','right','right','center','center','center','right']})}
+  sec('أنشطة الأعمال (WORKS ACTIVITY)',300);
+  CO.forEach(o=>{if(!o.rows.length)return;const H=[{c:['م','التخصص','الفلل','الجزء','الدور','الحرفة','الكمية','الوصف (Description)','WIR','الموقف'],b:true,bg:R2.lab,sz:21}];
+    const cols=[0.045,0.12,0.09,0.12,0.12,0.09,0.08,0.16,0.1,0.075];need(220);
+    table(M,W,[1],[{c:[{t:`${o.name} — ${o.rows.length} أنشطة`,b:true,al:'center'}],bg:R2.lab,h:62}],{noBreak:true});
+    table(M,W,cols,[...H,...o.rows.map((r,i)=>({c:[i+1,r.sp,r.vil,r.zone,r.dor,r.tr,r.q,r.ds,r.wir,r.st],sz:21}))],{head:H,al:['center','right','right','right','right','right','center','right','center','right']});y+=24});
+  if(dlvAll.length){sec('التوريدات (DELIVERIES)',260);const H=[{c:['م','البيان','الكمية','المورد','الشركة'],b:true,bg:R2.lab}];
+    table(M,W,[0.06,0.4,0.14,0.22,0.18],[...H,...dlvAll.map((z,i)=>({c:[i+1,z.b,z.q,z.s,z.co]}))],{head:H,al:['center','right','center','right','right']})}
+  sec('الملاحظات (NOTES)',200);
+  {const nt=String(cur.notes||'').trim();const Ls=wrap(nt||'—',W-60,24);const h=Math.max(110,Ls.length*36+50);need(h);rr(M,y,W,h,12,'#fff',R2.ln,2);Ls.forEach((ln,i)=>T(ln,M+W-30,y+52+i*36,24,false,nt?'#111':R2.mute));y+=h+20}
+  const phIds=[...CO.flatMap(o=>o.ph),...(cur.ph||[])];
+  if(phIds.length){const imgs=(await Promise.all(phIds.map(async id=>r2img(await rphUrl(id))))).filter(Boolean);
+    if(imgs.length){sec('الصور (PHOTOS)',560);const g=24,cw=(W-g)/2,ch=cw*0.75;imgs.forEach((im,i)=>{if(i%2===0){if(i)y+=ch+g;need(ch)}const X=i%2?M:M+cw+g;
+        const sc=Math.max(cw/im.width,ch/im.height),sw=cw/sc,sh=ch/sc;x.save();rr(X,y,cw,ch,10);x.clip();x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,X,y,cw,ch);x.restore();rr(X,y,cw,ch,10,null,'#cbd5e1',2)});y+=ch+30}}
+  // ---------- analysis page ----------
+  np();sec('تحليل تقرير اليوم',100);
+  const df=(a,b)=>prev?`${a-b>=0?'+':''}${a-b} عن التقرير السابق`:'لا يوجد تقرير سابق للمقارنة';
+  const ready=eqN?r1(100*eqOk/eqN):0;
+  kcards([{l:'العمالة',v:totW,s:prev?df(totW,prev.w):''},{l:'المعدات',v:eqN,s:prev?df(eqN,prev.eq):''},{l:'الأنشطة',v:acts,s:prev?df(acts,prev.act):''},{l:'جاهزية المعدات',v:eqN?ready.toFixed(1)+'%':'—',vc:R2.green}],150);
+  const g=26,hw=(W-g)/2;
+  {const h=280;need(h);const y0=y;box(M+hw+g,y0,hw,h);donut(M+hw+g+110,y0+h/2,92,30,[{v:eqOk,col:R2.green},{v:eqN-eqOk,col:R2.bad}],eqN?Math.round(ready)+'%':'—','جاهزية');
+    T('حالة المعدات',M+hw+g+hw-200,y0+110,24,false,'#111','right');[[`عاملة: ${eqOk}`,R2.green],[`معطلة: ${eqN-eqOk}`,R2.bad]].forEach(([t,cl],i)=>{const yy=y0+150+i*36;x.fillStyle=cl;x.fillRect(M+hw+g+hw-212,yy-14,10,10);T(t,M+hw+g+hw-226,yy,22,false,'#111')});
+    const bys={};CO.forEach(o=>o.rows.forEach(r=>bys[r.sp]=(bys[r.sp]||0)+1));const ent=Object.entries(bys).sort((a,b)=>b[1]-a[1]);
+    box(M,y0,hw,h);donut(M+hw-110,y0+h/2,92,30,ent.map(([k,v],i)=>({v,col:R2PAL[i%R2PAL.length]})),acts,'نشاط');
+    T('الأنشطة حسب التخصص',M+hw-230,y0+64,24,false,'#111');ent.slice(0,5).forEach(([k,v],i)=>{const yy=y0+102+i*34;x.fillStyle=R2PAL[i%R2PAL.length];x.fillRect(M+hw-242,yy-14,10,10);T(`${k}: ${v}`,M+hw-256,yy,21,false,'#111')});
+    if(ent.length>5)T(`+ ${ent.length-5} أخرى`,M+hw-256,y0+102+5*34,19,false,R2.mute);y=y0+h+26}
+  {const byCo=[...CO.map(o=>[o.name,o.mp.reduce((a,m)=>a+m.n,0),R2.mar]),['تام للانشاء والتعمير',taamW,R2.mar]];
+    const tr={};CO.forEach(o=>o.mp.forEach(m=>tr[m.r]=(tr[m.r]||0)+m.n));taamMp.forEach(m=>tr[m.r]=(tr[m.r]||0)+(+m.n||0));const te=Object.entries(tr).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]);
+    const rowsN=Math.min(8,te.length),h=Math.max(260,100+rowsN*54+(te.length>8?40:0));need(h);const y0=y,mxC=Math.max(1,...byCo.map(b=>b[1])),mxT=Math.max(1,...te.map(e=>e[1]));
+    box(M+hw+g,y0,hw,h,'العمالة حسب الشركة');byCo.forEach(([n,v,cl],i)=>{const yy=y0+100+i*54;const X0=M+hw+g;T(n,X0+hw-26,yy,23,false,'#111');bar(X0+hw*0.18,yy-20,hw*0.33,22,v/mxC,cl);T(v,X0+hw*0.1,yy,22,true,'#111','center')});
+    box(M,y0,hw,h,'العمالة حسب الوظيفة (الأعلى)');te.slice(0,8).forEach(([n,v],i)=>{const yy=y0+100+i*54;T(n,M+hw-26,yy,23,false,'#111');bar(M+hw*0.18,yy-20,hw*0.33,22,v/mxT,R2.blue);T(v,M+hw*0.1,yy,22,true,'#111','center')});
+    if(te.length>8)T(`+ ${te.length-8} أخرى`,M+hw-26,y0+100+8*54,19,false,R2.mute);y=y0+h+26}
+  {const eqs=eqAll.filter(e=>e.c);const h=Math.max(150,100+eqs.length*50);need(h);const y0=y;box(M,y0,W,h,'المعدات: عاملة مقابل معطلة');
+    [['عاملة',R2.green],['معطلة',R2.bad]].forEach(([t,cl],i)=>{const X0=M+40+i*130;x.fillStyle=cl;x.fillRect(X0+tw(t,19)+8,y0+36,10,10);T(t,X0,y0+46,19,false,R2.mute,'left')});
+    if(!eqs.length)T('لا توجد معدات مسجّلة',M+W/2,y0+100,22,false,R2.mute,'center');
+    eqs.forEach((e,i)=>{const yy=y0+100+i*50;T(e.n,M+W-26,yy,23,false,'#111');bar(M+W*0.17,yy-20,W*0.5,22,e.c?e.ok/e.c:0,R2.green);T(`${e.ok}/${e.c}`,M+W*0.07,yy,22,true,'#111','center')});y=y0+h+26}
+  if(prev){const h=380;need(h);const y0=y;box(M,y0,W,h,`مقارنة مع التقرير السابق (${prev.date.split('-').reverse().join('/')})`);
+    [['العمالة',totW,prev.w],['المعدات',eqN,prev.eq],['الأنشطة',acts,prev.act]].forEach(([n,a,b],i)=>{const yy=y0+100+i*86,mx=Math.max(1,a,b);T(n,M+W-26,yy+26,24,false,'#111');
+      bar(M+W*0.11,yy,W*0.72,20,a/mx,R2.mar);bar(M+W*0.11,yy+32,W*0.72,20,b/mx,R2.prev);T(a,M+28,yy+18,22,true,'#111','left');T(b,M+28,yy+50,22,false,R2.mute,'left')});
+    [['اليوم',R2.mar],['التقرير السابق',R2.prev]].forEach(([t,cl],i)=>{const X0=M+W-26-i*130;x.fillStyle=cl;x.fillRect(X0-10,y0+h-40,10,10);T(t,X0-18,y0+h-30,19,false,R2.mute)});y=y0+h+26}
+  sec('الملاحظات التحليلية',260);
+  {const top=CO.map(o=>[o.name,o.mp.reduce((a,m)=>a+m.n,0)]).concat([['تام للانشاء والتعمير',taamW]]).sort((a,b)=>b[1]-a[1])[0]||['—',0];
+    const bys={};CO.forEach(o=>o.rows.forEach(r=>bys[r.sp]=(bys[r.sp]||0)+1));const tsp=Object.entries(bys).sort((a,b)=>b[1]-a[1])[0];
+    const B=[`إجمالي العمالة ${totW} عاملاً موزعين على ${CO.length+1} شركة؛ أكبرها «${top[0]}» بـ ${top[1]} (${totW?Math.round(100*top[1]/totW):0}%).`];
+    if(prev){const w=(a,b,t)=>a===b?`${t} بدون تغيير`:`${t} ${a>b?'زادت':'نقصت'} ${Math.abs(a-b)}`;B.push(`مقارنة بتقرير ${prev.date.split('-').reverse().join('/')}: ${w(totW,prev.w,'العمالة')}، ${w(eqN,prev.eq,'والمعدات')}، ${w(acts,prev.act,'والأنشطة')}.`)}
+    B.push(eqN?`المعدات: ${eqN} — ${eqOk} عاملة و${eqN-eqOk} معطلة — جاهزية ${Math.round(ready)}%.`:'لم تُسجَّل معدات للمقاولين اليوم.');
+    if(acts)B.push(`تم تسجيل ${acts} نشاط، أكثرها في تخصص «${tsp[0]}» (${tsp[1]}).`);
+    B.forEach(t=>{const Ls=wrap(t,W-60,24);need(Ls.length*38+10);x.fillStyle='#111';x.beginPath();x.arc(M+W-12,y+18,6,0,Math.PI*2);x.fill();Ls.forEach((ln,i)=>T(ln,M+W-34,y+26+i*38,24,false,'#111'));y+=Ls.length*38+16})}
+  y+=20;need(40);T('أُعدّ التحليل تلقائياً من بيانات التقرير المسجّلة في تطبيق Dhahiat Sumou Makkah TAAM.',M+W,y+20,19,false,R2.mute);
+  pages.forEach((cv,i)=>{const z=cv.getContext('2d');z.font=F(18);z.fillStyle=R2.mute;z.textAlign='center';z.direction='ltr';z.fillText(`${i+1} / ${pages.length}`,PW/2,PH-50)});
+  return pages}
+async function taamPdf2(date,d,cur){busy('جارٍ تجهيز تقرير 2…');try{const pages=await r2Pages(date,d,cur);const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'px',format:[1654,2339]});
+    pages.forEach((cv,i)=>{if(i)pdf.addPage([1654,2339],'portrait');pdf.addImage(cv.toDataURL('image/jpeg',0.88),'JPEG',0,0,1654,2339)});busy();
+    await (downloads&&downloads.save?downloads.save:fileChooser)({filename:`التقرير-اليومي-للأعمال-2-${date}.pdf`,data:pdf.output('blob')})}catch(e){busy();toast('تعذّر تجهيز التقرير: '+(e&&e.message||e),4000)}}
+async function taamPreview2(date,d,cur){busy('جارٍ تجهيز المعاينة…');let pages=[];try{pages=await r2Pages(date,d,cur)}catch(e){busy();toast('تعذّرت المعاينة: '+(e&&e.message||e),4000);return}busy();
+  const ov=document.createElement('div');ov.className='tovr';ov.id='tovr';ov.innerHTML=`<div class="tpg2">${pages.map(cv=>`<img src="${cv.toDataURL('image/jpeg',0.85)}" alt="">`).join('')}</div><div class="tovr-bar"><button class="btn" id="tovPdf">⬇ تنزيل تقرير 2</button><span class="sp"></span><button class="btn g" id="tovX">إغلاق</button></div>`;
+  document.body.appendChild(ov);$('#tovX').onclick=()=>ov.remove();$('#tovPdf').onclick=()=>taamPdf2(date,d,cur)}
 
 /* ========== الصلاحيات من برّه الأقسام: فريق تام (مدير تام) + فريق المقاول (مدير شركة المقاول) ========== */
 const TPERM=[['snag','📍','تعديل Snag List'],['prog','📊','تعديل الموقف التنفيذي'],['rep','🏗','الاطلاع على تقارير المقاولين'],['taam','📤','إعداد تقرير تام اليومي'],['fin','💰','الماليات (الدفعات والمستخلصات)'],['boq','📐','تعديل حصر الكميات'],['dwg','📄','رفع اللوحات']];
@@ -3225,7 +3390,7 @@ async function finExport(kind){try{busy('جارٍ التجهيز…');await docu
   const data=pdf.output('blob');busy();await downloads.save({filename:`Payments_${todayS()}.pdf`,data})}catch(e){busy();toast('تعذّر الاستخراج: '+(e.message||e),4500)}}
 const payPanel=()=>finPanel('pay');
 
-window.__progX={ev:(c)=>editVillas(c,myCo()),tb:d=>taamBuilder(d),pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,get PROG(){return PROG},aggr};
+window.__progX={r2:async dt=>{const cur=await loadTaamDoc(dt);return (await r2Pages(dt,taamData(dt),cur)).map(c=>c.toDataURL('image/png'))},ev:(c)=>editVillas(c,myCo()),tb:d=>taamBuilder(d),pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,get PROG(){return PROG},aggr};
 
 }
 </script>
