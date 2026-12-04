@@ -821,7 +821,7 @@ async function installSandbox(){
   // ----- seed sample data -----
   let base={},roof={};try{base=await (await fetch('data/prog_base.json')).json()}catch(e){}try{roof=await (await fetch('data/roof.json')).json()}catch(e){}
   const now=Date.now();
-  for(const c of Object.keys(roof)){const it=base[c]||{};const d={...it,co:'PCC',ut:now,ub:'الموقف الابتدائي',h:[{t:now,by:'النظام',x:'إدخال الموقف من لوحتي 28/11/2026'}]};for(const k in it)if(typeof it[k]==='number'&&it[k]>=100)d['d_'+k]='2026-11-28';store['t_prog/'+c]=d}
+  for(const c of Object.keys(roof)){const it=base[c]||{};const d={...it,co:'PCC',ut:now,ub:'الموقف الحالي',h:[{t:now,by:'النظام',x:'الموقف الحالي المسجّل'}]};for(const k in it)if(typeof it[k]==='number'&&it[k]>=100)d['d_'+k]='2026-11-28';store['t_prog/'+c]=d}
   store['t_pcfg/main']={editors:['uTeam','uAdmin'],start:'2026-12-01',days:58,base:'2026-11-28c',w:{s1:10,s2:10,s3:15,s4:20,s5:25,s6:20}};
   store['t_companies/cPCC']={name:'شركة تخطيط للمقاولات والتطوير العقاري',pco:'PCC',active:true,code:'TEST-PCC',color:'#022366',t:now};
   store['users/uAdmin']={name:'مدير (تجربة)',username:'admintest',approved:true};store['admins/uAdmin']={role:'test',t:now};
@@ -1257,7 +1257,7 @@ admin:[
 ['📋','لوحة المتابعة',`<p>تظهر في أعلى الشاشة الرئيسية لك فقط: إنجاز الأسطح مقابل المخطط، والأسطح المنتهية، وتقارير اليوم، والملاحظات المفتوحة، والفلل المتأخرة، وطلبات الحسابات. اضغط على أي مربع لفتح قسمه.</p>`],
 ['👥','إدارة المستخدمين',`<ol><li>من 👤 ← <b>إدارة المستخدمين</b> (ويصلك إشعار عند كل طلب جديد).</li><li><b>اعتماد</b> الحساب الجديد أو <b>إيقافه</b>. لا يدخل أي عضو قبل اعتمادك.</li><li>عند طلب «نسيت كلمة المرور» من حساب بلا بريد: اضغط <b>إصدار كلمة مرور مؤقتة</b>، وأرسلها عبر واتساب، وسيُطلب من المستخدم تغييرها عند الدخول.</li></ol>`],
 ['🏗','المقاولون وروابط الدعوة',`<ol><li>تقارير المقاولين ← <b>🏗 المقاولين</b> ← <b>+ إضافة مقاول</b>.</li><li>اكتب اسم الشركة، واختر <b>«فلل المقاول في الموقف التنفيذي»</b> (التاج المضيء أو تخطيط)؛ يُضاف شعارها تلقائياً.</li><li>أرسل <b>رابط الدعوة</b> الخاص بالشركة عبر واتساب؛ يسجّل مهندسو المقاول من الرابط، ثم تعتمد حساباتهم.</li><li><b>رابط جديد</b> يوقف الرابط القديم دون التأثير على الحسابات المعتمدة، و<b>إيقاف</b> يوقف جميع حسابات الشركة.</li><li>من <b>⚙ البنود</b> تُعدَّل قائمة بنود التقرير اليومي.</li></ol>`],
-['🔐','صلاحيات الموقف التنفيذي',`<ol><li>الموقف التنفيذي ← <b>⋯</b> ← <b>تحديد المسؤولين عن التحديث</b>: اختر من يحق له التعديل، ويطّلع الباقون فقط.</li><li><b>أوزان المراحل ومددها والبرنامج الزمني</b>: وزن كل مرحلة في نسبة الفيلا، ومدة كل مرحلة بالأيام (لتنبيه التأخير)، وتاريخ بداية البرنامج ومدته.</li><li><b>إعادة إدخال موقف 28/11/2026</b>: يستبدل الموقف الحالي بموقف اللوحتين (للاستخدام عند الحاجة فقط).</li></ol>`],
+['🔐','صلاحيات الموقف التنفيذي',`<ol><li>الموقف التنفيذي ← <b>⋯</b> ← <b>تحديد المسؤولين عن التحديث</b>: اختر من يحق له التعديل، ويطّلع الباقون فقط.</li><li><b>أوزان المراحل ومددها والبرنامج الزمني</b>: وزن كل مرحلة في نسبة الفيلا، ومدة كل مرحلة بالأيام (لتنبيه التأخير)، وتاريخ بداية البرنامج ومدته.</li></ol>`],
 ['💾','النسخة الاحتياطية الأسبوعية',`<p>كل خميس الساعة 12 ظهراً تُرسل نسخة كاملة من البيانات (Excel وJSON) إلى بريدك الإلكتروني. يُشترط إضافة بريدك وتأكيده من 👤 ← <b>إضافة البريد الإلكتروني</b>، وإلا يظهر لك تنبيه في لوحة المتابعة.</p>`]],
 contractor:[
 ['🔗','الدخول إلى التطبيق',`<ol><li>افتح <b>رابط الدعوة</b> الخاص بشركتكم، وأنشئ حسابك بالاسم والبريد الإلكتروني وكلمة المرور.</li><li>أكّد بريدك من الرسالة المرسلة إليك، وانتظر اعتماد الحساب من إدارة المشروع.</li><li>تطّلع شركتكم على بياناتها فقط، ولا تظهر لها بيانات أي مقاول آخر.</li></ol>`],
@@ -1898,17 +1898,11 @@ async function startProg(){if(unsubProg||!FS)return;await loadRoof();
   try{const s=await FS.collection(C('pcfg')).doc('main').get();if(s.exists)setPcfg(s.data())}catch(e){}
   let q=pcol();if(progMine)q=q.where('co','==',progMine);
   let first=true;
-  unsubProg=q.onSnapshot(s=>{PROG={};s.docs.forEach(d=>PROG[d.id]=d.data());if(first){first=false;maybeSeed();lateAlert();wxCheck();loadSugs()}sugFilter();widgetPush();if(SECTION==='prog')renderProg();if(SECTION==='home')renderHome()},e=>{if(SECTION==='prog')toast('تعذّر تحميل الموقف التنفيذي: '+(e.code||''),3500)});
+  unsubProg=q.onSnapshot(s=>{PROG={};s.docs.forEach(d=>PROG[d.id]=d.data());if(first){first=false;lateAlert();wxCheck();loadSugs()}sugFilter();widgetPush();if(SECTION==='prog')renderProg();if(SECTION==='home')renderHome()},e=>{if(SECTION==='prog')toast('تعذّر تحميل الموقف التنفيذي: '+(e.code||''),3500)});
   unsubPcfg=FS.collection(C('pcfg')).doc('main').onSnapshot(s=>{if(s.exists)setPcfg(s.data());if(SECTION==='prog')renderProg()},()=>{})}
 function setPcfg(x){const w={...DEFW};if(x.w)for(const s of PSTG)if(x.w[s.k]!=null)w[s.k]=+x.w[s.k];PCFG={w,start:x.start||PCFG.start,days:+x.days||PCFG.days,editors:Array.isArray(x.editors)?x.editors:[],base:x.base||'',dur:x.dur||{}}}
 function stopProg(){[unsubProg,unsubPcfg].forEach(u=>u&&u());stopPay();unsubProg=unsubPcfg=null;PROG={};progMine=''}
-const BASE_D='2026-11-28',BASE_V='2026-11-28c';
-async function maybeSeed(){if(!canProg()||PCFG.base===BASE_V)return;try{await seedBase(false)}catch(e){}}
-async function seedBase(ask){if(ask&&!confirm('سيُستبدل الموقف الحالي لجميع الفلل بموقف لوحتي 28/11/2026. هل تريد المتابعة؟'))return;
-  const B=await (await fetch('data/prog_base.json')).json();const now=Date.now();const b=FS.batch();
-  for(const c of Object.keys(ROOF)){const it=B[c]||{};const d={...it,co:ROOF[c].co,ut:now,ub:'الموقف الابتدائي',h:[{t:now,by:ME,x:'إدخال الموقف من لوحتي 28/11/2026'}]};
-    Object.keys(it).forEach(k=>{if(it[k]>=100)d['d_'+k]=BASE_D});b.set(pcol().doc(c),d)}
-  await b.commit();await FS.collection(C('pcfg')).doc('main').set({base:BASE_V,by:ME,t:now},{merge:true});PCFG.base=BASE_V;writeSnap();toast('تم إدخال موقف 28/11/2026 لجميع الفلل ✓',3500)}
+const BASE_D='2026-11-28';
 async function writeSnap(){try{const a=aggr();const st={};PSTG.forEach(s=>st[s.k]=r1(a.st[s.k]));const co={};for(const k of Object.keys(PCO))co[k]=r1(aggr(c=>ROOF[c].co===k).pct);
   await FS.collection(C('psnap')).doc(todayS()).set({pct:r1(a.pct),st,co,t:Date.now(),by:ME})}catch(e){}}
 
@@ -2005,10 +1999,10 @@ function progMore(){const isT=isTeam();
     ${isT?'<button class="btn g" id="pCmp">⚖️ مقارنة المقاولين والتقييم</button><button class="btn g" id="pWk">📋 التقرير الأسبوعي</button><button class="btn g" id="pDk">🎞 عرض الاجتماع الأسبوعي (PDF)</button><button class="btn g" id="pSum">☀️ ملخص الأمس</button><button class="btn g" id="pCur">📈 منحنى التقدّم (المخطط مقابل الفعلي)</button>':''}
     <button class="btn g" id="pPl">📅 التخطيط: التوقع والمطلوب ومعدل الإنتاج</button><button class="btn g" id="pMo">🗓 التقرير الشهري${isT?' للمقاول':''}</button>${canProg()?`<button class="btn g" id="pSg">💡 اقتراحات من تقارير المقاولين (${SUGS.length})</button>`:''}<button class="btn g" id="pWx">🌧 الطقس وأعمال العزل</button>
     <button class="btn" id="pPdf">⬇ تقرير PDF</button><button class="btn g" id="pXl">⬇ تقرير Excel</button>
-    ${canProg()?'<button class="btn g" id="pCfg">⚙ أوزان المراحل ومددها والبرنامج الزمني</button>':''}${isAdmin()?'<button class="btn g" id="pPerm">👥 تحديد المسؤولين عن التحديث</button><button class="btn g" id="pSeed">↺ إعادة إدخال موقف 28/11/2026</button>':''}
+    ${canProg()?'<button class="btn g" id="pCfg">⚙ أوزان المراحل ومددها والبرنامج الزمني</button>':''}${isAdmin()?'<button class="btn g" id="pPerm">👥 تحديد المسؤولين عن التحديث</button>':''}
     <button class="btn g" id="pmX">إغلاق</button></div>`);
   if($('#pCur'))$('#pCur').onclick=progCurve;if($('#pWk'))$('#pWk').onclick=()=>progWeekly();if($('#pDk'))$('#pDk').onclick=()=>{close();progDeck()};$('#pPl').onclick=()=>progPlan();$('#pMo').onclick=()=>progMonthAsk();if($('#pSg'))$('#pSg').onclick=sugPanel;$('#pWx').onclick=async()=>{await wxCheck();wxPanel()};if($('#pCmp'))$('#pCmp').onclick=progCompare;if($('#pSum'))$('#pSum').onclick=()=>morningSummary();$('#pXl').onclick=()=>progExportAsk('xlsx');$('#pPdf').onclick=()=>progExportAsk('pdf');
-  if($('#pCfg'))$('#pCfg').onclick=progCfg;if($('#pPerm'))$('#pPerm').onclick=progPerms;if($('#pSeed'))$('#pSeed').onclick=async()=>{close();try{await seedBase(true)}catch(e){toast('تعذّر: '+(e.code||e.message),4000)}};$('#pmX').onclick=close}
+  if($('#pCfg'))$('#pCfg').onclick=progCfg;if($('#pPerm'))$('#pPerm').onclick=progPerms;$('#pmX').onclick=close}
 function progExportAsk(kind){if(!isTeam()){close();progExport(kind,progMine);return}
   dlg(`<h3>${kind==='pdf'?'تقرير PDF':'تقرير Excel'}</h3><p class="q">اختر نطاق التقرير.</p><div class="row" style="flex-direction:column">
     <button class="btn" data-sc="">البلوك كاملاً (149 فيلا)</button>${Object.keys(PCO).map(k=>`<button class="btn g" data-sc="${k}"><img src="${coMark(k)}" style="height:20px;vertical-align:middle;margin-inline-end:6px">${PCO[k]}</button>`).join('')}
@@ -2830,7 +2824,7 @@ async function finExport(kind){try{busy('جارٍ التجهيز…');await docu
   const data=pdf.output('blob');busy();await downloads.save({filename:`Payments_${todayS()}.pdf`,data})}catch(e){busy();toast('تعذّر الاستخراج: '+(e.message||e),4500)}}
 const payPanel=()=>finPanel('pay');
 
-window.__progX={pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,seedBase,get PROG(){return PROG},aggr};
+window.__progX={pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,get PROG(){return PROG},aggr};
 
 }
 </script>
