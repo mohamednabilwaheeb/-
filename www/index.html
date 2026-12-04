@@ -109,6 +109,12 @@ img.fvp{display:block;width:100%;max-width:none;margin:0 auto 12px;background:#f
 .dwv{display:flex;flex-wrap:wrap;gap:5px}.dwv span{border:1px solid var(--line,#d7deea);border-radius:8px;padding:2px 9px;font:700 12px Cairo}
 .dwvw .dwst{flex:1;position:relative;overflow:hidden;background:#fff}.dwvw .dwst.fvc{overflow:auto;background:#1b2230}.dwvw .fvb{flex-wrap:wrap}.dwt{display:flex;gap:6px;align-items:center;overflow-x:auto;order:3;width:100%;padding-top:6px;scrollbar-width:none}.dwt .chip button{white-space:nowrap}.dwt .chip{display:inline-flex}.dwt .chip button{padding:5px 9px}
 canvas.fvp{display:block;width:100%;margin:0 auto 12px;background:#fff;box-shadow:0 4px 20px #0006}
+.ptabs{display:flex;gap:6px;margin:6px 0 10px}.ptabs button{flex:1;border:1px solid var(--line,#ddd);background:#fff;border-radius:10px;padding:8px;font:700 13px Cairo,Arial;color:#13294b}.ptabs button.on{background:#13294b;color:#fff;border-color:#13294b}
+.pbody{max-height:60vh;overflow:auto}.pcard{border:1px solid var(--line,#e3e3e3);border-radius:12px;padding:8px 10px;margin:0 0 8px;background:#fafbfd}.pch{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pch small{color:var(--mute,#888)}.pch .sp{flex:1}
+.pmem{border-top:1px dashed #ddd;margin-top:6px;padding-top:6px}.pgrid{display:grid;grid-template-columns:1fr;gap:2px;margin-top:6px}.prow .psw{margin-inline-start:auto}.prow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0}
+.psw{position:relative;display:inline-block;width:42px;height:24px;flex:none}.psw input{position:absolute;opacity:0;width:100%!important;height:100%;margin:0;cursor:pointer;z-index:1}.psw i{position:absolute;inset:0;background:#cfd5de;border-radius:12px;transition:.2s}.psw i:after{content:'';position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0003}
+.psw.on i{background:#1f8a4c}.psw.on i:after{right:21px}.psw.dis{opacity:.55}.btn.sm{padding:3px 8px;font-size:11px;min-height:0}
+.pcardh{display:flex;flex-direction:column;align-items:flex-start}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -359,7 +365,7 @@ details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.b
 
 <section class="view on" id="vHome"><div class="home">
   <img class="hlogo" src="img/logo.png" alt="TAAM"><div class="hen">DHAHIAT SUMOU MAKKAH · BLOCK 5</div><h2 id="hHi"></h2>
-  <div class="cards"><div id="hWx"></div><div id="hTask"></div><div id="hDash"></div>
+  <div class="cards"><div id="hWx"></div><div id="hPerm"></div><div id="hTask"></div><div id="hDash"></div>
     <div class="phc"><div class="phh"><b>المرحلة الأولى</b><span class="st ok">جارية</span></div>
       <div class="cards2"><button class="card" data-sec="snag" data-ph="1"><span class="ci">📍</span><b>Snag List</b><small id="hSnag">ملاحظات الفلل على اللوحات</small></button>
       <button class="card" data-sec="prog"><span class="ci">📊</span><b>الموقف التنفيذي</b><small id="hProg">إنجاز أعمال الأسطح</small></button><button class="card soon" data-sec="dwg" data-ph="1"><span class="ci">📄</span><b>اللوحات</b><small>تُرفع قريباً</small></button></div></div>
@@ -818,7 +824,7 @@ function afterProfile(){if(!USER)return;ME=(PROFILE&&PROFILE.name)||USER.email.s
   if(isAdmin()||(PROFILE&&PROFILE.approved)){
     if(PROFILE&&PROFILE.mustChange){stopSync();showAuth('newpw');return}
     const wasLocked=$('#auth').classList.contains('on');hideAuth();
-    if(ROLE()==='contractor'){startRepBase();scheduleReminders();startProg();lateAlert()}else{startSync();startAct();startReq();startRepBase();startTeamWatch();startProg();scheduleMorning();startPay()}
+    if(ROLE()==='contractor'){startRepBase();startCoPerm();scheduleReminders();startProg();lateAlert()}else{startSync();startAct();startReq();startRepBase();startTeamWatch();startProg();scheduleMorning();startPay()}
     if(!navDone){navDone=true;if(!(cur&&$('#vVilla').classList.contains('on')))nav(ROLE()==='contractor'?'rep':'home')}
     accountChecks();if(!TEST)setTimeout(pushInit,1500);if(wasLocked)toast(greet(),3500)}
   else{stopSync();showAuth(PROFILE&&PROFILE.disabled?'disabled':'pending')}}
@@ -837,8 +843,8 @@ function userMenu(){const bio=lsGet('snag5_bio')==='1';const lg=USER&&legacyMail
   <div class="row" style="flex-direction:column">${TEST&&isTeam()?'<button class="btn g" id="mCopy">📋 نسخ البيانات الفعلية إلى النسخة التجريبية</button>':''}${isAdmin()?`<button class="btn" id="mUsers">👥 إدارة المستخدمين${REQ?` (${REQ} بانتظار الإجراء)`:''}</button>`:''}
   ${lg?'<button class="btn g" id="mMail">✉️ إضافة البريد الإلكتروني</button>':USER?'<button class="btn g" id="mMail2">✉️ تغيير البريد الإلكتروني</button>':''}
   <button class="btn g" id="mBio">${bio?'إلغاء الدخول بالبصمة':'تفعيل الدخول بالبصمة'}</button>
-  <button class="btn g" id="mDua">${lsGet('snag5_dua')==='0'?'تشغيل الأذكار':'إيقاف الأذكار'}</button><button class="btn g" id="mNotif">🔔 إعدادات الإشعارات</button><button class="btn g" id="mTheme">${{auto:'🌗 المظهر: تلقائي حسب الجهاز',light:'☀️ المظهر: فاتح',dark:'🌙 المظهر: داكن'}[lsGet('snag5_theme')||'auto']}</button>${USER&&USER.uid===STAT_OWNER?'<button class="btn g" id="mStat">📈 إحصائيات الاستخدام</button>':''}<button class="btn g" id="mUpd">🔄 البحث عن تحديث</button><button class="btn g" id="mOut">تسجيل الخروج</button><button class="btn g" id="mX">إغلاق</button></div>`);
-  $('#mUpd').onclick=()=>{close();checkUpdate(true)};$('#mNotif').onclick=notifPanel;if($('#mStat'))$('#mStat').onclick=statPanel;if($('#mMail2'))$('#mMail2').onclick=()=>emailPrompt('',true);$('#mTheme').onclick=()=>{const o=['auto','light','dark'],c=lsGet('snag5_theme')||'auto';lsSet('snag5_theme',o[(o.indexOf(c)+1)%3]);applyTheme();userMenu()};$('#mDua').onclick=()=>{lsSet('snag5_dua',lsGet('snag5_dua')==='0'?'1':'0');close();toast(lsGet('snag5_dua')==='0'?'تم إيقاف الأذكار.':'تم تشغيل الأذكار.');if(lsGet('snag5_dua')!=='0')showDua()};
+  <button class="btn g" id="mDua">${lsGet('snag5_dua')==='0'?'تشغيل الأذكار':'إيقاف الأذكار'}</button>${isAdmin()?'<button class="btn" id="mPerm">👥 صلاحيات فريق العمل</button>':''}${isCoMgr()?'<button class="btn" id="mCoPerm">👥 صلاحيات فريق الشركة</button>':''}<button class="btn g" id="mNotif">🔔 إعدادات الإشعارات</button><button class="btn g" id="mTheme">${{auto:'🌗 المظهر: تلقائي حسب الجهاز',light:'☀️ المظهر: فاتح',dark:'🌙 المظهر: داكن'}[lsGet('snag5_theme')||'auto']}</button>${USER&&USER.uid===STAT_OWNER?'<button class="btn g" id="mStat">📈 إحصائيات الاستخدام</button>':''}<button class="btn g" id="mUpd">🔄 البحث عن تحديث</button><button class="btn g" id="mOut">تسجيل الخروج</button><button class="btn g" id="mX">إغلاق</button></div>`);
+  $('#mUpd').onclick=()=>{close();checkUpdate(true)};$('#mNotif').onclick=notifPanel;if($('#mPerm'))$('#mPerm').onclick=()=>{close();permsPanel()};if($('#mCoPerm'))$('#mCoPerm').onclick=()=>{close();coPermsPanel()};if($('#mStat'))$('#mStat').onclick=statPanel;if($('#mMail2'))$('#mMail2').onclick=()=>emailPrompt('',true);$('#mTheme').onclick=()=>{const o=['auto','light','dark'],c=lsGet('snag5_theme')||'auto';lsSet('snag5_theme',o[(o.indexOf(c)+1)%3]);applyTheme();userMenu()};$('#mDua').onclick=()=>{lsSet('snag5_dua',lsGet('snag5_dua')==='0'?'1':'0');close();toast(lsGet('snag5_dua')==='0'?'تم إيقاف الأذكار.':'تم تشغيل الأذكار.');if(lsGet('snag5_dua')!=='0')showDua()};
   if(isAdmin())$('#mUsers').onclick=usersPanel;if($('#mMail'))$('#mMail').onclick=()=>emailPrompt();
   if(TEST&&isTeam())$('#mCopy').onclick=async()=>{close();busy('جارٍ نسخ البيانات الفعلية…');try{const s=await FS.collection('v').get();for(const d of s.docs)await FS.collection('t_v').doc(d.id).set(d.data());busy();toast(`تم نسخ بيانات ${s.docs.length} فيلا إلى النسخة التجريبية ✓ (لم تتأثر النسخة الأصلية)`,4500)}catch(e){busy();toast('تعذّر النسخ: '+(e.code||e.message),4000)}};
   $('#mBio').onclick=async()=>{if(bio){try{await BIO()&&BIO().deleteCredentials({server:BIO_SRV})}catch(e){}lsSet('snag5_bio',null);toast('تم إلغاء الدخول بالبصمة.');close()}
@@ -914,11 +920,11 @@ async function installSandbox(){
   const now=Date.now();
   for(const c of Object.keys(roof)){const it=base[c]||{};const d={...it,co:'PCC',ut:now,ub:'الموقف الحالي',h:[{t:now,by:'النظام',x:'الموقف الحالي المسجّل'}]};for(const k in it)if(typeof it[k]==='number'&&it[k]>=100)d['d_'+k]='2026-11-28';store['t_prog/'+c]=d}
   store['t_pcfg/main']={editors:['uTeam','uAdmin'],start:'2026-12-01',days:58,base:'2026-11-28c',w:{s1:10,s2:10,s3:15,s4:20,s5:25,s6:20}};
-  store['t_companies/cPCC']={name:'شركة تخطيط للمقاولات والتطوير العقاري',pco:'PCC',active:true,code:'TEST-PCC',color:'#022366',t:now};
+  store['t_companies/cPCC']={name:'شركة تخطيط للمقاولات والتطوير العقاري',pco:'PCC',active:true,code:'TEST-PCC',color:'#022366',t:now,mgr:['uCon']};
   store['users/uAdmin']={name:'مدير (تجربة)',username:'admintest',approved:true};store['admins/uAdmin']={role:'test',t:now};
   store['users/uTeam']={name:'فريق تام (تجربة)',username:'teamtest',approved:true};
   store['users/uCon']={name:'مقاول تخطيط (تجربة)',username:'contest',approved:true,role:'contractor',company:'cPCC'};
-  users['admin@test']={p:'x',uid:'uAdmin'};users['team@test']={p:'x',uid:'uTeam'};users['con@test']={p:'x',uid:'uCon'};
+  users['admin@test']={p:'x',uid:'uAdmin'};users['team@test']={p:'x',uid:'uTeam'};users['con@test']={p:'x',uid:'uCon'};users['con2@test']={p:'x',uid:'uCon2'};store['users/uCon2']={name:'مهندس المقاول (تجربة)',username:'con2test',approved:true,role:'contractor',company:'cPCC'};store['t_rep/cp_cPCC']={cid:'cPCC',kind:'cperm',status:'cfg',mem:{uCon:{n:'مقاول تخطيط (تجربة)',t:now},uCon2:{n:'مهندس المقاول (تجربة)',t:now}},perm:{uCon2:{ph:0}}};
   const t=todayS();
   store['t_rep/'+t+'_cPCC']={cid:'cPCC',date:t,status:'sent',sentAt:now,eq:2,eqn:'بوبكات، ماكينة رش فوم',deliv:'استلام 300م² بلاط عازل، 2 طن أسمنت',villas:{'D01-367':{items:{'الرغوية':{w:3,pct:60},'العزل المائي':{w:2}},note:'تم رش الرغوية في السطح'},'V18-360':{items:{'اللياسة':{w:4,pct:100}}}}};
   {const yd=addD(t,-1);store['t_rep/'+yd+'_cPCC']={cid:'cPCC',date:yd,status:'sent',sentAt:now-864e5,eq:2,staff:[{r:'مدير مشروع',n:1},{r:'مهندس موقع',n:2},{r:'مراقب',n:6},{r:'مساح',n:1}],staffN:'م. السيد لبيب، م. أحمد، م. خالد',villas:{'D01-367':{items:{'الرغوية':{w:4}}}}};
@@ -927,7 +933,7 @@ async function installSandbox(){
   curU=mkU('admin@test');
   // ----- role switcher bar -----
   const bar=document.createElement('div');bar.id='sbx';
-  bar.innerHTML='<b>🧪 تجربة:</b><button data-sbx="admin@test">مدير</button><button data-sbx="team@test">فريق تام</button><button data-sbx="con@test">مقاول تخطيط</button><button id="sbxR" title="إرجاع بيانات التجربة لأولها">♻️ تصفير</button><span id="sbxNow"></span>';
+  bar.innerHTML='<b>🧪 تجربة:</b><button data-sbx="admin@test">مدير</button><button data-sbx="team@test">فريق تام</button><button data-sbx="con@test">مدير المقاول</button><button data-sbx="con2@test">مهندس المقاول</button><button id="sbxR" title="إرجاع بيانات التجربة لأولها">♻️ تصفير</button><span id="sbxNow"></span>';
   document.body.appendChild(bar);
   document.querySelectorAll('[data-sec=boq],[data-sec=dwg]').forEach(b=>{b.classList.remove('soon');const sm=b.querySelector('small');if(sm)sm.textContent='🧪 نسخة تجريبية — جرّبها'});
   bar.querySelectorAll('[data-sbx]').forEach(b=>b.onclick=()=>sandboxRole(b.dataset.sbx,b.textContent));bar.querySelector('#sbxR').onclick=()=>location.reload();
@@ -1116,6 +1122,7 @@ function drawMarks(){
 function onDrawTap(X,Y,e,t){
   const mk=t.closest&&t.closest('.mkr');
   if(mk&&!pending){openMark(mk.dataset.id);return}
+  if(!can('snag')){noPerm('تعديل Snag List');return}
   if(!pending){toast('اختر بنداً من القائمة أولاً ثم اضغط "حدد مكانه"');return}
   const v=D.villas[cur];const [W,H]=D.meta[`${v.model}_${floor}`];
   const [x,y]=unrot(X,Y,W,H);
@@ -1472,6 +1479,8 @@ function nav(sec){
   const contr=ROLE()==='contractor';$('#helpB').style.display='';
   if(sec==='home'){$('#vHome').classList.add('on');$('#ttl').textContent='Dhahiat Sumou Makkah TAAM';$('#sub').textContent='اختر القسم';$('#back').style.display='none';renderHome()}
   else if(sec==='snag'){$('#vPlan').classList.add('on');$('#ttl').textContent='Dhahiat Sumou – Block 5';$('#sub').textContent='Snag List';$('#back').style.display='';cur=null;pending=null;colorPlan();setTimeout(()=>planPZ&&planPZ.refit(),30)}
+  else if(sec==='prog'&&contr&&!cp('prog')){noPerm('الاطلاع على الموقف التنفيذي');SECTION='rep';$('#vRep').classList.add('on')}
+  else if(sec==='rep'&&!contr&&!can('rep')){noPerm('الاطلاع على تقارير المقاولين');nav('home');return}
   else if(sec==='prog'){$('#vProg').classList.add('on');$('#ttl').textContent='الموقف التنفيذي';$('#sub').textContent=contr?coName(myCo()):'أعمال الأسطح — المرحلة الأولى';$('#back').style.display='';
     loadRoof().then(()=>{if(!progPZ)drawProgPlan();renderProg();setTimeout(()=>progPZ&&progPZ.refit(),30)})}
   else if(sec==='boq'){$('#vBoq').classList.add('on');$('#ttl').textContent='حصر الكميات';$('#sub').textContent='نسخة تجريبية — Block 5';$('#back').style.display='';renderBoq()}
@@ -1479,7 +1488,7 @@ function nav(sec){
   else if(sec==='rep'){$('#vRep').classList.add('on');$('#ttl').textContent=contr?'تقرير الأعمال اليومي':'تقارير المقاولين';$('#sub').textContent=contr?coName(myCo()):'Dhahiat Sumou – Block 5';$('#back').style.display=contr?'none':'';
     if(!repPZ)drawRepPlan();renderRep();setTimeout(()=>repPZ&&repPZ.refit(),30)}
 }
-function renderHome(){$('#hHi').textContent=greet();{const hw=$('#hWx');if(hw){hw.innerHTML=USER?wxStrip():'';if(USER&&(!WX||WX.hk!==todayS()+'T'+String(new Date().getHours()).padStart(2,'0')))wxCheck()}}try{usageTick()}catch(e){}renderDash();try{renderTasks();widgetPush()}catch(e){}{const hf=$('#hFin');if(hf){if(finOk()&&USER){const due=PAYS.filter(p=>!p.paid&&p.d<=todayS());hf.innerHTML=`<button class="card" id="hFinB"><span class="ci">💰</span><b>المستخلصات والدفعات</b><small>${due.length?`مستحقة الآن: ${due.length} دفعة`:'قسم خاص — يظهر لك وللمدير فقط'}</small></button>`;$('#hFinB').onclick=()=>finPanel('pay')}else hf.innerHTML=''}}if(ROOF&&Object.keys(PROG).length){{const a0=aggr();$('#hProg').textContent=`الإنجاز ${r1(a0.pct)}% — المخطط ${r1(plannedOf(a0.cs))}%`}}
+function renderHome(){$('#hHi').textContent=greet();{const hp=$('#hPerm');if(hp){hp.innerHTML=isAdmin()?'<button class="card pcardh" id="hPermB"><span class="ci">👥</span><b>صلاحيات فريق العمل</b><small>فريق تام ومديري شركات المقاولين — من مكان واحد</small></button>':'';if($('#hPermB'))$('#hPermB').onclick=()=>permsPanel()}}{const hw=$('#hWx');if(hw){hw.innerHTML=USER?wxStrip():'';if(USER&&(!WX||WX.hk!==todayS()+'T'+String(new Date().getHours()).padStart(2,'0')))wxCheck()}}try{usageTick()}catch(e){}renderDash();try{renderTasks();widgetPush()}catch(e){}{const hf=$('#hFin');if(hf){if(finOk()&&USER){const due=PAYS.filter(p=>!p.paid&&p.d<=todayS());hf.innerHTML=`<button class="card" id="hFinB"><span class="ci">💰</span><b>المستخلصات والدفعات</b><small>${due.length?`مستحقة الآن: ${due.length} دفعة`:'قسم خاص — يظهر لك وللمدير فقط'}</small></button>`;$('#hFinB').onclick=()=>finPanel('pay')}else hf.innerHTML=''}}if(ROOF&&Object.keys(PROG).length){{const a0=aggr();$('#hProg').textContent=`الإنجاز ${r1(a0.pct)}% — المخطط ${r1(plannedOf(a0.cs))}%`}}
   const t=Object.values(REPS).filter(r=>r.date===todayS()&&r.status==='sent').length,n=Object.values(COS).filter(c=>c.active!==false).length;
   $('#hRep').textContent=n?`اليوم: أرسل ${t} من أصل ${n} مقاولين تقاريرهم`:'التقارير اليومية والأسبوعية'}
 $('#vHome').onclick=e=>{const b=e.target.closest('[data-sec]');if(!b)return;const s=b.dataset.sec;if(b.dataset.ph&&phase!==+b.dataset.ph){const pb=$(`#phase [data-p="${b.dataset.ph}"]`);if(pb)pb.click()}
@@ -1495,7 +1504,7 @@ function startRepBase(){if(unsubCo||!FS)return;
 function subRep(){if(unsubRep){unsubRep();unsubRep=null}REPS={};if(!FS)return;
   let q=repCol().where('date','==',repDate);if(!isTeam())q=q.where('cid','==',myCo());
   unsubRep=q.onSnapshot(s=>{REPS={};s.docs.forEach(d=>REPS[d.id]={id:d.id,...d.data()});if(SECTION==='rep')renderRep();if(SECTION==='home')renderHome()},e=>{toast('تعذّر تحميل التقارير: '+(e.code||''),3500)})}
-function stopRep(){[unsubCo,unsubW,unsubRep,unsubToday].forEach(u=>u&&u());unsubCo=unsubW=unsubRep=unsubToday=null;clearInterval(repTimer);COS={};REPS={};repSel.clear();navDone=false}
+function stopRep(){if(unsubCp){unsubCp();unsubCp=null}cpStarted=false;CPERM={};[unsubCo,unsubW,unsubRep,unsubToday].forEach(u=>u&&u());unsubCo=unsubW=unsubRep=unsubToday=null;clearInterval(repTimer);COS={};REPS={};repSel.clear();navDone=false}
 
 /* ---------- notifications ---------- */
 function notify(title,body,extra){toast(body,6000);if(!nOn(NTYPE_OF(extra)))return;
@@ -1549,7 +1558,7 @@ function colorRepPlan(){document.querySelectorAll('#rvillas .rv').forEach(g=>{co
   pg.setAttribute('stroke',sel?'#a91a2c':en.length>1?'#111':'#8d8d96');pg.setAttribute('stroke-width',sel?'2.2':en.length>1?'1.2':'0.5');
   if(sel&&!en.length)pg.setAttribute('fill','#f6d5da');tw.textContent=w?`👷 ${w}`:'';g.querySelector('text').setAttribute('fill',en.length?'#fff':'#2b2b30');const rm=g.querySelector('.rm');if(rm)rm.setAttribute('fill',en.length?'#ffe3e8':'#a91a2c')})}
 const myRep=()=>REPS[repId(repDate,myCo())];
-const canEditRep=()=>TEST?(ROLE()==='contractor'&&!!myCo()):(ROLE()==='contractor'&&repDate===todayS()&&!(myRep()&&myRep().status==='sent')&&COS[myCo()]&&COS[myCo()].active!==false);
+const canEditRep=()=>cp('rep')&&(TEST?(ROLE()==='contractor'&&!!myCo()):(ROLE()==='contractor'&&repDate===todayS()&&!(myRep()&&myRep().status==='sent')&&COS[myCo()]&&COS[myCo()].active!==false));
 
 /* ---------- report screen ---------- */
 function renderRepHead(){const el=$('#repStatus');if(!el)return;if(ROLE()!=='contractor'||repDate!==todayS()){el.textContent='';return}
@@ -1563,15 +1572,15 @@ function renderRep(){if(!$('#vRep').classList.contains('on'))return;const contr=
     <div class="chip dnav"><button id="rPrev" aria-label="اليوم السابق">→</button><label class="dl"><span>${repDate===t?'اليوم · ':''}${dayLabel(repDate)}</span><input type="date" id="rDate" value="${repDate}" max="${t}"></label><button id="rNext" aria-label="اليوم التالي" ${repDate>=t?'disabled':''}>←</button></div>
     ${isTeam()?`<select id="rCo" class="sel"><option value="">جميع المقاولين</option>${Object.values(COS).sort((a,b)=>(a.t||0)-(b.t||0)).map(c=>`<option value="${esc(c.id)}" ${repCo===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}
     <span id="repStatus"></span><span class="sp"></span>
-    ${contr&&myPco()?'<button class="btn" id="rProg">📊 الموقف التنفيذي</button>':''}
-    ${canEditRep()?'<button class="btn g" id="rCopy">📋 نسخ تقرير الأمس</button>':''}
-    <button class="btn g" id="rWeek">📊 الأسبوعي</button><button class="btn g" id="rMon">📅 الشهري</button>${isTeam()?'<button class="btn g" id="rDay">⬇ تقرير اليوم</button><button class="btn" id="rTaam">📤 تقرير تام اليومي</button>':''}
+    ${contr&&myPco()&&cp('prog')?'<button class="btn" id="rProg">📊 الموقف التنفيذي</button>':''}
+    ${contr&&isCoMgr()?'<button class="btn g" id="rCoPerm">👥 فريق الشركة</button>':''}${canEditRep()?'<button class="btn g" id="rCopy">📋 نسخ تقرير الأمس</button>':''}
+    <button class="btn g" id="rWeek">📊 الأسبوعي</button><button class="btn g" id="rMon">📅 الشهري</button>${isTeam()?'<button class="btn g" id="rDay">⬇ تقرير اليوم</button>'+(can('taam')?'<button class="btn" id="rTaam">📤 تقرير تام اليومي</button>':'')+'':''}
     ${isAdmin()?'<button class="btn g" id="rCos">🏗 المقاولين</button><button class="btn g" id="rWork">⚙ البنود</button>':''}`;
   renderRepHead();
   $('#rPrev').onclick=()=>setRepDate(addD(repDate,-1));$('#rNext').onclick=()=>{if(repDate<t)setRepDate(addD(repDate,1))};
   $('#rDate').onchange=e=>{if(e.target.value)setRepDate(e.target.value>t?t:e.target.value)};
   if($('#rCo'))$('#rCo').onchange=e=>{repCo=e.target.value;colorRepPlan();renderRepFoot()};
-  if($('#rProg'))$('#rProg').onclick=()=>nav('prog');if($('#rCopy'))$('#rCopy').onclick=copyYesterday;$('#rWeek').onclick=()=>weeklyPanel();$('#rMon').onclick=()=>monthlyPanel();
+  if($('#rProg'))$('#rProg').onclick=()=>nav('prog');if($('#rCoPerm'))$('#rCoPerm').onclick=coPermsPanel;if($('#rCopy'))$('#rCopy').onclick=copyYesterday;$('#rWeek').onclick=()=>weeklyPanel();$('#rMon').onclick=()=>monthlyPanel();
   if($('#rDay'))$('#rDay').onclick=()=>exportPanel(repDate,repDate,'daily');if($('#rTaam'))$('#rTaam').onclick=()=>taamBuilder(repDate);
   if($('#rCos'))$('#rCos').onclick=companiesPanel;if($('#rWork'))$('#rWork').onclick=workPanel;
   colorRepPlan();renderRepFoot()}
@@ -1636,7 +1645,7 @@ function editVillas(codes,cid){
       <p class="q">المعوقات:</p><div class="wchips">${OBST.map(o=>`<button class="wc ${S.obst.includes(o)?'on':''}" data-ob="${esc(o)}">${esc(o)}</button>`).join('')}</div>
       <input id="obO" placeholder="معوّق آخر…" value="${esc(S.obst.filter(o=>!OBST.includes(o)).join('، '))}">
       <p class="q" style="margin-top:8px">ملاحظات:</p><textarea id="vNote" placeholder="اكتب ملاحظاتك، أو استخدم الإدخال الصوتي 🎤 من لوحة المفاتيح…">${esc(S.note)}</textarea>
-      <p class="q" style="margin-top:8px">صور الأعمال:</p><div class="thumbs">${S.photos.map(p=>`<span class="tw"><img data-rph="${esc(p)}" alt=""><button data-rmp="${esc(p)}">×</button></span>`).join('')}<label class="addph">📷<input type="file" accept="image/*" capture="environment" multiple id="phIn" hidden></label></div>
+      <p class="q" style="margin-top:8px">صور الأعمال:</p><div class="thumbs">${S.photos.map(p=>`<span class="tw"><img data-rph="${esc(p)}" alt=""><button data-rmp="${esc(p)}">×</button></span>`).join('')}${cp('ph')?`<label class="addph">📷<input type="file" accept="image/*" capture="environment" multiple id="phIn" hidden></label>`:''}</div>
     </details>
     <div class="row"><button class="btn" id="eOk" ${sel.length?'':'disabled'}>حفظ</button>${r&&codes.some(c=>r.villas&&r.villas[c])?'<button class="btn g" id="eDel">🗑 حذف من التقرير</button>':''}<span class="sp"></span><button class="btn g" id="eX">إلغاء</button></div>`;
     fillRph($('#box'));bind()};
@@ -1855,6 +1864,59 @@ async function taamPdf(date,d,cur){const {day,dt}=taamDate(date),P=taamParts(d,c
   const fn=`التقرير-اليومي-للأعمال-${date}.pdf`;await (downloads&&downloads.save?downloads.save:fileChooser)({filename:fn,data:pdf.output('blob')});
 }
 
+/* ========== الصلاحيات من برّه الأقسام: فريق تام (مدير تام) + فريق المقاول (مدير شركة المقاول) ========== */
+const TPERM=[['snag','📍','تعديل Snag List'],['prog','📊','تعديل الموقف التنفيذي'],['rep','🏗','الاطلاع على تقارير المقاولين'],['taam','📤','إعداد تقرير تام اليومي'],['fin','💰','الماليات (الدفعات والمستخلصات)'],['boq','📐','تعديل حصر الكميات'],['dwg','📄','رفع اللوحات']];
+const CPERMS=[['rep','🏗','إعداد وإرسال التقرير اليومي'],['prog','📊','الاطلاع على الموقف التنفيذي'],['ph','📷','رفع صور الأعمال']];
+let CPERM={},unsubCp=null;
+const can=k=>{if(!USER||isAdmin()||ROLE()==='contractor')return true;return (((PCFG.perm||{})[USER.uid])||{})[k]!==0};
+const isCoMgr=()=>{const c=COS[myCo()];return !!(c&&USER&&(c.mgr||[]).includes(USER.uid))};
+const cp=k=>!USER||ROLE()!=='contractor'||isCoMgr()||((((CPERM.perm||{})[USER.uid])||{})[k]!==0);
+function noPerm(t){toast(`صلاحية «${t}» مقفولة لحسابك — كلّم ${ROLE()==='contractor'?'مدير شركتك':'مدير المشروع'}.`,3800)}
+let cpStarted=false;function startCoPerm(){if(cpStarted||!FS||ROLE()!=='contractor'||!myCo())return;cpStarted=true;const ref=repCol().doc('cp_'+myCo()),sub=()=>{if(unsubCp)return;unsubCp=ref.onSnapshot(d=>{CPERM=d.exists?d.data():{};if(SECTION==='rep')renderRep()},()=>{})};
+  ref.set({cid:myCo(),kind:'cperm',status:'cfg',mem:{[USER.uid]:{n:ME,t:Date.now()}}},{merge:true}).then(sub,sub)}
+const pSw=(on,attrs,dis)=>`<label class="psw ${on?'on':''} ${dis?'dis':''}"><input type="checkbox" ${attrs} ${on?'checked':''} ${dis?'disabled':''}><i></i></label>`;
+async function permsPanel(tab){if(!isAdmin())return;tab=tab||'t';dlg('<h3>👥 صلاحيات فريق العمل</h3><p class="q">جارٍ التحميل…</p>');
+  let us=[],acc=new Set();const cps={};
+  try{us=(await FS.collection('users').get()).docs.map(d=>({id:d.id,...d.data()})).filter(u=>u.approved&&!u.disabled);acc=new Set((await FS.collection('pacc').get()).docs.map(d=>d.id))}catch(e){close();toast('تعذّر تحميل المستخدمين.');return}
+  for(const c of Object.keys(COS)){try{const d=await repCol().doc('cp_'+c).get();cps[c]=d.exists?d.data():{}}catch(e){cps[c]={}}}
+  const team=us.filter(u=>u.role!=='contractor'&&u.username!==ADMIN&&u.id!==ADMIN_UID).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
+  const P=JSON.parse(JSON.stringify(PCFG.perm||{})),ed=new Set(PCFG.editors),fin=new Set(acc),mgr={},CPm={};
+  Object.values(COS).forEach(c=>{mgr[c.id]=new Set(c.mgr||[]);CPm[c.id]=JSON.parse(JSON.stringify((cps[c.id]||{}).perm||{}))});
+  const tv=(u,k)=>k==='prog'?ed.has(u):k==='fin'?fin.has(u):(((P[u]||{})[k])!==0);
+  const ts=(u,k,on)=>{if(k==='prog'){on?ed.add(u):ed.delete(u)}else if(k==='fin'){on?fin.add(u):fin.delete(u)}else{(P[u]=P[u]||{})[k]=on?1:0}};
+  const cv=(c,u,k)=>(((CPm[c][u]||{})[k])!==0);
+  const draw=()=>{const box=$('#box');
+    box.innerHTML=`<h3>👥 صلاحيات فريق العمل</h3><div class="ptabs"><button data-tab="t" class="${tab==='t'?'on':''}">فريق تام (${team.length})</button><button data-tab="c" class="${tab==='c'?'on':''}">المقاولين (${Object.keys(COS).length})</button></div>
+    <div class="pbody">${tab==='t'?`<p class="q">مدير النظام عنده كل الصلاحيات. الأعضاء الجداد بياخدوا كل الصلاحيات ماعدا تعديل الموقف التنفيذي والماليات، لحد ما تغيّرهم.</p>
+      ${team.map(u=>`<div class="pcard"><div class="pch"><b>${esc(u.name||u.username)}</b><small dir="ltr">${esc(u.username||'')}</small><span class="sp"></span><button class="btn g sm" data-all="${esc(u.id)}">✓ الكل</button><button class="btn g sm" data-none="${esc(u.id)}">✗ الكل</button></div>
+        <div class="pgrid">${TPERM.map(([k,ic,l])=>`<div class="prow"><span>${ic} ${l}</span>${pSw(tv(u.id,k),`data-u="${esc(u.id)}" data-k="${k}"`)}</div>`).join('')}</div></div>`).join('')||'<p class="q">مفيش أعضاء معتمدين في فريق تام.</p>'}`
+     :`<p class="q">اختار <b>مدير الشركة</b> لكل مقاول — هو اللي يتحكم في صلاحيات فريقه من حسابه (عنده كل صلاحيات شركته).</p>
+      ${Object.values(COS).map(c=>{const mem=us.filter(u=>u.role==='contractor'&&u.company===c.id);return `<div class="pcard"><div class="pch">${coBadge(c.id,26)}<b>${esc(c.name)}</b><span class="sp"></span><small>${mem.length} حساب</small></div>
+        ${mem.map(u=>{const m=mgr[c.id].has(u.id);return `<div class="pmem"><div class="pch"><b>${esc(u.name||u.username)}</b><span class="sp"></span><span class="q" style="font-size:11px">مدير الشركة</span>${pSw(m,`data-mg="${esc(c.id)}" data-u="${esc(u.id)}"`)}</div>
+          <div class="pgrid">${CPERMS.map(([k,ic,l])=>`<div class="prow"><span>${ic} ${l}</span>${pSw(m||cv(c.id,u.id,k),`data-c="${esc(c.id)}" data-u="${esc(u.id)}" data-k="${k}"`,m)}</div>`).join('')}</div></div>`}).join('')||'<p class="q">مفيش حسابات معتمدة للشركة دي لسه.</p>'}</div>`}).join('')||'<p class="q">مفيش مقاولين مسجّلين.</p>'}`}</div>
+    <div class="row"><button class="btn" id="pmOk">✓ حفظ الصلاحيات</button><span class="sp"></span><button class="btn g" id="pmX">إغلاق</button></div>`;
+    box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw()});
+    box.querySelectorAll('input[data-k][data-u]:not([data-c])').forEach(i=>i.onchange=()=>{ts(i.dataset.u,i.dataset.k,i.checked);i.closest('.psw').classList.toggle('on',i.checked)});
+    box.querySelectorAll('[data-all],[data-none]').forEach(b=>b.onclick=()=>{const u=b.dataset.all||b.dataset.none,on=!!b.dataset.all;TPERM.forEach(([k])=>ts(u,k,on));draw()});
+    box.querySelectorAll('input[data-mg]').forEach(i=>i.onchange=()=>{const s=mgr[i.dataset.mg];i.checked?s.add(i.dataset.u):s.delete(i.dataset.u);draw()});
+    box.querySelectorAll('input[data-c]').forEach(i=>i.onchange=()=>{const o=CPm[i.dataset.c][i.dataset.u]=CPm[i.dataset.c][i.dataset.u]||{};o[i.dataset.k]=i.checked?1:0;i.closest('.psw').classList.toggle('on',i.checked)});
+    $('#pmX').onclick=close;
+    $('#pmOk').onclick=async()=>{$('#pmOk').disabled=true;try{
+      await FS.collection(C('pcfg')).doc('main').set({editors:[...ed],perm:P,by:ME,t:Date.now()},{merge:true});PCFG.editors=[...ed];PCFG.perm=P;
+      const b=FS.batch();for(const u of team){if(fin.has(u.id)&&!acc.has(u.id))b.set(FS.collection('pacc').doc(u.id),{by:ME,t:Date.now(),name:u.name||''});if(!fin.has(u.id)&&acc.has(u.id))b.delete(FS.collection('pacc').doc(u.id))}await b.commit();acc.clear();fin.forEach(x=>acc.add(x));
+      for(const c of Object.values(COS)){const nm=[...mgr[c.id]];if(JSON.stringify(nm.slice().sort())!==JSON.stringify((c.mgr||[]).slice().sort()))await coCol().doc(c.id).set({mgr:nm},{merge:true});
+        if(JSON.stringify(CPm[c.id])!==JSON.stringify((cps[c.id]||{}).perm||{}))await repCol().doc('cp_'+c.id).set({cid:c.id,kind:'cperm',status:'cfg',perm:CPm[c.id],by:ME,t:Date.now()},{merge:true})}
+      toast('تم حفظ الصلاحيات ✓');close();if(SECTION==='prog')renderProg()}catch(e){$('#pmOk').disabled=false;toast('تعذّر الحفظ: '+(e.code||e.message||''),4000)}}};
+  draw()}
+if(TEST)window.__perm={can:k=>can(k),cp:k=>cp(k),mgr:()=>isCoMgr()};
+function coPermsPanel(){if(!isCoMgr())return;const c=COS[myCo()]||{},mem=Object.entries((CPERM.mem)||{}).filter(([u])=>u!==USER.uid&&!(c.mgr||[]).includes(u)).sort((a,b)=>String(a[1].n).localeCompare(String(b[1].n),'ar'));
+  const Pm=JSON.parse(JSON.stringify(CPERM.perm||{}));const v=(u,k)=>(((Pm[u]||{})[k])!==0);
+  dlg(`<h3>👥 صلاحيات فريق الشركة</h3><p class="q">${esc(c.name||'')} — إنت مدير الشركة وعندك كل الصلاحيات. أفراد فريقك بيظهروا هنا بعد أول دخول ليهم للتطبيق.</p>
+    ${mem.map(([u,x])=>`<div class="pcard"><div class="pch"><b>${esc(x.n||'عضو')}</b><span class="sp"></span><small>آخر دخول ${x.t?dayLabel(dstr(new Date(x.t))):'—'}</small></div><div class="pgrid">${CPERMS.map(([k,ic,l])=>`<div class="prow"><span>${ic} ${l}</span>${pSw(v(u,k),`data-u="${esc(u)}" data-k="${k}"`)}</div>`).join('')}</div></div>`).join('')||'<p class="q">لسه مفيش أفراد سجّلوا دخول من شركتك.</p>'}
+    <div class="row"><button class="btn" id="cpOk">✓ حفظ</button><span class="sp"></span><button class="btn g" id="cpX">إغلاق</button></div>`);
+  $('#box').querySelectorAll('input[data-k]').forEach(i=>i.onchange=()=>{(Pm[i.dataset.u]=Pm[i.dataset.u]||{})[i.dataset.k]=i.checked?1:0;i.closest('.psw').classList.toggle('on',i.checked)});
+  $('#cpX').onclick=close;$('#cpOk').onclick=async()=>{try{await repCol().doc('cp_'+myCo()).set({cid:myCo(),kind:'cperm',status:'cfg',perm:Pm,by:ME,t:Date.now()},{merge:true});toast('تم حفظ صلاحيات فريق الشركة ✓');close()}catch(e){toast('تعذّر الحفظ: '+(e.code||''),3500)}}}
+
 /* ========== حصر الكميات — نسخة تجريبية (إدخال الغرف بالأبعاد؛ اختيار الغرفة من اللوحة لاحقاً) ========== */
 let BQM='',BQ={cfg:null,m:{}};
 const BQ_ROOMS=['صالة','مجلس','غرفة نوم','غرفة نوم رئيسية','مطبخ','حمام','دورة مياه','ممر','غسيل','مخزن','درج','غرفة خادمة'];
@@ -1897,7 +1959,7 @@ async function renderBoq(){const el=$('#boqW');if(!el)return;if(!BQ.cfg){el.inne
   el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>bqRoom(+b.dataset.e));
   el.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const r=JSON.parse(JSON.stringify(rooms[+b.dataset.c]));r.n+=' (نسخة)';rooms.splice(+b.dataset.c+1,0,r);await bqSave(BQM);renderBoq()});
   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(!(await cfmAsk('حذف الغرفة «'+rooms[+b.dataset.d].n+'»؟')))return;rooms.splice(+b.dataset.d,1);await bqSave(BQM);renderBoq()})}
-function bqRoom(i){const rooms=BQ.m[BQM]=BQ.m[BQM]||[];const r=i>=0?JSON.parse(JSON.stringify(rooms[i])):{n:'',fl:BQ_FL[0],L:'',W:'',H:3.2,fc:'',wt:'',wet:false,sk:true,ops:[{k:'d',w:0.9,h:2.2,n:1,rv:true}]};
+function bqRoom(i){if(!can('boq')){noPerm('تعديل حصر الكميات');return}const rooms=BQ.m[BQM]=BQ.m[BQM]||[];const r=i>=0?JSON.parse(JSON.stringify(rooms[i])):{n:'',fl:BQ_FL[0],L:'',W:'',H:3.2,fc:'',wt:'',wet:false,sk:true,ops:[{k:'d',w:0.9,h:2.2,n:1,rv:true}]};
   const opRow=(o,j)=>`<tr data-j="${j}"><td><select class="oK">${Object.entries(BQ_OPS).map(([k,l])=>`<option value="${k}" ${o.k===k?'selected':''}>${l}</option>`).join('')}</select></td><td><input type="number" step="0.01" class="oW" value="${o.w}"></td><td><input type="number" step="0.01" class="oH" value="${o.h}"></td><td><input type="number" min="1" class="oN" value="${o.n||1}"></td><td><input type="checkbox" class="oR" ${o.rv&&o.k!=='w'?'checked':''} ${o.k==='w'?'disabled':''}></td><td><button class="btn g oX">✕</button></td></tr>`;
   dlg(`<h3>${i>=0?'تعديل غرفة':'غرفة جديدة'} — النموذج ${esc(BQM)}</h3>
    <div class="bqf"><label>اسم الغرفة<input id="rN2" value="${esc(r.n)}" list="bqRL" placeholder="مثال: غرفة نوم 1"><datalist id="bqRL">${BQ_ROOMS.map(x=>`<option value="${x}">`).join('')}</datalist></label>
@@ -1958,7 +2020,7 @@ async function renderDwg(){const el=$('#dwgW');if(!el)return;if(!DWU){el.innerHT
   $('#dwSite').onclick=()=>dwSite(DWM);
   el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>dwOpenUp(DWU.find(x=>x.id===b.dataset.u)));
   el.querySelectorAll('[data-ud]').forEach(b=>b.onclick=async()=>{if(!(await cfmAsk('حذف اللوحة المرفوعة؟')))return;try{await dwCol().doc(b.dataset.ud).delete()}catch(e){}DWU=DWU.filter(x=>x.id!==b.dataset.ud);renderDwg()});
-  $('#dwUp').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;busy('جارٍ رفع اللوحات…');try{for(const f of fs){const pdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
+  $('#dwUp').onchange=async e=>{if(!can('dwg')){e.target.value='';noPerm('رفع اللوحات');return}const fs=[...e.target.files];if(!fs.length)return;busy('جارٍ رفع اللوحات…');try{for(const f of fs){const pdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
       if(pdf&&f.size>15e6){toast('ملف كبير جداً للتجربة (حد 15 ميجا): '+f.name,4000);continue}
       const data=pdf?await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)}):await dwShrink(f);
       const id='dw_'+Date.now().toString(36)+rid(4),doc={kind:'dwg',model:DWM,name:f.name.replace(/\.[^.]+$/,''),ft:pdf?'pdf':'img',data,t:Date.now(),by:ME};
@@ -2163,7 +2225,7 @@ const coMark=k=>`img/coM_${k}.png`,coLogo=k=>`img/co_${k}.png`;
 const ROOFN={tile:'بلاط',gravel:'بحص'};
 const DEFW={s1:10,s2:10,s3:15,s4:20,s5:25,s6:20};
 let GRPB=new Set();const grp=c=>GRPB.has(c)?'PCCB':'PCC';
-let ROOF=null,PROG={},PCFG={w:{...DEFW},start:'2026-12-01',days:60,editors:[],base:'',dur:{}},progLate=false,progPZ=null,progBy='all',progCo='',progRoof='',progStg=-1,progFlag=false,progQ='',progSel=new Set(),progMulti=false,unsubProg=null,unsubPcfg=null,progMine='';
+let ROOF=null,PROG={},PCFG={w:{...DEFW},start:'2026-12-01',days:60,editors:[],base:'',dur:{},perm:{}},progLate=false,progPZ=null,progBy='all',progCo='',progRoof='',progStg=-1,progFlag=false,progQ='',progSel=new Set(),progMulti=false,unsubProg=null,unsubPcfg=null,progMine='';
 let SCHED=null;
 async function loadRoof(){if(!ROOF){try{ROOF=await (await fetch('data/roof.json')).json()}catch(e){ROOF={}}try{SCHED=await (await fetch('data/sched.json')).json()}catch(e){SCHED=null}try{GRPB=new Set(await (await fetch('data/grpb.json')).json())}catch(e){}}return ROOF}
 /* time schedule (Primavera, data date 01-Dec-26): each villa follows the activities of its zone */
@@ -2223,7 +2285,7 @@ async function startProg(){if(unsubProg||!FS)return;await loadRoof();
   let first=true;
   unsubProg=q.onSnapshot(s=>{PROG={};s.docs.forEach(d=>PROG[d.id]=d.data());if(first){first=false;lateAlert();wxCheck();loadSugs()}sugFilter();widgetPush();if(SECTION==='prog')renderProg();if(SECTION==='home')renderHome()},e=>{if(SECTION==='prog')toast('تعذّر تحميل الموقف التنفيذي: '+(e.code||''),3500)});
   unsubPcfg=FS.collection(C('pcfg')).doc('main').onSnapshot(s=>{if(s.exists)setPcfg(s.data());if(SECTION==='prog')renderProg()},()=>{})}
-function setPcfg(x){const w={...DEFW};if(x.w)for(const s of PSTG)if(x.w[s.k]!=null)w[s.k]=+x.w[s.k];PCFG={w,start:x.start||PCFG.start,days:+x.days||PCFG.days,editors:Array.isArray(x.editors)?x.editors:[],base:x.base||'',dur:x.dur||{}}}
+function setPcfg(x){const w={...DEFW};if(x.w)for(const s of PSTG)if(x.w[s.k]!=null)w[s.k]=+x.w[s.k];PCFG={w,start:x.start||PCFG.start,days:+x.days||PCFG.days,editors:Array.isArray(x.editors)?x.editors:[],base:x.base||'',dur:x.dur||{},perm:x.perm||{}}}
 function stopProg(){[unsubProg,unsubPcfg].forEach(u=>u&&u());stopPay();unsubProg=unsubPcfg=null;PROG={};progMine=''}
 const BASE_D='2026-11-28';
 async function writeSnap(){try{const a=aggr();const st={};PSTG.forEach(s=>st[s.k]=r1(a.st[s.k]));const co={};for(const k of Object.keys(PCO))co[k]=r1(aggr(c=>ROOF[c].co===k).pct);
@@ -2326,7 +2388,7 @@ function progMore(){const isT=isTeam();
     ${canProg()?'<button class="btn g" id="pCfg">⚙ أوزان المراحل ومددها والبرنامج الزمني</button>':''}${isAdmin()?'<button class="btn g" id="pPerm">👥 تحديد المسؤولين عن التحديث</button>':''}
     <button class="btn g" id="pmX">إغلاق</button></div>`);
   if($('#pCur'))$('#pCur').onclick=progCurve;if($('#pWk'))$('#pWk').onclick=()=>progWeekly();if($('#pDk'))$('#pDk').onclick=()=>{close();progDeck()};$('#pPl').onclick=()=>progPlan();$('#pMo').onclick=()=>progMonthAsk();if($('#pSg'))$('#pSg').onclick=sugPanel;$('#pWx').onclick=async()=>{await wxCheck();wxPanel()};if($('#pCmp'))$('#pCmp').onclick=progCompare;if($('#pSum'))$('#pSum').onclick=()=>morningSummary();$('#pXl').onclick=()=>progExportAsk('xlsx');$('#pPdf').onclick=()=>progExportAsk('pdf');
-  if($('#pCfg'))$('#pCfg').onclick=progCfg;if($('#pPerm'))$('#pPerm').onclick=progPerms;$('#pmX').onclick=close}
+  if($('#pCfg'))$('#pCfg').onclick=progCfg;if($('#pPerm'))$('#pPerm').onclick=()=>{close();permsPanel()};$('#pmX').onclick=close}
 function progExportAsk(kind){if(!isTeam()){close();progExport(kind,progMine);return}
   dlg(`<h3>${kind==='pdf'?'تقرير PDF':'تقرير Excel'}</h3><p class="q">اختر نطاق التقرير.</p><div class="row" style="flex-direction:column">
     <button class="btn" data-sc="">البلوك كاملاً (149 فيلا)</button>${Object.keys(PCO).map(k=>`<button class="btn g" data-sc="${k}"><img src="${coMark(k)}" style="height:20px;vertical-align:middle;margin-inline-end:6px">${PCO[k]}</button>`).join('')}
