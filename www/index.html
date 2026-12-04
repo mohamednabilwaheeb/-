@@ -75,6 +75,7 @@ img.fvp{display:block;width:100%;max-width:none;margin:0 auto 12px;background:#f
 .fvm{color:#cfd8e6;text-align:center;font:600 13px Cairo;margin:10px 0}
 .fvs{background:#fff;margin-bottom:14px;border-radius:6px;overflow:hidden}.fvsh{background:#a91a2c;color:#fff;font:700 13px Cairo;padding:6px 10px;text-align:right}
 .fvtw{overflow:auto}.fvt{border-collapse:collapse;font:500 12px Cairo;direction:ltr}.fvt td{border:1px solid #d0d7e2;padding:4px 7px;white-space:nowrap;color:#222;background:#fff}
+.stf{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:4px 0 6px}.stf label{display:flex;flex-direction:column;font:600 12px Cairo;color:var(--ink);gap:3px}.stf input{width:100%}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -839,6 +840,8 @@ async function installSandbox(){
   users['admin@test']={p:'x',uid:'uAdmin'};users['team@test']={p:'x',uid:'uTeam'};users['con@test']={p:'x',uid:'uCon'};
   const t=todayS();
   store['t_rep/'+t+'_cPCC']={cid:'cPCC',date:t,status:'sent',sentAt:now,eq:2,eqn:'بوبكات، ماكينة رش فوم',deliv:'استلام 300م² بلاط عازل، 2 طن أسمنت',villas:{'D01-367':{items:{'الرغوية':{w:3,pct:60},'العزل المائي':{w:2}},note:'تم رش الرغوية في السطح'},'V18-360':{items:{'اللياسة':{w:4,pct:100}}}}};
+  {const yd=addD(t,-1);store['t_rep/'+yd+'_cPCC']={cid:'cPCC',date:yd,status:'sent',sentAt:now-864e5,eq:2,staff:[{r:'مدير مشروع',n:1},{r:'مهندس موقع',n:2},{r:'مراقب',n:6},{r:'مساح',n:1}],staffN:'م. السيد لبيب، م. أحمد، م. خالد',villas:{'D01-367':{items:{'الرغوية':{w:4}}}}};
+   store['t_rep/'+t+'_cPCC'].staff=[{r:'مدير مشروع',n:1},{r:'مهندس موقع',n:2},{r:'مراقب',n:6},{r:'مساح',n:1}];store['t_rep/'+t+'_cPCC'].staffN='م. السيد لبيب، م. أحمد، م. خالد';}
   curU=mkU('admin@test');
   // ----- role switcher bar -----
   const bar=document.createElement('div');bar.id='sbx';
@@ -1591,27 +1594,38 @@ async function copyYesterday(){const cid=myCo();let s;busy('جارٍ تحميل 
 function sendReport(){const r=myRep();if(!r)return;const t=repTot(r);const late=isLate(repDate,Date.now());
   dlg(`<h3>إرسال تقرير اليوم</h3><p class="q">${dayLabel(repDate)}</p><div class="rsum big"><b>${t.v}</b> فيلا – <b>${t.w}</b> عامل – <b>${t.i}</b> بند</div>
     ${late?'<p class="q" style="color:#a91a2c">⏰ انقضى الموعد النهائي (10:00)، وسيُسجَّل التقرير متأخراً.</p>':''}
+    <p class="q">👷‍♂️ الجهاز الفني والإشرافي في الموقع اليوم:</p><div class="stf">${STAFF_ROLES.map((ro,i)=>`<label>${ro}<input type="number" min="0" inputmode="numeric" class="gSt" data-i="${i}" value="${+(((r.staff||[]).find(x=>x.r===ro)||{}).n)||0}"></label>`).join('')}</div>
+    <input id="gStN" placeholder="أسماء المهندسين والمشرفين (اختياري)" value="${esc(r.staffN||'')}">
+    <p class="q" id="gStH" style="font-size:11px;margin-top:2px"></p>${(()=>{const tr=tradesOf([r]);return tr.length?`<p class="q">👷 العمالة حسب المهن (من الفلل والبنود على المخطط): ${tr.map(x=>`${esc(x.r)} <b>${x.n}</b>`).join(' · ')}</p>`:''})()}
     <p class="q">🚜 عدد المعدات في الموقف اليوم:</p><div class="row" style="margin:0"><input type="number" id="gEq" min="0" inputmode="numeric" value="${+r.eq||0}" style="max-width:110px"><input id="gEqn" placeholder="نوعها (اختياري) — مثال: خلاطة، رافعة" value="${esc(r.eqn||'')}" style="flex:1"></div>
     <p class="q">📦 التوريدات الواردة اليوم (اختياري):</p><textarea id="gDeliv" placeholder="مثال: استلام 300م² بلاط، 2 طن أسمنت">${esc(r.deliv||'')}</textarea>
     <p class="q">ملاحظة عامة على اليوم (اختياري):</p><textarea id="gNote" placeholder="مثال: تأخر توريد المواد">${esc(r.note||'')}</textarea>
     <p class="q">لا يمكن تعديل التقرير بعد إرساله.</p>
     <div class="row"><button class="btn" id="sOk">✓ تأكيد الإرسال</button><span class="sp"></span><button class="btn g" id="sX">رجوع</button></div>`);
-  $('#sX').onclick=close;$('#sOk').onclick=async()=>{$('#sOk').disabled=true;const now=Date.now();
-    try{await repCol().doc(r.id).update({status:'sent',sentAt:now,sentBy:ME,late:isLate(repDate,now),note:$('#gNote').value.trim(),deliv:$('#gDeliv').value.trim().slice(0,400),eq:Math.max(0,+$('#gEq').value||0),eqn:$('#gEqn').value.trim().slice(0,120),ut:now,ub:ME});close();toast('تم إرسال تقرير اليوم ✓',3000);scheduleReminders()}
+  if(!r.staff)(async()=>{try{const y=await repCol().doc(repId(addD(repDate,-1),r.cid||myCo())).get();const ys=y.exists&&y.data().staff;if(!ys||!document.querySelector('.gSt'))return;
+      document.querySelectorAll('.gSt').forEach(el=>{const v=(ys.find(x=>x.r===STAFF_ROLES[+el.dataset.i])||{}).n;if(v!=null&&!(+el.value))el.value=v});
+      if(!$('#gStN').value&&y.data().staffN)$('#gStN').value=y.data().staffN;$('#gStH').textContent='مُعبّأ زي تقرير أمس — عدّل لو فيه تغيير.'}catch(e){}})();
+  $('#sX').onclick=close;$('#sOk').onclick=async()=>{$('#sOk').disabled=true;const now=Date.now();const staff=[...document.querySelectorAll('.gSt')].map(el=>({r:STAFF_ROLES[+el.dataset.i],n:Math.max(0,+el.value||0)}));
+    try{await repCol().doc(r.id).update({status:'sent',sentAt:now,sentBy:ME,late:isLate(repDate,now),note:$('#gNote').value.trim(),deliv:$('#gDeliv').value.trim().slice(0,400),eq:Math.max(0,+$('#gEq').value||0),eqn:$('#gEqn').value.trim().slice(0,120),staff,staffN:$('#gStN').value.trim().slice(0,300),ut:now,ub:ME});close();toast('تم إرسال تقرير اليوم ✓',3000);scheduleReminders()}
     catch(e){$('#sOk').disabled=false;toast('تعذّر الإرسال: '+(e.code||e.message)+(navigator.onLine?'':' — لا يوجد اتصال بالإنترنت'),4000)}}}
 
 
 /* ========== تقرير تام اليومي (فريق تام/المدير) ========== */
 const taamCol=()=>FS.collection(C('taamrep'));
-const TAAM_ROLES=['مهندس','مشرف','فني','عامل'];
+const TAAM_ROLES=['مدير مشروع','مدير موقع','مهندس موقع','مهندس كهرباء','مراقب','كهربائي','مساح','مستودع','عمال'];
+const STAFF_ROLES=['مدير مشروع','مهندس موقع','مراقب','مساح'];
+const TRADES=['صنايعي لياسة','صنايعي عزل','صنايعي سيراميك','الكتروميكانيكل','عمال'];
+function tradeOf(item){const t=String(item||'');if(/كهرب|ميكانيك|تكييف|مواسير|الكترو/.test(t))return 'الكتروميكانيكل';if(/بلاط|سيراميك|وزر|رخام/.test(t))return 'صنايعي سيراميك';
+  if(/عزل|رغوي|غمر|فوم|بيتومين|بولي|ممبرين|مميرين/.test(t))return 'صنايعي عزل';if(/لياس|ميول|أوتار|اوتار/.test(t))return 'صنايعي لياسة';return 'عمال'}
+function tradesOf(reps){const tr={};reps.forEach(r=>{for(const e of Object.values(r.villas||{}))for(const[n,it] of Object.entries(e.items||{})){const w=+it.w||0;if(w){const k=tradeOf(n);tr[k]=(tr[k]||0)+w}}});return TRADES.filter(k=>tr[k]).map(k=>({r:k,n:tr[k]}))}
 function taamData(date){
   const reps=Object.values(REPS).filter(r=>r.date===date&&r.status==='sent'&&r.villas&&Object.keys(r.villas).length);
-  const perItem={};let coW=0,eq=0;const eqn=[],deliv=[],codes=new Set();
-  reps.forEach(r=>{eq+=(+r.eq||0);if(r.eqn)eqn.push(r.eqn);if(r.deliv)deliv.push(r.deliv);
+  const perItem={};let coW=0,eq=0;const eqn=[],deliv=[],codes=new Set(),stf={},stN=[];
+  reps.forEach(r=>{eq+=(+r.eq||0);if(r.eqn)eqn.push(r.eqn);if(r.deliv)deliv.push(r.deliv);(r.staff||[]).forEach(x=>{if(+x.n>0)stf[x.r]=(stf[x.r]||0)+(+x.n)});if(r.staffN)stN.push(r.staffN);
     for(const[c,e] of Object.entries(r.villas)){codes.add(c);
       for(const[n,it] of Object.entries(e.items||{})){const k=n;(perItem[k]=perItem[k]||{item:k,villas:new Set(),w:0});perItem[k].villas.add(c);const w=+it.w||0;perItem[k].w+=w;coW+=w}}});
   const rows=Object.values(perItem).map(x=>({item:x.item,villas:[...x.villas],w:x.w,status:taamStatus(x.item,[...x.villas])})).sort((a,b)=>b.villas.length-a.villas.length);
-  return {reps,rows,coW,eq,eqn:eqn.join('، '),deliv:deliv.join('، '),codes:[...codes],cos:reps.map(r=>r.cid)};
+  return {reps,rows,coW,eq,eqn:eqn.join('، '),deliv:deliv.join('، '),codes:[...codes],cos:reps.map(r=>r.cid),trades:tradesOf(reps),staff:STAFF_ROLES.filter(ro=>stf[ro]).map(ro=>({r:ro,n:stf[ro]})),staffN:stN.join('، '),coS:Object.values(stf).reduce((a,b)=>a+b,0)};
 }
 function taamStatus(item,codes){ // منجز لو كل الفلل عند 100% في الموقف التنفيذي لهذا البند، غير ذلك قيد التنفيذ
   const key=PKEYS.find(k=>PIT[k]===item);if(!key)return 'قيد التنفيذ';
@@ -1621,7 +1635,7 @@ function taamStatus(item,codes){ // منجز لو كل الفلل عند 100% ف
 async function loadTaamDoc(date){let cur={};try{const d=await taamCol().doc(date).get();if(d.exists)cur=d.data()}catch(e){}
   if(!cur.mp){ // افتراضي: عمالة تام زي أمس
     let prev=null;try{const ps=await taamCol().where('date','<',date).orderBy('date','desc').limit(1).get();if(!ps.empty)prev=ps.docs[0].data()}catch(e){}
-    cur.mp=(prev&&prev.mp)?JSON.parse(JSON.stringify(prev.mp)):TAAM_ROLES.map(r=>({r,n:0}));
+    cur.mp=TAAM_ROLES.map(ro=>({r:ro,n:+(((prev&&prev.mp)||[]).find(x=>x.r===ro)||{}).n||0}));
     if(!cur.eqn&&prev&&prev.eqn)cur.eqn=prev.eqn;cur._fromPrev=!!prev;}
   cur.wir=cur.wir||{};return cur;
 }
@@ -1633,7 +1647,7 @@ async function taamBuilder(date){
   dlg(`<h3>📤 تقرير تام اليومي — ${dayLabel(date)}</h3>
     <p class="q">يُجمَّع من تقارير المقاولين المُرسلة، وتُضيف تام أرقام WIR وعمالتها ومعداتها. ${cur._fromPrev?'<b>عمالة تام مُعبّأة كأمس</b> — عدّلها إن لزم.':''}</p>
     <div class="trh">👷 العمالة</div>
-    <p class="q">عمالة المقاولين (تخطيط): <b>${d.coW}</b> عامل · إجمالي بنود: <b>${d.rows.length}</b></p>
+    <p class="q">مقاول تخطيط: <b>${d.coW}</b> عامل على المخطط (${d.trades.map(x=>`${esc(x.r)} ${x.n}`).join('، ')||'—'})${d.staff.length?' · الجهاز الفني: '+d.staff.map(x=>`${esc(x.r)} <b>${x.n}</b>`).join(' · '):' · <span style="color:#a91a2c">لم يُسجَّل جهاز فني</span>'} · إجمالي بنود: <b>${d.rows.length}</b></p>${d.staffN?`<p class="q" style="font-size:11px">الأسماء: ${esc(d.staffN)}</p>`:''}
     ${(()=>{const m=manpowerAssess(d.codes.length,d.coW,'');return m?`<div class="mpa ${m.cls}">📅 تقييم العمالة مقابل الجدول: ${m.ic} ${m.msg}</div>`:''})()}
     <table class="ttbl"><thead><tr><th>فئة عمالة تام</th><th>العدد</th></tr></thead><tbody>${mpRows}</tbody></table>
     <div class="trh">🚜 المعدات والتوريدات</div>
@@ -1654,16 +1668,16 @@ async function taamBuilder(date){
   $('#tPdf').onclick=async()=>{Object.assign(cur,collect());await save();toast('جارٍ تجهيز PDF…');taamPdf(date,d,cur)};
 }
 function taamKpis(d,cur){const taamW=cur.mp.reduce((a,m)=>a+(+m.n||0),0);
-  return {coW:d.coW,taamW:taamW,totW:d.coW+taamW,villas:d.codes.length,items:d.rows.length,wir:Object.keys(cur.wir).length};}
+  const coA=d.coW+(d.coS||0);return {coW:d.coW,coA,taamW:taamW,totW:coA+taamW,villas:d.codes.length,items:d.rows.length,wir:Object.keys(cur.wir).length};}
 function taamPreview(date,d,cur){const k=taamKpis(d,cur);
   const ov=document.createElement('div');ov.className='tovr';ov.id='tovr';
-  const mp=cur.mp.filter(m=>+m.n>0).map(m=>`<tr><td>${esc(m.r)}</td><td>${+m.n}</td></tr>`).join('')||'<tr><td colspan=2 class="q">—</td></tr>';
+  const mp=cur.mp.filter(m=>+m.n>0).map(m=>`<tr><td>— ${esc(m.r)}</td><td>${+m.n}</td></tr>`).join('');
   const works=d.rows.map(x=>`<tr><td style="text-align:right">${esc(x.item)}</td><td>${x.villas.length} فيلا — <span class="q">${x.villas.slice(0,10).map(esc).join('، ')}${x.villas.length>10?' …':''}</span></td><td>${esc(x.status)}</td><td>${esc(cur.wir[x.item]||'—')}</td></tr>`).join('');
   ov.innerHTML=`<div class="tpg"><div class="tpgInner" id="tpgI">
     <div class="trep-h"><img src="img/logo.png" class="trep-logo" alt="TAAM"><div class="trep-ht"><b>تقرير الأعمال اليومي</b><span>إدارة مشروع Dhahiat Sumou — Block 5</span><span>${dayLabel(date)}</span></div></div>
-    <div class="trep-kpi"><div><b>${k.totW}</b><span>إجمالي العمالة</span></div><div><b>${k.coW}</b><span>تخطيط</span></div><div><b>${k.taamW}</b><span>تام</span></div><div><b>${k.villas}</b><span>فيلا</span></div><div><b>${k.items}</b><span>بند</span></div></div>
+    <div class="trep-kpi"><div><b>${k.totW}</b><span>إجمالي العمالة</span></div><div><b>${k.coA}</b><span>تخطيط</span></div><div><b>${k.taamW}</b><span>تام</span></div><div><b>${k.villas}</b><span>فيلا</span></div><div><b>${k.items}</b><span>بند</span></div></div>
     <div class="trep-s">👷 العمالة</div>
-    <table class="trep-t"><tr><th>الجهة / الفئة</th><th>العدد</th></tr><tr class="hd"><td>مقاول تخطيط (إجمالي)</td><td>${d.coW}</td></tr>${mp}<tr class="tot"><td>الإجمالي</td><td>${k.totW}</td></tr></table>
+    <table class="trep-t"><tr><th>الجهة / الفئة</th><th>العدد</th></tr><tr class="hd"><td>مقاول تخطيط</td><td>${k.coA}</td></tr>${d.staff.map(x=>`<tr><td>— ${esc(x.r)}</td><td>${x.n}</td></tr>`).join('')}${d.trades.map(x=>`<tr><td>— ${esc(x.r)}</td><td>${x.n}</td></tr>`).join('')}${d.staffN?`<tr><td colspan="2" class="q">الأسماء: ${esc(d.staffN)}</td></tr>`:''}<tr class="hd"><td>شركة تام</td><td>${k.taamW}</td></tr>${mp}<tr class="tot"><td>الإجمالي</td><td>${k.totW}</td></tr></table>
     <div class="trep-s">🚜 المعدات والتوريدات</div>
     <table class="trep-t"><tr><th>البند</th><th>التفاصيل</th></tr>
       <tr><td>معدات المقاولين</td><td>${d.eq} ${d.eqn?'— '+esc(d.eqn):''}</td></tr>
@@ -1691,7 +1705,7 @@ async function taamPdf(date,d,cur){const k=taamKpis(d,cur);
   x.strokeStyle='#a91a2c';x.lineWidth=7;x.beginPath();x.moveTo(m/2,m/2+300);x.lineTo(PW-m/2,m/2+300);x.stroke();
   let y=m/2+360;
   // KPIs
-  const kp=[[k.totW,'إجمالي العمالة'],[k.coW,'تخطيط'],[k.taamW,'تام'],[k.villas,'فيلا'],[k.items,'بند'],[k.wir,'WIR']];
+  const kp=[[k.totW,'إجمالي العمالة'],[k.coA,'تخطيط'],[k.taamW,'تام'],[k.villas,'فيلا'],[k.items,'بند'],[k.wir,'WIR']];
   const kw=(PW-2*m)/kp.length;x.textAlign='center';
   kp.forEach((p,i)=>{const cx=PW-m-kw*(i+0.5);x.fillStyle='#f3f5f9';x.fillRect(PW-m-kw*(i+1)+8,y,kw-16,150);
     x.fillStyle='#13294b';x.font='800 64px Cairo,Arial';x.fillText(p[0],cx,y+78);x.fillStyle='#667';x.font='600 34px Cairo,Arial';x.fillText(p[1],cx,y+128)});
@@ -1706,7 +1720,7 @@ async function taamPdf(date,d,cur){const k=taamKpis(d,cur);
       x.fillText(s,cx+w/2,y+h/2)});x.textBaseline='alphabetic';y+=h};
   // manpower
   sec('👷 العمالة');row(['الجهة / الفئة','العدد'],[0.7,0.3],66,true);
-  row(['مقاول تخطيط (إجمالي)',d.coW],[0.7,0.3]);cur.mp.filter(mm=>+mm.n>0).forEach(mm=>row([mm.r,+mm.n],[0.7,0.3]));
+  row(['مقاول تخطيط',k.coA],[0.7,0.3],70,false,true);d.staff.forEach(x=>row(['— '+x.r,x.n],[0.7,0.3]));d.trades.forEach(x=>row(['— '+x.r,x.n],[0.7,0.3]));if(d.staffN)row(['الأسماء: '+d.staffN],[1]);row(['شركة تام',k.taamW],[0.7,0.3],70,false,true);cur.mp.filter(mm=>+mm.n>0).forEach(mm=>row(['— '+mm.r,+mm.n],[0.7,0.3]));
   row(['الإجمالي',k.totW],[0.7,0.3],66,false,true);y+=24;
   // equipment/deliveries
   sec('🚜 المعدات والتوريدات');row(['البند','التفاصيل'],[0.32,0.68],66,true);
