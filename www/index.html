@@ -134,6 +134,7 @@ body:has(#chkOv) .dlg{z-index:1400}body:has(#chkOv) .fvw:not(#chkOv){z-index:150
 .cklg{position:absolute;bottom:4px;right:6px;left:6px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:#334155;background:#ffffffd9;border-radius:8px;padding:3px 6px;pointer-events:none}.cklg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:3px;vertical-align:middle}
 .ckit{display:block}.ckir{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding:6px 0}.ckir>span:first-child{display:flex;flex-direction:column}.ckir small{color:var(--mute)}.ckir .ckst{margin:0;flex:0 0 auto;width:170px}.ckir .ckst input{font-size:18px;padding:6px 2px}.ckir .ckst .btn{min-width:42px;padding:6px}
 .cktabs{margin:8px 0 0}.cktabs button{font-size:12px}.ckshot{position:absolute;top:6px;left:6px}.ckdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
+.cklg span{white-space:nowrap}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -2074,7 +2075,7 @@ async function taamPreview2(date,d,cur){busy('جارٍ تجهيز المعاين
    Every check is a new record stamped with its own time and the checker's name (nothing is edited afterwards).
    Team copy in boq (team-only), contractor copy in rph (the contractor reads its own company's checks). */
 const CHK_FROM=8.5,CHK_TO=16;
-const CHKST={ok:['مطابق','#16a34a','#dcfce7'],mix:['العدد متوزع غلط على البنود','#ca8a04','#fef9c3'],less:['أقل من المذكور','#ea580c','#ffedd5'],more:['أكثر من المذكور','#2563eb','#dbeafe'],none:['مفيش حد','#dc2626','#fee2e2'],closed:['الفيلا مقفولة','#991b1b','#fee2e2']};
+const CHKST={ok:['مطابق','#2e7d4f','#dcefe2'],mix:['العدد متوزع غلط على البنود','#b7861f','#f8efd6'],less:['أقل من المذكور','#d9662b','#fbe6d9'],more:['أكثر من المذكور','#2f6fb0','#dde9f6'],none:['مفيش حد','#c0392b','#f8dedb'],closed:['الفيلا مقفولة','#8e2a22','#f3dcd9']};
 const canChk=()=>!!USER&&(isAdmin()||(isTeam()&&((((PCFG.perm||{})[USER.uid])||{}).chk===1)));
 const chkOpenNow=d=>{if(TEST)return true;if(d!==todayS())return false;const n=new Date(),h=n.getHours()+n.getMinutes()/60;return h>=CHK_FROM&&h<CHK_TO};
 const hmT=t=>{const d=new Date(t);return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
@@ -2093,21 +2094,22 @@ async function chkData(d){const contr=!isTeam();let reps=[],L=[];
     idle.sort((a,b)=>a.k-b.k||(+villaNo(a.c)-+villaNo(b.c)));
     if(idle.length){try{const R=await loadRange(addD(d,-45),addD(d,-1));const lw={};R.filter(r=>r.status==='sent').forEach(r=>Object.keys(r.villas||{}).forEach(c=>{if(!lw[c]||r.date>lw[c])lw[c]=r.date}));
       idle.forEach(x=>{x.last=lw[x.c]||'';x.ago=x.last?Math.round((parseD(d)-parseD(x.last))/864e5):null})}catch(e){}}}
-  const staff=reps.map(r=>({cid:r.cid,s:(r.staff||[]).filter(x=>+x.n>0)}));
-  return {reps,rows,L,idle,staff}}
-const STC=['#a16207','#7c3aed','#0891b2','#ca8a04','#2563eb','#16a34a'];const IDLE_T='🟨 فلل جاهزة ومفيهاش شغل';
+  const staff=reps.map(r=>({cid:r.cid,s:(r.staff||[]).filter(x=>+x.n>0)}));const done=new Set();if(ROOF){const pco=contr?myPco():'';Object.keys(ROOF).forEach(c=>{if((!pco||ROOF[c].co===pco)&&vStage(c)>=PSTG.length)done.add(c)})}
+  return {reps,rows,L,idle,staff,done}}
+const STC=['#8c5a44','#6d5a9e','#2a8c82','#d08c2e','#3b6ea8','#b5485d'];const CKC={work:'#c9d3df',workI:'#475569',done:'#d7eadb',doneI:'#2f6b3d',wait:'#f4f6f9',waitI:'#a3adba',rep:'#546e7a'};const IDLE_T='🟨 فلل جاهزة ومفيهاش شغل';
 const agoT=x=>x.ago==null?'مفيش شغل مسجّل في آخر 45 يوم':x.ago<=1?'آخر شغل: أمس':`آخر شغل: من ${x.ago} يوم`;
 async function chkPage(d,mode){d=d||todayS();let F='all',Q='',pz=null,M=mode||'work',SF=-1;
   try{await loadRoof()}catch(e){}if(typeof startProg==='function')startProg();
   const ov=document.createElement('div');ov.className='fvw';ov.id='chkOv';
-  ov.innerHTML=`<div class="fvb"><b>🔍 التحقق الميداني</b><span class="sp"></span><input type="date" id="ckD" value="${d}" style="width:auto;padding:6px 8px"><button class="btn g" id="ckX">✕</button></div><div class="fvc ckc" id="ckC"><p class="fvm">جارٍ التحميل…</p></div>`;
+  ov.innerHTML=`<div class="fvb"><b>🔍 التحقق الميداني</b><span class="sp"></span><input type="date" id="ckD" value="${d}" style="width:auto;padding:6px 8px"><button class="btn" id="ckPdf">⬇ PDF</button><button class="btn g" id="ckX">✕</button></div><div class="fvc ckc" id="ckC"><p class="fvm">جارٍ التحميل…</p></div>`;
   document.body.appendChild(ov);$('#ckX').onclick=()=>ov.remove();$('#ckD').onchange=e=>{d=e.target.value||todayS();load()};
-  let D={rows:[],L:[],idle:[],reps:[],staff:[]};
+  let D={rows:[],L:[],idle:[],reps:[],staff:[],done:new Set()};$('#ckPdf').onclick=()=>chkPdf(d,D);
   const stOf=r=>r.last?CHKST[r.last.st]||CHKST.ok:null;
   const paint=()=>{const sv=$('#ckSvg');if(!sv)return;const R={},I={};D.rows.forEach(r=>R[r.c]=r);D.idle.forEach(x=>I[x.c]=x);
     sv.querySelectorAll('.ckg').forEach(g=>{const c=g.dataset.code,r=R[c],x=I[c],pg=g.querySelector('polygon'),tw=g.querySelector('.ckw'),tn=g.querySelector('.ckt');const s2=r&&stOf(r);
-      if(M==='idle'){const on=x&&(SF<0||x.k===SF);pg.setAttribute('fill',on?STC[x.k]:x?'#e5e7eb':r?'#cbd5e1':'#f8fafc');tn.setAttribute('fill',on?'#fff':'#64748b');tw.textContent=on?PSTG[x.k].sh:'';tw.setAttribute('fill','#fff');return}
-      pg.setAttribute('fill',r?(s2?s2[1]:'#475569'):'#eef1f5');tn.setAttribute('fill',r?'#fff':'#2b2b30');
+      if(M==='idle'){const on=x&&(SF<0||x.k===SF),dn=D.done.has(c);const [bg,ink,lb]=on?[STC[x.k],'#fff',PSTG[x.k].sh]:x?['#e8ecf1','#94a3b8','']:r?[CKC.work,CKC.workI,'شغّالة']:dn?[CKC.done,CKC.doneI,'منتهية']:[CKC.wait,CKC.waitI,''];
+        pg.setAttribute('fill',bg);tn.setAttribute('fill',ink);tw.textContent=lb;tw.setAttribute('fill',ink);return}
+      pg.setAttribute('fill',r?(s2?s2[1]:CKC.rep):'#f1f4f8');tn.setAttribute('fill',r?'#fff':'#2b2b30');
       tw.textContent=r?(r.last?`${r.last.st==='closed'?'🔒':r.last.n+'/'+r.dec}`:`👷 ${r.dec}`):'';tw.setAttribute('fill','#fff')})};
   const map=()=>{const sv=$('#ckSvg');let h='<g stroke="#a8b2c2" stroke-width="0.35" fill="none">'+P.segs.map(z=>`<line x1="${z[0]}" y1="${-z[1]}" x2="${z[2]}" y2="${-z[3]}"/>`).join('')+'</g>';
     for(const [n,v] of Object.entries(P.villas)){const xs=v.poly.map(q=>q[0]),ys=v.poly.map(q=>-q[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,fs=Math.min(6,(Math.max(...xs)-Math.min(...xs))/4.2);
@@ -2122,7 +2124,7 @@ async function chkPage(d,mode){d=d||todayS();let F='all',Q='',pz=null,M=mode||'w
     C2.innerHTML=`<div class="ckk"><div><small>فلل في التقارير</small><b>${rows.length}</b></div><div><small>اتفحصت</small><b>${chk.length}</b></div><div><small>مطابقة</small><b style="color:#16a34a">${ok.length}</b></div><div><small>مخالفة</small><b style="color:#dc2626">${bad.length}</b></div>
       <div><small>العمالة في الفلل اللي اتفحصت (المقاول / الفعلي)</small><b>${decC} / ${actT}</b><small>من إجمالي ${decT} في الفلل</small></div></div>
       <div class="ptabs cktabs"><button data-m="work" class="${M==='work'?'on':''}">👷 الفلل اللي فيها شغل (${rows.length})</button><button data-m="idle" class="${M==='idle'?'on':''}">🟨 جاهزة ومفيهاش شغل (${D.idle.length})</button></div>
-      <div class="ckmap"><svg id="ckSvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="cklg">${M==='idle'?PSTG.map((st,k)=>`<span><i style="background:${STC[k]}"></i>${st.sh}</span>`).join('')+'<span><i style="background:#cbd5e1"></i>فيها شغل النهارده</span>':'<span><i style="background:#475569"></i>في التقرير</span><span><i style="background:#16a34a"></i>مطابق</span><span><i style="background:#ea580c"></i>أقل</span><span><i style="background:#2563eb"></i>أكتر</span><span><i style="background:#dc2626"></i>مفيش حد / مقفولة</span>'}</div>${M==='idle'&&D.idle.length?'<button class="btn sm ckshot" id="ckShot">📷 صورة المخطط</button>':''}</div>
+      <div class="ckmap"><svg id="ckSvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="cklg">${M==='idle'?PSTG.map((st,k)=>`<span><i style="background:${STC[k]}"></i>${st.sh}</span>`).join('')+`<span><i style="background:${CKC.work}"></i>فيها شغل النهارده</span><span><i style="background:${CKC.done}"></i>منتهية</span><span><i style="background:${CKC.wait};border:1px solid #cbd5e1"></i>لسه ما جاش دورها</span>`:[[CKC.rep,'لسه ما اتفحصتش'],...['ok','mix','less','more','none'].map(k=>[CHKST[k][1],k==='none'?'مفيش حد / مقفولة':CHKST[k][0]])].map(([c2,l])=>`<span><i style="background:${c2}"></i>${l}</span>`).join('')}</div>${M==='idle'&&D.idle.length?'<button class="btn sm ckshot" id="ckShot">📷 صورة المخطط</button>':''}</div>
       ${D.reps.map(r=>{const st=(D.staff.find(z=>z.cid===r.cid)||{}).s||[];return `<p class="q ckr">🏗 ${esc(coName(r.cid))}: التقرير وصل ${r.sentAt?hmT(r.sentAt):'—'}${r.late?' <b style="color:#fca5a5">⏰ بعد 8:30</b>':''}${st.length?`<br>👷‍♂️ مش في فيلا معيّنة: ${st.map(x=>`${esc(x.r)} ${x.n}`).join(' · ')}`:''}</p>`}).join('')||'<p class="fvm">مفيش تقارير مقاولين مُرسلة في اليوم ده.</p>'}
       <p class="q">${isTeam()?(me?(TEST?'🧪 التسجيل مفتوح طول اليوم في النسخة التجريبية.':'التسجيل مفتوح لحد الساعة 4:00 م.'):canChk()?'التسجيل متاح يوم التقرير من 8:30 ص لحد 4:00 م.':'العرض بس — التسجيل لحسابات محددة من «صلاحيات فريق العمل».'):'نتيجة تحقق فريق تام من العمالة في فللكم (عرض فقط).'}</p>
       ${M==='work'?`<div class="pchips ckf">${[['all','الكل'],['no','لسه ما اتفحصتش'],['ok','مطابقة'],['bad','مخالفة']].map(([k,l])=>`<button class="chip ${F===k?'on':''}" data-f="${k}">${l}</button>`).join('')}<input class="pq2" id="ckQ" inputmode="numeric" placeholder="🔍 رقم الفيلا" value="${esc(Q)}"></div>
@@ -2176,13 +2178,53 @@ async function chkShot(d,D,SF){try{busy('جارٍ تجهيز الصورة…');a
   x.fillStyle='#fff';x.fillRect(0,0,W,H);if(lg){const lh=120;x.drawImage(lg,40,28,lh*lg.width/lg.height,lh)}
   x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.fillStyle='#13294b';x.font='700 50px Cairo,Arial';x.fillText('فلل جاهزة ومفيهاش شغل'+(SF>=0?' — '+PSTG[SF].t:''),W-50,62);
   x.font='600 32px Cairo,Arial';x.fillStyle='#4b5563';x.fillText(`Dhahiat Sumou Makkah — Block 5 · ${dayLabel(d)} · ${Object.keys(I).length} فيلا`,W-50,118);x.fillStyle='#a91a2c';x.fillRect(40,150,W-80,6);
-  paintPlan(x,40,170,W-80,H-170-170,{style:cd=>{const v=I[cd];if(v)return {bg:STC[v.k],ink:'#fff',sub:PSTG[v.k].sh};return {bg:inR.has(cd)?'#cbd5e1':'#f1f5f9',ink:'#94a3b8'}},maxFs:40});
-  let lx=W-50;const ly=H-110;x.font='600 28px Cairo,Arial';PSTG.forEach((st,k)=>{const n=Object.values(I).filter(v=>v.k===k).length;if(!n)return;const t=`${st.t}: ${n}`;x.fillStyle=STC[k];x.fillRect(lx-30,ly-15,30,30);x.fillStyle='#1f2937';x.fillText(t,lx-42,ly);lx-=90+x.measureText(t).width});
-  x.fillStyle='#cbd5e1';x.fillRect(lx-30,ly-15,30,30);x.fillStyle='#1f2937';x.fillText('فيها شغل النهارده',lx-42,ly);
+  paintPlan(x,40,170,W-80,H-170-200,{style:cd=>{const v=I[cd];if(v)return {bg:STC[v.k],ink:'#fff',sub:PSTG[v.k].sh};if(inR.has(cd))return {bg:CKC.work,ink:CKC.workI,sub:'شغّالة'};if(D.done.has(cd))return {bg:CKC.done,ink:CKC.doneI,sub:'منتهية'};return {bg:CKC.wait,ink:CKC.waitI}},maxFs:40});
+  {const items=[...PSTG.map((st,k)=>[STC[k],`${st.t}: ${Object.values(I).filter(v=>v.k===k).length}`,Object.values(I).some(v=>v.k===k)]).filter(z=>z[2]),[CKC.work,'فيها شغل النهارده'],[CKC.done,'منتهية'],[CKC.wait,'لسه ما جاش دورها']];
+    let lx=W-50,ly=H-140;x.font='600 26px Cairo,Arial';items.forEach(([c2,t])=>{const w=84+x.measureText(t).width;if(lx-w<40){lx=W-50;ly+=44}x.fillStyle=c2;x.fillRect(lx-30,ly-15,30,30);x.strokeStyle='#cbd5e1';x.lineWidth=1;x.strokeRect(lx-30,ly-15,30,30);x.fillStyle='#1f2937';x.fillText(t,lx-42,ly);lx-=w})}
   x.font='400 22px Cairo,Arial';x.fillStyle='#9ca3af';x.fillText('Dhahiat Sumou Makkah TAAM — شركة تام للإنشاء والتعمير',W-50,H-36);
   busy();const blob=await new Promise(r=>c.toBlob(r,'image/png'));const fn=`Ready_Idle_Villas_${d}.png`;
   if(!NATIVE_APP&&navigator.canShare){try{const f=new File([blob],fn,{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'فلل جاهزة ومفيهاش شغل'});return}}catch(e){if(e&&e.name==='AbortError')return}}
   await downloads.save({filename:fn,data:blob})}catch(e){busy();toast('تعذّر تجهيز الصورة: '+(e.message||e),4000)}}
+/* PDF: field verification of the day + villas ready without work */
+async function chkPdf(d,D){busy('جارٍ تجهيز ملف PDF…');try{await document.fonts.load('700 40px Cairo');await document.fonts.load('400 24px Cairo');const lg=await logoImg();
+  const PW=2339,PH=1654,M=70,W=PW-2*M,pages=[];let c,x,y=0;const F=(s2,b)=>`${b?700:400} ${s2}px Cairo,Arial`;
+  const T=(t,X,Y,sz,b,col,al)=>{x.font=F(sz,b);x.fillStyle=col||'#1f2937';x.textAlign=al||'right';x.textBaseline='middle';x.direction='rtl';x.fillText(String(t==null?'':t),X,Y)};
+  const head=(title,sub)=>{const cv=document.createElement('canvas');const q=PQ(PW,PH,2);cv.width=Math.round(PW*q);cv.height=Math.round(PH*q);x=cv.getContext('2d');x.scale(q,q);c=cv;pages.push(cv);
+    x.fillStyle='#fff';x.fillRect(0,0,PW,PH);if(lg){const h=96;x.drawImage(lg,M,30,h*lg.width/lg.height,h)}
+    T(title,M+W,62,40,true,'#13294b');T(sub,M+W,110,24,false,'#4b5563');x.fillStyle='#a91a2c';x.fillRect(M,146,W,5);y=176};
+  const foot=()=>pages.forEach((cv,i)=>{const z=cv.getContext('2d');z.font=F(18);z.fillStyle='#9ca3af';z.textAlign='center';z.direction='ltr';z.textBaseline='middle';z.fillText(`${i+1} / ${pages.length}`,PW/2,PH-30);z.direction='rtl';z.textAlign='right';z.fillText('Dhahiat Sumou Makkah TAAM — شركة تام للإنشاء والتعمير',M+W,PH-30)});
+  const wrap=(t,mw,sz,b)=>{x.font=F(sz,b);const out=[];let cu='';String(t==null?'':t).split(' ').forEach(w=>{const tr=cu?cu+' '+w:w;if(cu&&x.measureText(tr).width>mw){out.push(cu);cu=w}else cu=tr});out.push(cu);return out};
+  const table=(cols,head2,rows,o={})=>{const sz=20,pad=10;const draw=(r,hd)=>{let h=40;const L=r.map((v,i)=>{const ls=wrap(v&&v.t!=null?v.t:v,cols[i][1]*W-2*pad,sz,hd);h=Math.max(h,ls.length*sz*1.45+2*pad-4);return ls});
+      if(y+h>PH-70){o.np();draw(head2,true)}let cx=M+W;r.forEach((v,i)=>{const cw=cols[i][1]*W;cx-=cw;x.fillStyle=hd?'#13294b':(v&&v.bg)||'#fff';x.fillRect(cx,y,cw,h);x.strokeStyle='#cbd5e1';x.lineWidth=1.2;x.strokeRect(cx,y,cw,h);
+        L[i].forEach((ln,j)=>T(ln,cols[i][2]==='c'?cx+cw/2:cx+cw-pad,y+pad+sz*0.7+j*sz*1.45,sz,hd||(v&&v.b),hd?'#fff':(v&&v.fg)||'#1f2937',cols[i][2]==='c'?'center':'right'))});y+=h};
+    draw(head2,true);rows.forEach(r=>draw(r,false))};
+  const legend=(items,Y)=>{let lx=M+W;x.font=F(22);items.forEach(([c2,t])=>{const w=70+x.measureText(t).width;if(lx-w<M){lx=M+W;Y+=40}x.fillStyle=c2;x.fillRect(lx-26,Y-13,26,26);x.strokeStyle='#cbd5e1';x.strokeRect(lx-26,Y-13,26,26);T(t,lx-36,Y,22);lx-=w});return Y};
+  const rows=D.rows,chk=rows.filter(r=>r.last),ok=chk.filter(r=>r.last.st==='ok').length,decC=chk.reduce((a,r)=>a+r.dec,0),actT=chk.reduce((a,r)=>a+(+r.last.n||0),0);
+  const sub=`Dhahiat Sumou Makkah — Block 5 · ${dayLabel(d)}`;
+  // page 1: verification map
+  head('تقرير التحقق الميداني من العمالة',sub);
+  const K=[['فلل في التقارير',rows.length],['اتفحصت',chk.length],['مطابقة',ok],['مخالفة',chk.length-ok],['العمالة (المقاول / الفعلي)',`${decC} / ${actT}`]];const kw=(W-4*16)/5;
+  K.forEach((k,i)=>{const X=M+W-(i+1)*kw-i*16;x.fillStyle='#f3f5f8';x.fillRect(X,y,kw,96);T(k[0],X+kw/2,y+28,20,false,'#6b7280','center');T(k[1],X+kw/2,y+66,32,true,'#13294b','center')});y+=116;
+  const R={};rows.forEach(r=>R[r.c]=r);
+  paintPlan(x,M,y,W,PH-y-150,{style:cd=>{const r=R[cd];if(!r)return {bg:'#f1f4f8',ink:'#b6bfcb'};const s2=r.last&&(CHKST[r.last.st]||CHKST.ok);return {bg:s2?s2[1]:CKC.rep,ink:'#fff',sub:r.last?(r.last.st==='closed'?'مقفولة':`${r.last.n}/${r.dec}`):`👷 ${r.dec}`}},maxFs:30});
+  legend([[CKC.rep,'لسه ما اتفحصتش'],...['ok','mix','less','more','none','closed'].map(k=>[CHKST[k][1],CHKST[k][0]])],PH-110);
+  // checks table
+  const np=()=>head('تقرير التحقق الميداني — تفاصيل الفحوصات',sub);np();
+  D.reps.forEach(r=>{const st=(D.staff.find(z=>z.cid===r.cid)||{}).s||[];T(`🏗 ${coName(r.cid)} — التقرير وصل ${r.sentAt?hmT(r.sentAt):'—'}${r.late?' (بعد 8:30)':''}${st.length?' · مش في فيلا معيّنة: '+st.map(z=>z.r+' '+z.n).join('، '):''}`,M+W,y+14,22,true,'#13294b');y+=40});
+  const cols=[['الفيلا',0.07,'c'],['النموذج',0.06,'c'],['البنود — المقاول ← الفعلي',0.3],['المقاول',0.07,'c'],['الفعلي',0.07,'c'],['النتيجة',0.13,'c'],['الفحوصات (الوقت — اللي سجّل)',0.2],['ملاحظة',0.1]];
+  table(cols,cols.map(z=>z[0]),rows.map(r=>{const s2=r.last&&(CHKST[r.last.st]||CHKST.ok);const its=Object.entries(r.its).map(([n,w])=>{const a=r.last&&r.last.its&&r.last.its[n];return `${n}: ${w}${a?' ← '+a.n:''}`}).join(' · ');
+    return [villaNo(r.c),modelOf(r.c),its,r.dec,r.last?(r.last.st==='closed'?'—':r.last.n):'',s2?{t:s2[0],bg:s2[2],fg:s2[1],b:true}:{t:'لسه ما اتفحصتش',fg:'#64748b'},r.ch.map(k=>`${hmT(k.t)} — ${k.by||''}${k.st!==(r.last||{}).st||k!==r.last?' ('+(CHKST[k.st]||CHKST.ok)[0]+')':''}`).join(' | '),r.last&&r.last.note||'']}),{np});
+  // ready villas without work
+  if(d===todayS()&&D.idle.length){const I={};D.idle.forEach(z=>I[z.c]=z);const inR=new Set(rows.map(r=>r.c));
+    head('فلل جاهزة ومفيهاش شغل',`${sub} · ${D.idle.length} فيلا`);
+    paintPlan(x,M,y,W,PH-y-170,{style:cd=>{const v=I[cd];if(v)return {bg:STC[v.k],ink:'#fff',sub:PSTG[v.k].sh};if(inR.has(cd))return {bg:CKC.work,ink:CKC.workI,sub:'شغّالة'};if(D.done.has(cd))return {bg:CKC.done,ink:CKC.doneI,sub:'منتهية'};return {bg:CKC.wait,ink:CKC.waitI}},maxFs:30});
+    legend([...PSTG.map((st,k)=>[STC[k],`${st.t}: ${D.idle.filter(z=>z.k===k).length}`]).filter((z,k)=>D.idle.some(v=>v.k===k)),[CKC.work,'فيها شغل النهارده'],[CKC.done,'منتهية'],[CKC.wait,'لسه ما جاش دورها']],PH-130);
+    const np2=()=>head('فلل جاهزة ومفيهاش شغل — التفاصيل',sub);np2();
+    const cols2=[['الفيلا',0.08,'c'],['النموذج',0.08,'c'],['جاهزة لـ',0.18,'c'],['البنود الفاضلة',0.4],['آخر شغل',0.26]];
+    table(cols2,cols2.map(z=>z[0]),D.idle.map(z=>[villaNo(z.c),modelOf(z.c),{t:PSTG[z.k].t,bg:STC[z.k],fg:'#fff',b:true},z.its.join('، '),agoT(z)+(z.last?` (${dayLabel(z.last)})`:'')]),{np:np2})}
+  foot();const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'px',format:[PW,PH],compress:true});
+  pages.forEach((cv,i)=>{if(i)pdf.addPage([PW,PH],'landscape');pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,PW,PH,undefined,'FAST')});busy();
+  await downloads.save({filename:`Field_Verification_${d}.pdf`,data:pdf.output('blob')})}catch(e){busy();toast('تعذّر تجهيز الملف: '+(e.message||e),4000)}}
 // photo with the time and villa printed on it
 async function chkStamp(f,r){const d0=await shrinkR(f);const im=await loadImg(d0);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
   const t=new Date(),s=`فيلا ${villaNo(r.c)} — ${pad2(t.getDate())}/${pad2(t.getMonth()+1)}/${t.getFullYear()} ${pad2(t.getHours())}:${pad2(t.getMinutes())} — ${ME}`;
@@ -3594,7 +3636,7 @@ async function finExport(kind){try{busy('جارٍ التجهيز…');await docu
   const data=pdf.output('blob');busy();await downloads.save({filename:`Payments_${todayS()}.pdf`,data})}catch(e){busy();toast('تعذّر الاستخراج: '+(e.message||e),4500)}}
 const payPanel=()=>finPanel('pay');
 
-window.__progX={pv:async by=>{progBy=by;const b=await progPdf('');previewFile('test.pdf',b,'pdf',()=>{})},pp:async (by,o)=>{progBy=by;const b=await progPdf('',o!==false);return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})},st:()=>statPanel(),r2:async dt=>{const cur=await loadTaamDoc(dt);return (await r2Pages(dt,taamData(dt),cur)).map(c=>c.toDataURL('image/png'))},ev:(c)=>editVillas(c,myCo()),tb:d=>taamBuilder(d),pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,get PROG(){return PROG},aggr};
+window.__progX={dl:f=>{downloads.save=f},pv:async by=>{progBy=by;const b=await progPdf('');previewFile('test.pdf',b,'pdf',()=>{})},pp:async (by,o)=>{progBy=by;const b=await progPdf('',o!==false);return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})},st:()=>statPanel(),r2:async dt=>{const cur=await loadTaamDoc(dt);return (await r2Pages(dt,taamData(dt),cur)).map(c=>c.toDataURL('image/png'))},ev:(c)=>editVillas(c,myCo()),tb:d=>taamBuilder(d),pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,get PROG(){return PROG},aggr};
 
 }
 </script>
