@@ -982,13 +982,22 @@ async function xlsxHtml(blob){const wb=new ExcelJS.Workbook();await wb.xlsx.load
       h+='</tr>'}
     h+='</table></div></div>'});
   return h||'<p class="fvm">الملف فارغ.</p>'}
+/* pinch with two fingers (and Ctrl+wheel / double-tap) to zoom a scrollable viewer; the point under the fingers stays in place */
+function pinchZoom(C,get,set,lo=0.5,hi=5){let d0=0,z0=1,m={x:0,y:0},lastTap=0;C.style.touchAction='pan-x pan-y';
+  const P=(t,r)=>({x:(t[0].clientX+t[1].clientX)/2-r.left,y:(t[0].clientY+t[1].clientY)/2-r.top});
+  const zoomTo=(z,pt)=>{const zo=get();z=Math.max(lo,Math.min(hi,z));if(Math.abs(z-zo)<0.005)return;const ax=C.scrollLeft+pt.x,ay=C.scrollTop+pt.y;set(z);const f=z/zo;C.scrollLeft=ax*f-pt.x;C.scrollTop=ay*f-pt.y};
+  C.addEventListener('touchstart',e=>{if(e.touches.length===2){const t=e.touches;d0=Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);z0=get();m=P(t,C.getBoundingClientRect())}
+    else if(e.touches.length===1){const n=Date.now();if(n-lastTap<300){const r=C.getBoundingClientRect(),t=e.touches[0];zoomTo(get()>1.3?1:2.5,{x:t.clientX-r.left,y:t.clientY-r.top});lastTap=0}else lastTap=n}},{passive:true});
+  C.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const t=e.touches;zoomTo(z0*Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)/d0,m)}},{passive:false});
+  C.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0},{passive:true});
+  C.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const r=C.getBoundingClientRect();zoomTo(get()*(e.deltaY<0?1.12:1/1.12),{x:e.clientX-r.left,y:e.clientY-r.top})},{passive:false})}
 async function previewFile(fn,blob,k,dl){const ov=document.createElement('div');ov.className='fvw';const urls=[];
   ov.innerHTML=`<div class="fvb"><b>${esc(fn)}</b><span class="sp"></span><button class="btn g" data-z="-">－</button><button class="btn g" data-z="+">＋</button><button class="btn" data-a="d">⬇ تنزيل</button><button class="btn g" data-a="x">✕</button></div><div class="fvc"><p class="fvm">جارٍ تجهيز العرض…</p></div>`;
   document.body.appendChild(ov);const C=ov.querySelector('.fvc');let z=1;
   const setZ=()=>{C.querySelectorAll('.fvp').forEach(e=>e.style.width=(z*100)+'%');C.querySelectorAll('.fvt').forEach(e=>e.style.fontSize=(12*z)+'px')};
   ov.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{z=Math.max(0.5,Math.min(4,z*(b.dataset.z==='+'?1.35:1/1.35)));setZ()});
   ov.querySelector('[data-a="x"]').onclick=()=>{ov.remove();urls.forEach(u=>URL.revokeObjectURL(u))};
-  ov.querySelector('[data-a="d"]').onclick=dl;
+  ov.querySelector('[data-a="d"]').onclick=dl;if(k!=='xlsx')C.style.direction='ltr';pinchZoom(C,()=>z,v=>{z=v;setZ()});
   try{if(k==='img'){const u=URL.createObjectURL(blob);urls.push(u);C.innerHTML=`<img class="fvp" src="${u}" alt="">`}
     else if(k==='pdf'){const pg=await pdfJpegs(blob);if(!pg.length)throw new Error('no pages');C.innerHTML='';
       pg.forEach((b,i)=>{const u=URL.createObjectURL(b);urls.push(u);const im=document.createElement('img');im.className='fvp';im.src=u;im.alt='صفحة '+(i+1);C.appendChild(im)});
@@ -1840,7 +1849,8 @@ function taamHtml(date,d,cur){const {day,dt}=taamDate(date),P=taamParts(d,cur),k
   <p class="xft">أُعدّ بواسطة: ${esc(cur.by||ME)}</p></div>`}
 function taamPreview(date,d,cur){const ov=document.createElement('div');ov.className='tovr';ov.id='tovr';
   ov.innerHTML=`<div class="tpg"><div class="tpgInner">${taamHtml(date,d,cur)}</div></div><div class="tovr-bar"><button class="btn" id="tovPdf">⬇ تنزيل PDF</button><span class="sp"></span><button class="btn g" id="tovX">إغلاق</button></div>`;
-  document.body.appendChild(ov);$('#tovX').onclick=()=>ov.remove();$('#tovPdf').onclick=()=>taamPdf(date,d,cur)}
+  document.body.appendChild(ov);$('#tovX').onclick=()=>ov.remove();$('#tovPdf').onclick=()=>taamPdf(date,d,cur);
+  {const C=ov.querySelector('.tpg'),I=ov.querySelector('.tpgInner');let z=1;C.style.direction='ltr';I.style.direction='rtl';pinchZoom(C,()=>z,v=>{z=v;I.style.zoom=z})}}
 async function taamPdf(date,d,cur){const {day,dt}=taamDate(date),P=taamParts(d,cur),k=P.k;try{await document.fonts.load('800 40px Cairo')}catch(e){}
   const PW=2480,PH=3508,M=110,W=PW-2*M,YEL='#FFC000',GR='#BFBFBF',RED='#C00000',LB='#DCE6F1';const pages=[];let c,x,y=0;const lg=await logoImg();
   const font=(s,b)=>`${b?800:600} ${s}px Cairo,Arial`;
@@ -2030,7 +2040,8 @@ async function taamPdf2(date,d,cur){busy('جارٍ تجهيز تقرير 2…');
     await (downloads&&downloads.save?downloads.save:fileChooser)({filename:`التقرير-اليومي-للأعمال-2-${date}.pdf`,data:pdf.output('blob')})}catch(e){busy();toast('تعذّر تجهيز التقرير: '+(e&&e.message||e),4000)}}
 async function taamPreview2(date,d,cur){busy('جارٍ تجهيز المعاينة…');let pages=[];try{pages=await r2Pages(date,d,cur)}catch(e){busy();toast('تعذّرت المعاينة: '+(e&&e.message||e),4000);return}busy();
   const ov=document.createElement('div');ov.className='tovr';ov.id='tovr';ov.innerHTML=`<div class="tpg2">${pages.map(cv=>`<img src="${cv.toDataURL('image/jpeg',0.85)}" alt="">`).join('')}</div><div class="tovr-bar"><button class="btn" id="tovPdf">⬇ تنزيل تقرير 2</button><span class="sp"></span><button class="btn g" id="tovX">إغلاق</button></div>`;
-  document.body.appendChild(ov);$('#tovX').onclick=()=>ov.remove();$('#tovPdf').onclick=()=>taamPdf2(date,d,cur)}
+  document.body.appendChild(ov);$('#tovX').onclick=()=>ov.remove();$('#tovPdf').onclick=()=>taamPdf2(date,d,cur);
+  {const C=ov.querySelector('.tpg2');let z=1;C.style.direction='ltr';C.style.alignItems='flex-start';const fit=()=>C.querySelectorAll('img').forEach(im=>{im.style.width=(Math.min(820,C.clientWidth-28)*z)+'px';im.style.margin='0 auto'});fit();pinchZoom(C,()=>z,v=>{z=v;fit()})}}
 
 /* ========== الصلاحيات من برّه الأقسام: فريق تام (مدير تام) + فريق المقاول (مدير شركة المقاول) ========== */
 const TPERM=[['snag','📍','تعديل Snag List'],['prog','📊','تعديل الموقف التنفيذي'],['rep','🏗','الاطلاع على تقارير المقاولين'],['taam','📤','إعداد تقرير تام اليومي'],['fin','💰','الماليات (الدفعات والمستخلصات)'],['boq','📐','تعديل حصر الكميات'],['dwg','📄','رفع اللوحات']];
@@ -3418,7 +3429,7 @@ async function finExport(kind){try{busy('جارٍ التجهيز…');await docu
   const data=pdf.output('blob');busy();await downloads.save({filename:`Payments_${todayS()}.pdf`,data})}catch(e){busy();toast('تعذّر الاستخراج: '+(e.message||e),4500)}}
 const payPanel=()=>finPanel('pay');
 
-window.__progX={pp:async by=>{progBy=by;const b=await progPdf('');return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})},st:()=>statPanel(),r2:async dt=>{const cur=await loadTaamDoc(dt);return (await r2Pages(dt,taamData(dt),cur)).map(c=>c.toDataURL('image/png'))},ev:(c)=>editVillas(c,myCo()),tb:d=>taamBuilder(d),pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,get PROG(){return PROG},aggr};
+window.__progX={pv:async by=>{progBy=by;const b=await progPdf('');previewFile('test.pdf',b,'pdf',()=>{})},pp:async by=>{progBy=by;const b=await progPdf('');return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})},st:()=>statPanel(),r2:async dt=>{const cur=await loadTaamDoc(dt);return (await r2Pages(dt,taamData(dt),cur)).map(c=>c.toDataURL('image/png'))},ev:(c)=>editVillas(c,myCo()),tb:d=>taamBuilder(d),pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,get PROG(){return PROG},aggr};
 
 }
 </script>
