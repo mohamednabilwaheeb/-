@@ -1,8 +1,19 @@
-// one-off diagnostics for a sign-in problem (prints account state; no passwords)
+// one-off: find accounts still waiting for an e-mail confirmation (e.g. أيمن), print their state and queue the e-mail again via the project Gmail
+const legacy = m => /@dhahiat-sumou\.app$/i.test(m || '');
 module.exports = async function (db, auth) {
-  const uid = 'XRju69KAh4Y1Rt40jO246teahqv2';
-  try { const u = await auth.getUser(uid); console.log('DIAG user', JSON.stringify({ email: u.email, verified: u.emailVerified, disabled: u.disabled, created: u.metadata.creationTime, lastSignIn: u.metadata.lastSignInTime, lastRefresh: u.metadata.lastRefreshTime, providers: u.providerData.map(p => p.providerId) })); } catch (e) { console.log('DIAG user err', e.message); }
-  try { const n = await auth.getUserByEmail('mohamednabilwaheeb@gmail.com'); console.log('DIAG new-email account', n.uid, n.email, n.emailVerified); } catch (e) { console.log('DIAG new-email account none', e.code || e.message); }
-  try { const p = (await db.doc('users/' + uid).get()).data() || {}; console.log('DIAG profile', JSON.stringify({ name: p.name, username: p.username, approved: p.approved, disabled: p.disabled, email: p.email, emailPending: p.emailPending, emailVerified: p.emailVerified, mustChange: p.mustChange })); if (p.username) console.log('DIAG uname', JSON.stringify((await db.doc('unames/' + p.username).get()).data() || null)); } catch (e) { console.log('DIAG profile err', e.message); }
-  try { const q = await db.collection('mailq').where('t', '>', Date.now() - 864e5).get(); q.docs.forEach(d => { const j = d.data(); if (j.uid === uid || /mohamednabil/.test(j.to || '')) console.log('DIAG mailq', JSON.stringify({ k: j.k, to: j.to, status: j.status, err: j.err || '', t: new Date(j.t).toISOString() })); }); } catch (e) { console.log('DIAG mailq err', e.message); }
+  const since = Date.now() - 7 * 864e5;
+  const users = (await db.collection('users').get()).docs.map(d => ({ id: d.id, ...d.data() }));
+  for (const p of users) {
+    let u; try { u = await auth.getUser(p.id); } catch (e) { continue; }
+    const pend = String(p.emailPending || '').toLowerCase();
+    const needChange = !!pend && pend !== String(u.email || '').toLowerCase();
+    const needVerify = !legacy(u.email) && !u.emailVerified;
+    const named = /أيمن|ايمن|ayman|aiman/i.test(`${p.name} ${p.username} ${u.email} ${pend}`);
+    if (!named && !needChange && !needVerify) continue;
+    const jobs = (await db.collection('mailq').where('uid', '==', p.id).get()).docs.map(d => d.data()).filter(j => (j.t || 0) > since)
+      .map(j => `${j.k}:${j.status}${j.err ? '(' + j.err + ')' : ''}@${new Date(j.t).toISOString().slice(5, 16)}`);
+    console.log('DIAG', JSON.stringify({ name: p.name, approved: p.approved, authLegacy: legacy(u.email), verified: u.emailVerified, pending: !!pend, needChange, needVerify, jobs }));
+    if (needChange && !legacy(pend)) { await db.collection('mailq').add({ k: 'change', uid: p.id, to: pend, status: 'new', t: Date.now() }); console.log('DIAG queued change for', p.name); }
+    else if (needVerify && (Date.parse(u.metadata.creationTime) || 0) > Date.now() - 30 * 864e5) { await db.collection('mailq').add({ k: 'verify', uid: p.id, status: 'new', t: Date.now() }); console.log('DIAG queued verify for', p.name); }
+  }
 };
