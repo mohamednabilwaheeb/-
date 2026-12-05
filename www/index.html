@@ -2569,11 +2569,14 @@ function progMore(){const isT=isTeam();
     <button class="btn g" id="pmX">إغلاق</button></div>`);
   if($('#pCur'))$('#pCur').onclick=progCurve;if($('#pWk'))$('#pWk').onclick=()=>progWeekly();if($('#pDk'))$('#pDk').onclick=()=>{close();progDeck()};$('#pPl').onclick=()=>progPlan();$('#pMo').onclick=()=>progMonthAsk();if($('#pSg'))$('#pSg').onclick=sugPanel;$('#pWx').onclick=async()=>{await wxCheck();wxPanel()};if($('#pCmp'))$('#pCmp').onclick=progCompare;if($('#pSum'))$('#pSum').onclick=()=>morningSummary();$('#pXl').onclick=()=>progExportAsk('xlsx');$('#pPdf').onclick=()=>progExportAsk('pdf');
   if($('#pCfg'))$('#pCfg').onclick=progCfg;if($('#pPerm'))$('#pPerm').onclick=()=>{close();permsPanel()};$('#pmX').onclick=close}
-function progExportAsk(kind){if(!isTeam()){close();progExport(kind,progMine);return}
-  dlg(`<h3>${kind==='pdf'?'تقرير PDF':'تقرير Excel'}</h3><p class="q">اختر نطاق التقرير.</p><div class="row" style="flex-direction:column">
-    <button class="btn" data-sc="">البلوك كاملاً (149 فيلا)</button>${Object.keys(PCO).map(k=>`<button class="btn g" data-sc="${k}"><img src="${coMark(k)}" style="height:20px;vertical-align:middle;margin-inline-end:6px">${PCO[k]}</button>`).join('')}
+let exOnly=false;
+function progExportAsk(kind){const pdf=kind==='pdf',team=isTeam();if(!team&&!pdf){close();progExport(kind,progMine);return}
+  const seg=pdf?`<div class="ptabs"><button data-on="0" class="${exOnly?'':'on'}">📑 الملف كامل</button><button data-on="1" class="${exOnly?'on':''}">🗺 صفحة المخطط بس</button></div>`:'';
+  dlg(`<h3>${pdf?'تقرير PDF':'تقرير Excel'}</h3>${seg}<p class="q">${team?'اختر نطاق التقرير.':''}</p><div class="row" style="flex-direction:column">
+    ${team?`<button class="btn" data-sc="">البلوك كاملاً (149 فيلا)</button>${Object.keys(PCO).map(k=>`<button class="btn g" data-sc="${k}"><img src="${coMark(k)}" style="height:20px;vertical-align:middle;margin-inline-end:6px">${PCO[k]}</button>`).join('')}`:`<button class="btn" data-sc="${esc(progMine||'')}">⬇ استخراج</button>`}
     <button class="btn g" id="exX">إلغاء</button></div>`);
-  $('#exX').onclick=close;$('#box').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{close();progExport(kind,b.dataset.sc)})}
+  $('#box').querySelectorAll('[data-on]').forEach(b=>b.onclick=()=>{exOnly=b.dataset.on==='1';$('#box').querySelectorAll('[data-on]').forEach(z=>z.classList.toggle('on',z===b))});
+  $('#exX').onclick=close;$('#box').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{close();progExport(kind,b.dataset.sc,pdf&&exOnly)})}
 $('#progNext').onclick=()=>{if(progSel.size)progEdit([...progSel])};
 function progTap(code){if(!ROOF[code]||(progMine&&ROOF[code].co!==progMine))return;if(progMulti&&canProg()){progSel.has(code)?progSel.delete(code):progSel.add(code);colorProg();renderProg();return}progVilla(code)}
 
@@ -2673,8 +2676,8 @@ function drawCurve(x,W,H,snaps){const L=70,R=30,T=30,B=60;const s=parseD(SCHED?S
   if(pts.length){const p=pts[pts.length-1];x.font='700 18px Cairo,Arial';x.textAlign='left';x.fillText(r1(p.pct)+'%',X(p.d)+8,Y(p.pct)-8)}}
 
 /* ---------- reports ---------- */
-async function progExport(kind,co){try{busy('جارٍ التجهيز…');await document.fonts.load('700 40px Cairo');const data=kind==='xlsx'?await progXlsx(co):await progPdf(co);busy();
-  await downloads.save({filename:`Roof_Progress${co?'_'+co:''}_${todayS()}.${kind==='xlsx'?'xlsx':'pdf'}`,data})}catch(e){busy();toast('تعذّر الاستخراج: '+(e.message||e),4500)}}
+async function progExport(kind,co,only){try{busy('جارٍ التجهيز…');await document.fonts.load('700 40px Cairo');const data=kind==='xlsx'?await progXlsx(co):await progPdf(co,only);busy();
+  await downloads.save({filename:`Roof_Progress${only?'_Plan':''}${co?'_'+co:''}_${todayS()}.${kind==='xlsx'?'xlsx':'pdf'}`,data})}catch(e){busy();toast('تعذّر الاستخراج: '+(e.message||e),4500)}}
 async function imgB64(url){const lb=await (await fetch(url)).blob();return await b64(lb)}
 async function loadImg(url){const i=new Image();await new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=url});return i}
 async function progXlsx(co){const wb=new ExcelJS.Workbook();const thin={style:'thin',color:{argb:'FF9FB0C8'}};const bd={top:thin,left:thin,bottom:thin,right:thin};
@@ -2709,7 +2712,7 @@ async function progXlsx(co){const wb=new ExcelJS.Workbook();const thin={style:'t
       {fs:[null,null,null,...(co?[]:[null]),null,...iv.map(v=>typeof v==='number'?argb(pctColor(v,grp(c))):'FFF3F4F6'),null,argb(pctColor(p,grp(c))),null,null,null,vLate(c)?'FFFFEDD5':null,vFlag(c)?'FFFBE3E6':null,null],
        cs:[null,null,null,...(co?[]:[null]),null,...iv.map(v=>typeof v==='number'?ink(v):null),null,ink(p),null,null,null,null,null,null]})}
   return new Blob([await wb.xlsx.writeBuffer()])}
-async function progPdf(co){const F=c=>!co||ROOF[c].co===co;const A=aggr(F),pl=plannedOf(A.cs);const BY=progBy,SI=/^\d+$/.test(BY)?+BY:-1,LT=BY==='late'&&durOn();const MP=cd=>SI>=0?sPct(cd,PSTG[SI]):vPct(cd);const byT=SI>=0?PSTG[SI].t:LT?'التأخير عن الجدول':'';const PW=3307,PH_=2339,m=70,hh=230;
+async function progPdf(co,only){const F=c=>!co||ROOF[c].co===co;const A=aggr(F),pl=plannedOf(A.cs);const BY=progBy,SI=/^\d+$/.test(BY)?+BY:-1,LT=BY==='late'&&durOn();const MP=cd=>SI>=0?sPct(cd,PSTG[SI]):vPct(cd);const byT=SI>=0?PSTG[SI].t:LT?'التأخير عن الجدول':'';const PW=3307,PH_=2339,m=70,hh=230;
   const lg=await logoImg();const cl=co?await loadImg(coLogo(co)).catch(()=>null):null;const marks={};for(const k of Object.keys(PCO))marks[k]=await loadImg(coMark(k)).catch(()=>null);
   const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});let pages=0;
   const page=(sub)=>{const c=document.createElement('canvas');c.width=PW;c.height=PH_;const x=c.getContext('2d');
@@ -2757,6 +2760,7 @@ async function progPdf(co){const F=c=>!co||ROOF[c].co===co;const A=aggr(F),pl=pl
     x.fillStyle='#dc2626';x.beginPath();x.arc(lx-22,ly,13,0,7);x.fill();x.fillStyle='#2b2b30';x.fillText('تحتاج متابعة',lx-60,ly);ly+=44;
     if(!co)for(const kk of Object.keys(PCO)){const mk=marks[kk];if(mk){x.drawImage(mk,lx-44,ly-20,40,40*mk.height/mk.width)}x.fillStyle='#2b2b30';x.font='400 28px Cairo,Arial';x.fillText(PCO[kk],lx-60,ly);ly+=48}
     push(c)}
+  if(only)return pdf.output('blob');
   /* table pages */
   const cs=Object.keys(ROOF).filter(F).sort((a,b)=>+villaNo(a)-+villaNo(b));
   const cols=[['م',70],['الفيلا',110],['النموذج',110],...(co?[]:[['المقاول',220]]),['السطح',110],...PSTG.map(s=>[s.t,co?300:250]),['المرحلة الحالية',300],['الإنجاز',150]];
@@ -3429,7 +3433,7 @@ async function finExport(kind){try{busy('جارٍ التجهيز…');await docu
   const data=pdf.output('blob');busy();await downloads.save({filename:`Payments_${todayS()}.pdf`,data})}catch(e){busy();toast('تعذّر الاستخراج: '+(e.message||e),4500)}}
 const payPanel=()=>finPanel('pay');
 
-window.__progX={pv:async by=>{progBy=by;const b=await progPdf('');previewFile('test.pdf',b,'pdf',()=>{})},pp:async by=>{progBy=by;const b=await progPdf('');return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})},st:()=>statPanel(),r2:async dt=>{const cur=await loadTaamDoc(dt);return (await r2Pages(dt,taamData(dt),cur)).map(c=>c.toDataURL('image/png'))},ev:(c)=>editVillas(c,myCo()),tb:d=>taamBuilder(d),pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,get PROG(){return PROG},aggr};
+window.__progX={pv:async by=>{progBy=by;const b=await progPdf('');previewFile('test.pdf',b,'pdf',()=>{})},pp:async by=>{progBy=by;const b=await progPdf('',true);return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})},st:()=>statPanel(),r2:async dt=>{const cur=await loadTaamDoc(dt);return (await r2Pages(dt,taamData(dt),cur)).map(c=>c.toDataURL('image/png'))},ev:(c)=>editVillas(c,myCo()),tb:d=>taamBuilder(d),pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,get PROG(){return PROG},aggr};
 
 }
 </script>
