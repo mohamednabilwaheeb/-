@@ -1396,15 +1396,21 @@ $('#exp').onclick=()=>{
 };
 
 /* ---------- android back ---------- */
-try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{
-  const ovT=topOverlay();if(ovT){ovT.remove();return}
-  if($('#cfm')&&$('#cfm').classList.contains('on'))$('#cfN').click();else if($('#dlg').classList.contains('on'))close();else if(progFull)progFullT(false);else if(pending){pending=null;showHint();renderList()}
-  else if($('#vVilla').classList.contains('on'))$('#back').click();else if(SECTION==='prog'&&ROLE()==='contractor')nav('rep');else if(SECTION!=='home'&&ROLE()!=='contractor')nav('home');else A.exitApp()})}catch(e){}
+/* one step back: the thing on top closes first (a list/dialog over a page closes before the page), then the page, then the section */
+const zOf=el=>+getComputedStyle(el).zIndex||0;
+function closeTop(){const ovT=topOverlay(),dl=$('#dlg'),dOn=dl&&dl.classList.contains('on'),cf=$('#cfm'),cOn=cf&&cf.classList.contains('on');
+  if(cOn&&(!ovT||zOf(cf)>=zOf(ovT))){$('#cfN').click();return true}
+  if(dOn&&(!ovT||zOf(dl)>=zOf(ovT))){close();return true}
+  if(ovT){ovT.remove();return true}
+  if(cOn){$('#cfN').click();return true}if(dOn){close();return true}return false}
+function appBack(){if(closeTop())return true;if(progFull){progFullT(false);return true}if(pending){pending=null;showHint();renderList();return true}
+  if($('#vVilla').classList.contains('on')){$('#back').click();return true}if(SECTION==='prog'&&ROLE()==='contractor'){nav('rep');return true}if(SECTION!=='home'&&ROLE()!=='contractor'){nav('home');return true}return false}
+try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A&&NATIVE_APP)A.addListener('backButton',()=>{if(!appBack())A.exitApp()})}catch(e){}
+// in the browser the phone's back gesture walks the same steps instead of leaving the app
+if(!NATIVE_APP){try{history.pushState({snag:1},'');addEventListener('popstate',()=>{if(appBack())history.pushState({snag:1},'');else history.back()})}catch(e){}}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
-  {const ovT=topOverlay();if(ovT){ovT.remove();return}}
-  if($('#cfm')&&$('#cfm').classList.contains('on'))$('#cfN').click();
-  else if($('#dlg').classList.contains('on'))close();
-  else if(typeof progFull!=='undefined'&&progFull)progFullT(false);
+  if(closeTop())return;
+  if(typeof progFull!=='undefined'&&progFull)progFullT(false);
   else if(typeof pending!=='undefined'&&pending){pending=null;showHint();renderList()}
   else if($('#vVilla')&&$('#vVilla').classList.contains('on'))$('#back').click();});
 /* ---------- welcome ---------- */
@@ -2101,12 +2107,12 @@ async function chkPage(d,mode){d=d||todayS();let F='all',Q='',pz=null,M=mode||'w
   const paint=()=>{const sv=$('#ckSvg');if(!sv)return;const R={},I={};D.rows.forEach(r=>R[r.c]=r);D.idle.forEach(x=>I[x.c]=x);
     sv.querySelectorAll('.ckg').forEach(g=>{const c=g.dataset.code,r=R[c],x=I[c],pg=g.querySelector('polygon'),tw=g.querySelector('.ckw'),tn=g.querySelector('.ckt');const s2=r&&stOf(r);
       if(M==='idle'){const on=x&&(SF<0||x.k===SF);pg.setAttribute('fill',on?STC[x.k]:x?'#e5e7eb':r?'#cbd5e1':'#f8fafc');tn.setAttribute('fill',on?'#fff':'#64748b');tw.textContent=on?PSTG[x.k].sh:'';tw.setAttribute('fill','#fff');return}
-      pg.setAttribute('fill',r?(s2?s2[1]:'#475569'):x?'#fde68a':'#eef1f5');tn.setAttribute('fill',r?'#fff':'#2b2b30');
+      pg.setAttribute('fill',r?(s2?s2[1]:'#475569'):'#eef1f5');tn.setAttribute('fill',r?'#fff':'#2b2b30');
       tw.textContent=r?(r.last?`${r.last.st==='closed'?'🔒':r.last.n+'/'+r.dec}`:`👷 ${r.dec}`):'';tw.setAttribute('fill','#fff')})};
   const map=()=>{const sv=$('#ckSvg');let h='<g stroke="#a8b2c2" stroke-width="0.35" fill="none">'+P.segs.map(z=>`<line x1="${z[0]}" y1="${-z[1]}" x2="${z[2]}" y2="${-z[3]}"/>`).join('')+'</g>';
     for(const [n,v] of Object.entries(P.villas)){const xs=v.poly.map(q=>q[0]),ys=v.poly.map(q=>-q[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,fs=Math.min(6,(Math.max(...xs)-Math.min(...xs))/4.2);
       h+=`<g data-code="${esc(v.code)}" class="ckg"><polygon points="${v.poly.map(q=>q[0]+','+(-q[1])).join(' ')}" stroke="#fff" stroke-width="0.5" fill="#eef1f5"/><text class="ckt" x="${cx}" y="${cy-fs*0.2}" text-anchor="middle" font-size="${fs}" font-weight="700" font-family="Cairo,Arial" direction="ltr">${esc(n)}</text><text class="ckw" x="${cx}" y="${cy+fs*0.85}" text-anchor="middle" font-size="${fs*0.62}" font-weight="700" font-family="Cairo,Arial" direction="ltr"></text></g>`}
-    sv.innerHTML=h;pz=PanZoom(sv,(x,y,e,t)=>{const g=t.closest&&t.closest('.ckg');if(!g)return;const c=g.dataset.code,r=D.rows.find(z=>z.c===c),x2=D.idle.find(z=>z.c===c);if(r)chkVilla(d,r,canChk()&&chkOpenNow(d),reload);else if(x2)chkIdle(x2)});
+    sv.innerHTML=h;pz=PanZoom(sv,(x,y,e,t)=>{const g=t.closest&&t.closest('.ckg');if(!g)return;const c=g.dataset.code,r=D.rows.find(z=>z.c===c),x2=D.idle.find(z=>z.c===c);if(M==='work'){if(r)chkVilla(d,r,canChk()&&chkOpenNow(d),reload)}else if(x2)chkIdle(x2)});
     const xs=P.segs.flatMap(z=>[z[0],z[2]]),ys=P.segs.flatMap(z=>[-z[1],-z[3]]);setTimeout(()=>pz.fit([Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]),20);paint()};
   const draw=()=>{const C2=$('#ckC');if(!C2)return;const rows=D.rows,chk=rows.filter(r=>r.last),ok=chk.filter(r=>r.last.st==='ok'),bad=chk.filter(r=>r.last.st!=='ok');
     const decT=rows.reduce((a,r)=>a+r.dec,0),actT=chk.reduce((a,r)=>a+(+r.last.n||0),0),decC=chk.reduce((a,r)=>a+r.dec,0);
