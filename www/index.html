@@ -130,6 +130,9 @@ canvas.fvp{display:block;width:100%;margin:0 auto 12px;background:#fff;box-shado
 .ckst{display:flex;gap:8px;align-items:center;margin-bottom:8px}.ckst input{text-align:center;font-size:22px;font-weight:700;flex:1}.ckst .btn{min-width:52px;font-size:22px}
 .ckhist{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}.ckh2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px}.ckh2 p{width:100%;margin:2px 0 0;color:var(--mute)}.ckh2 img{width:100%;border-radius:8px}
 body:has(#chkOv) .dlg{z-index:1400}.ckf .chip{background:#ffffff1f;color:#e2e8f0;border-color:#ffffff40}.ckf .chip.on{background:#fff;color:#13294b}
+.ckmap{position:relative;background:#fff;border-radius:12px;margin:8px 0;height:46vh;overflow:hidden}.ckmap svg{width:100%;height:100%;touch-action:none;display:block}
+.cklg{position:absolute;bottom:4px;right:6px;left:6px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:#334155;background:#ffffffd9;border-radius:8px;padding:3px 6px;pointer-events:none}.cklg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:3px;vertical-align:middle}
+.ckit{display:block}.ckir{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding:6px 0}.ckir>span:first-child{display:flex;flex-direction:column}.ckir small{color:var(--mute)}.ckir .ckst{margin:0;flex:0 0 auto;width:170px}.ckir .ckst input{font-size:18px;padding:6px 2px}.ckir .ckst .btn{min-width:42px;padding:6px}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -1718,7 +1721,7 @@ async function copyYesterday(){const cid=myCo();let s;busy('جارٍ تحميل 
 function sendReport(){const r=myRep();if(!r)return;const t=repTot(r);const late=isLate(repDate,Date.now());
   dlg(`<h3>إرسال تقرير اليوم</h3><p class="q">${dayLabel(repDate)}</p><div class="rsum big"><b>${t.v}</b> فيلا – <b>${t.w}</b> عامل – <b>${t.i}</b> بند</div>
     ${late?'<p class="q" style="color:#a91a2c">⏰ انقضى الموعد النهائي (8:30)، وسيُسجَّل التقرير متأخراً.</p>':''}
-    <p class="q">👷‍♂️ الجهاز الفني والإشرافي في الموقع اليوم:</p><div class="stf">${STAFF_ROLES.map((ro,i)=>`<label>${ro}<input type="number" min="0" inputmode="numeric" class="gSt" data-i="${i}" value="${+(((r.staff||[]).find(x=>x.r===ro)||{}).n)||0}"></label>`).join('')}</div>
+    <p class="q">👷‍♂️ الجهاز الفني والإشرافي والعمالة العامة في الموقع اليوم (مش مربوطين بفيلا):</p><div class="stf">${STAFF_ROLES.map((ro,i)=>`<label>${staffLbl(ro)}<input type="number" min="0" inputmode="numeric" class="gSt" data-i="${i}" value="${+(((r.staff||[]).find(x=>x.r===ro)||{}).n)||0}"></label>`).join('')}</div>
     <input id="gStN" placeholder="أسماء المهندسين والمشرفين (اختياري)" value="${esc(r.staffN||'')}">
     <p class="q" id="gStH" style="font-size:11px;margin-top:2px"></p>${(()=>{const tr=tradesOf([r]);return tr.length?`<p class="q">👷 العمالة حسب المهن (من الفلل والبنود على المخطط): ${tr.map(x=>`${esc(x.r)} <b>${x.n}</b>`).join(' · ')}</p>`:''})()}
     <p class="q">🚜 المعدات في الموقع اليوم:</p><table class="ttbl geq"><thead><tr><th>المعدة</th><th>العدد</th><th>الأعمال</th></tr></thead><tbody>${EQ_TYPES.map((n,i)=>{const e=(r.eqt||[]).find(x=>x.n===n)||{};return `<tr><td>${n}</td><td><input type="number" min="0" inputmode="numeric" class="gEc" data-i="${i}" value="${+e.c||0}"></td><td><input class="gEw" data-i="${i}" value="${esc(e.w||'')}" placeholder="—"></td></tr>`}).join('')}</tbody></table>
@@ -1741,7 +1744,8 @@ function sendReport(){const r=myRep();if(!r)return;const t=repTot(r);const late=
 /* ========== تقرير تام اليومي (فريق تام/المدير) ========== */
 const taamCol=()=>FS.collection(C('boq'));const taamDoc=d=>taamCol().doc('taam_'+d);
 const TAAM_ROLES=['مدير مشروع','مدير موقع','مهندس موقع','مهندس كهرباء','مراقب','كهربائي','مساح','مستودع','عمال'];
-const STAFF_ROLES=['مدير مشروع','مهندس موقع','مراقب','مساح'];
+const STAFF_ROLES=['مدير مشروع','مهندس موقع','مراقب','مساح','عمال'];
+const staffLbl=ro=>ro==='عمال'?'عمال عامة (مش في فيلا معيّنة)':ro;
 const CO_MP=['مدير مشروع','مهندس موقع','مراقب','صنايعي لياسة','عمال','صنايعي عزل','صنايعي سيراميك','مساح','الكتروميكانيكل'];
 const EQ_TYPES=['بوبكات','البولي يوريثان','ونش تشوين','رماله','ماكينة رش الفوم','سيارة نقل'];
 const TRADES=['صنايعي لياسة','صنايعي عزل','صنايعي سيراميك','الكتروميكانيكل','عمال'];
@@ -2063,7 +2067,7 @@ async function taamPreview2(date,d,cur){busy('جارٍ تجهيز المعاين
    Every check is a new record stamped with its own time and the checker's name (nothing is edited afterwards).
    Team copy in boq (team-only), contractor copy in rph (the contractor reads its own company's checks). */
 const CHK_FROM=8.5,CHK_TO=16;
-const CHKST={ok:['مطابق','#16a34a','#dcfce7'],less:['أقل من المذكور','#ea580c','#ffedd5'],more:['أكثر من المذكور','#2563eb','#dbeafe'],none:['مفيش حد','#dc2626','#fee2e2'],closed:['الفيلا مقفولة','#991b1b','#fee2e2']};
+const CHKST={ok:['مطابق','#16a34a','#dcfce7'],mix:['العدد متوزع غلط على البنود','#ca8a04','#fef9c3'],less:['أقل من المذكور','#ea580c','#ffedd5'],more:['أكثر من المذكور','#2563eb','#dbeafe'],none:['مفيش حد','#dc2626','#fee2e2'],closed:['الفيلا مقفولة','#991b1b','#fee2e2']};
 const canChk=()=>!!USER&&(isAdmin()||(isTeam()&&((((PCFG.perm||{})[USER.uid])||{}).chk===1)));
 const chkOpenNow=d=>{if(TEST)return true;if(d!==todayS())return false;const n=new Date(),h=n.getHours()+n.getMinutes()/60;return h>=CHK_FROM&&h<CHK_TO};
 const hmT=t=>{const d=new Date(t);return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
@@ -2072,52 +2076,82 @@ async function chkData(d){const contr=!isTeam();let reps=[],L=[];
   reps=reps.filter(r=>r.status==='sent'&&r.villas&&Object.keys(r.villas).length);
   try{const q=contr?FS.collection(C('rph')).where('cid','==',myCo()).where('kind','==','chk').where('date','==',d):FS.collection(C('boq')).where('kind','==','chk').where('date','==',d);
     L=(await q.get()).docs.map(z=>({id:z.id,...z.data()})).sort((a,b)=>a.t-b.t)}catch(e){}
-  const rows=[];reps.forEach(r=>Object.entries(r.villas).forEach(([c,e])=>{const ch=L.filter(k=>k.c===c&&k.cid===r.cid);rows.push({c,cid:r.cid,dec:villaTot(e),items:Object.keys(e.items||{}),ch,last:ch[ch.length-1]||null,sentAt:r.sentAt,late:r.late})}));
-  rows.sort((a,b)=>String(a.cid).localeCompare(String(b.cid))||(+villaNo(a.c)-+villaNo(b.c)));return {reps,rows,L}}
-async function chkPage(d){d=d||todayS();let F='all',Q='';
+  const rows=[];reps.forEach(r=>Object.entries(r.villas).forEach(([c,e])=>{const ch=L.filter(k=>k.c===c&&k.cid===r.cid);const its={};Object.entries(e.items||{}).forEach(([n,i])=>its[n]=+i.w||0);
+    rows.push({c,cid:r.cid,dec:villaTot(e),its,items:Object.keys(its),ch,last:ch[ch.length-1]||null})}));
+  rows.sort((a,b)=>String(a.cid).localeCompare(String(b.cid))||(+villaNo(a.c)-+villaNo(b.c)));
+  // villas with no work in the reports that, by their progress, are ready for the next work (listed only when their turn has come)
+  const idle=[];if(d===todayS()&&ROOF){const inRep=new Set(rows.map(r=>r.c)),pco=contr?myPco():'';
+    for(const c of Object.keys(ROOF)){if(pco&&ROOF[c].co!==pco)continue;if(inRep.has(c))continue;const k=vStage(c);if(k>=PSTG.length)continue;const w=SCHED?vWin(c,k):null;if(!w||w[0]>d)continue;
+      const its=PSTG[k].it.filter(x=>!naOf(c).includes(x)&&iVal(c,x)<99.95).map(x=>itT(x,c));idle.push({c,k,its})}
+    idle.sort((a,b)=>+villaNo(a.c)-+villaNo(b.c))}
+  const staff=reps.map(r=>({cid:r.cid,s:(r.staff||[]).filter(x=>+x.n>0)}));
+  return {reps,rows,L,idle,staff}}
+async function chkPage(d){d=d||todayS();let F='all',Q='',pz=null;
+  try{await loadRoof()}catch(e){}if(typeof startProg==='function')startProg();
   const ov=document.createElement('div');ov.className='fvw';ov.id='chkOv';
   ov.innerHTML=`<div class="fvb"><b>🔍 التحقق الميداني</b><span class="sp"></span><input type="date" id="ckD" value="${d}" style="width:auto;padding:6px 8px"><button class="btn g" id="ckX">✕</button></div><div class="fvc ckc" id="ckC"><p class="fvm">جارٍ التحميل…</p></div>`;
   document.body.appendChild(ov);$('#ckX').onclick=()=>ov.remove();$('#ckD').onchange=e=>{d=e.target.value||todayS();load()};
-  let D={rows:[],L:[]};
+  let D={rows:[],L:[],idle:[],reps:[],staff:[]};
+  const stOf=r=>r.last?CHKST[r.last.st]||CHKST.ok:null;
+  const paint=()=>{const sv=$('#ckSvg');if(!sv)return;const R={},I={};D.rows.forEach(r=>R[r.c]=r);D.idle.forEach(x=>I[x.c]=x);
+    sv.querySelectorAll('.ckg').forEach(g=>{const c=g.dataset.code,r=R[c],x=I[c],pg=g.querySelector('polygon'),tw=g.querySelector('.ckw'),tn=g.querySelector('.ckt');const s2=r&&stOf(r);
+      pg.setAttribute('fill',r?(s2?s2[1]:'#475569'):x?'#facc15':'#eef1f5');tn.setAttribute('fill',r?'#fff':'#2b2b30');
+      tw.textContent=r?(r.last?`${r.last.st==='closed'?'🔒':r.last.n+'/'+r.dec}`:`👷 ${r.dec}`):x?'جاهزة':'';tw.setAttribute('fill',r?'#fff':'#713f12')})};
+  const map=()=>{const sv=$('#ckSvg');let h='<g stroke="#a8b2c2" stroke-width="0.35" fill="none">'+P.segs.map(z=>`<line x1="${z[0]}" y1="${-z[1]}" x2="${z[2]}" y2="${-z[3]}"/>`).join('')+'</g>';
+    for(const [n,v] of Object.entries(P.villas)){const xs=v.poly.map(q=>q[0]),ys=v.poly.map(q=>-q[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,fs=Math.min(6,(Math.max(...xs)-Math.min(...xs))/4.2);
+      h+=`<g data-code="${esc(v.code)}" class="ckg"><polygon points="${v.poly.map(q=>q[0]+','+(-q[1])).join(' ')}" stroke="#fff" stroke-width="0.5" fill="#eef1f5"/><text class="ckt" x="${cx}" y="${cy-fs*0.2}" text-anchor="middle" font-size="${fs}" font-weight="700" font-family="Cairo,Arial" direction="ltr">${esc(n)}</text><text class="ckw" x="${cx}" y="${cy+fs*0.85}" text-anchor="middle" font-size="${fs*0.62}" font-weight="700" font-family="Cairo,Arial" direction="ltr"></text></g>`}
+    sv.innerHTML=h;pz=PanZoom(sv,(x,y,e,t)=>{const g=t.closest&&t.closest('.ckg');if(!g)return;const c=g.dataset.code,r=D.rows.find(z=>z.c===c),x2=D.idle.find(z=>z.c===c);if(r)chkVilla(d,r,canChk()&&chkOpenNow(d),reload);else if(x2)chkIdle(x2)});
+    const xs=P.segs.flatMap(z=>[z[0],z[2]]),ys=P.segs.flatMap(z=>[-z[1],-z[3]]);setTimeout(()=>pz.fit([Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]),20);paint()};
   const draw=()=>{const C2=$('#ckC');if(!C2)return;const rows=D.rows,chk=rows.filter(r=>r.last),ok=chk.filter(r=>r.last.st==='ok'),bad=chk.filter(r=>r.last.st!=='ok');
     const decT=rows.reduce((a,r)=>a+r.dec,0),actT=chk.reduce((a,r)=>a+(+r.last.n||0),0),decC=chk.reduce((a,r)=>a+r.dec,0);
     const open=chkOpenNow(d),me=canChk()&&open;
     const vis=rows.filter(r=>(F==='all'||(F==='no'&&!r.last)||(F==='ok'&&r.last&&r.last.st==='ok')||(F==='bad'&&r.last&&r.last.st!=='ok'))&&(!Q||String(villaNo(r.c)).includes(Q)));
     const byCo={};vis.forEach(r=>(byCo[r.cid]=byCo[r.cid]||[]).push(r));
     C2.innerHTML=`<div class="ckk"><div><small>فلل في التقارير</small><b>${rows.length}</b></div><div><small>اتفحصت</small><b>${chk.length}</b></div><div><small>مطابقة</small><b style="color:#16a34a">${ok.length}</b></div><div><small>مخالفة</small><b style="color:#dc2626">${bad.length}</b></div>
-      <div><small>العمالة (المقاول / الفعلي)</small><b>${decC} / ${actT}</b><small>من إجمالي ${decT} مذكورة</small></div></div>
-      ${D.reps.length?D.reps.map(r=>`<p class="q ckr">🏗 ${esc(coName(r.cid))}: التقرير وصل ${r.sentAt?hmT(r.sentAt):'—'}${r.late?' <b style="color:#dc2626">⏰ بعد 8:30</b>':''}</p>`).join(''):'<p class="fvm">مفيش تقارير مقاولين مُرسلة في اليوم ده.</p>'}
+      <div><small>العمالة في الفلل اللي اتفحصت (المقاول / الفعلي)</small><b>${decC} / ${actT}</b><small>من إجمالي ${decT} في الفلل</small></div></div>
+      <div class="ckmap"><svg id="ckSvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="cklg"><span><i style="background:#475569"></i>في التقرير</span><span><i style="background:#16a34a"></i>مطابق</span><span><i style="background:#ea580c"></i>أقل</span><span><i style="background:#2563eb"></i>أكتر</span><span><i style="background:#dc2626"></i>مفيش حد / مقفولة</span>${D.idle.length?'<span><i style="background:#facc15"></i>مفيهاش شغل وجاهزة</span>':''}</div></div>
+      ${D.reps.map(r=>{const st=(D.staff.find(z=>z.cid===r.cid)||{}).s||[];return `<p class="q ckr">🏗 ${esc(coName(r.cid))}: التقرير وصل ${r.sentAt?hmT(r.sentAt):'—'}${r.late?' <b style="color:#fca5a5">⏰ بعد 8:30</b>':''}${st.length?`<br>👷‍♂️ مش في فيلا معيّنة: ${st.map(x=>`${esc(x.r)} ${x.n}`).join(' · ')}`:''}</p>`}).join('')||'<p class="fvm">مفيش تقارير مقاولين مُرسلة في اليوم ده.</p>'}
       <p class="q">${isTeam()?(me?(TEST?'🧪 التسجيل مفتوح طول اليوم في النسخة التجريبية.':'التسجيل مفتوح لحد الساعة 4:00 م.'):canChk()?'التسجيل متاح يوم التقرير من 8:30 ص لحد 4:00 م.':'العرض بس — التسجيل لحسابات محددة من «صلاحيات فريق العمل».'):'نتيجة تحقق فريق تام من العمالة في فللكم (عرض فقط).'}</p>
       <div class="pchips ckf">${[['all','الكل'],['no','لسه ما اتفحصتش'],['ok','مطابقة'],['bad','مخالفة']].map(([k,l])=>`<button class="chip ${F===k?'on':''}" data-f="${k}">${l}</button>`).join('')}<input class="pq2" id="ckQ" inputmode="numeric" placeholder="🔍 رقم الفيلا" value="${esc(Q)}"></div>
-      ${Object.entries(byCo).map(([cid,L])=>`<h4 class="ckh">${coBadge?coBadge(cid,22):''} ${esc(coName(cid))}</h4>${L.map(r=>{const s=r.last?CHKST[r.last.st]||CHKST.ok:null;
-        return `<button class="ckrow" data-c="${esc(r.c)}" data-co="${esc(r.cid)}" style="border-inline-start:6px solid ${s?s[1]:'#cbd5e1'}"><span class="ckv"><b>${esc(villaNo(r.c))}</b><small>${esc(modelOf(r.c))}</small></span>
-          <span class="cki"><small>${esc(r.items.join('، ')||'—')}</small><span>المقاول: <b>${r.dec}</b> عامل${r.last?` · الفعلي: <b style="color:${s[1]}">${r.last.st==='closed'?'—':r.last.n}</b>`:''}</span></span>
-          <span class="cks">${r.last?`<em style="background:${s[2]};color:${s[1]}">${s[0]}</em><small>${hmT(r.last.t)}${r.ch.length>1?` · ${r.ch.length} مرات`:''}</small>`:'<em class="ckn">لسه</em>'}</span></button>`}).join('')}`).join('')||(rows.length?'<p class="fvm">مفيش فلل بالفلتر ده.</p>':'')}`;
+      ${Object.entries(byCo).map(([cid,L])=>`<h4 class="ckh">${coBadge(cid,22)} ${esc(coName(cid))}</h4>${L.map(r=>{const s2=stOf(r);
+        return `<button class="ckrow" data-c="${esc(r.c)}" data-co="${esc(r.cid)}" style="border-inline-start:6px solid ${s2?s2[1]:'#cbd5e1'}"><span class="ckv"><b>${esc(villaNo(r.c))}</b><small>${esc(modelOf(r.c))}</small></span>
+          <span class="cki">${Object.entries(r.its).map(([n,w])=>{const a=r.last&&r.last.its&&r.last.its[n];return `<span class="ckit">${esc(n)}: <b>${w}</b>${a?` ← <b style="color:${a.n===w?'#16a34a':a.n<w?'#ea580c':'#2563eb'}">${a.n}</b>`:''}</span>`}).join('')}<span>الإجمالي: المقاول <b>${r.dec}</b>${r.last?` · الفعلي <b style="color:${s2[1]}">${r.last.st==='closed'?'—':r.last.n}</b>`:''}</span></span>
+          <span class="cks">${r.last?`<em style="background:${s2[2]};color:${s2[1]}">${s2[0]}</em><small>${hmT(r.last.t)}${r.ch.length>1?` · ${r.ch.length} مرات`:''}</small>`:'<em class="ckn">لسه</em>'}</span></button>`}).join('')}`).join('')||(rows.length?'<p class="fvm">مفيش فلل بالفلتر ده.</p>':'')}
+      ${D.idle.length&&F==='all'&&!Q?`<h4 class="ckh">🟨 فلل مفيهاش شغل النهارده (${D.idle.length})</h4><p class="q">جاهزة للشغل اللي بعده حسب الموقف التنفيذي:</p>${D.idle.map(x=>`<button class="ckrow ckidle" data-i="${esc(x.c)}" style="border-inline-start:6px solid #facc15"><span class="ckv"><b>${esc(villaNo(x.c))}</b><small>${esc(modelOf(x.c))}</small></span><span class="cki"><span>جاهزة لـ: <b>${esc(PSTG[x.k].t)}</b></span><small>${esc(x.its.join('، '))}</small></span></button>`).join('')}`:''}`;
+    map();
     C2.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{F=b.dataset.f;draw()});
-    const q=$('#ckQ');q.oninput=()=>{Q=q.value.trim();const p=q.selectionStart;draw();const q2=$('#ckQ');q2.focus();try{q2.setSelectionRange(p,p)}catch(e){}};
-    C2.querySelectorAll('.ckrow').forEach(b=>b.onclick=()=>{const r=D.rows.find(z=>z.c===b.dataset.c&&z.cid===b.dataset.co);if(r)chkVilla(d,r,me,async()=>{D=await chkData(d);draw()})})};
-  const load=async()=>{$('#ckC').innerHTML='<p class="fvm">جارٍ التحميل…</p>';D=await chkData(d);draw()};
+    const q=$('#ckQ');q.oninput=()=>{Q=q.value.trim();const p0=q.selectionStart;draw();const q2=$('#ckQ');q2.focus();try{q2.setSelectionRange(p0,p0)}catch(e){}};
+    C2.querySelectorAll('.ckrow[data-c]').forEach(b=>b.onclick=()=>{const r=D.rows.find(z=>z.c===b.dataset.c&&z.cid===b.dataset.co);if(r)chkVilla(d,r,me,reload)});
+    C2.querySelectorAll('.ckidle').forEach(b=>b.onclick=()=>{const x=D.idle.find(z=>z.c===b.dataset.i);if(x)chkIdle(x)})};
+  const reload=async()=>{D=await chkData(d);draw()};
+  const load=async()=>{$('#ckC').innerHTML='<p class="fvm">جارٍ التحميل…</p>';for(let i=0;i<20&&!Object.keys(PROG).length;i++)await new Promise(r=>setTimeout(r,150));D=await chkData(d);draw()};
   load()}
-function chkVilla(d,r,me,done){let ph=null,n=r.dec;
-  const hist=r.ch.slice().reverse().map(k=>{const s=CHKST[k.st]||CHKST.ok;return `<div class="ckh2"><b>${hmT(k.t)}</b><em style="background:${s[2]};color:${s[1]}">${s[0]}</em><span>${k.st==='closed'?'':`${k.n} عامل`}</span><small>${esc(k.by||'')}</small>${k.note?`<p>${esc(k.note)}</p>`:''}${k.ph?`<img data-ckp="${esc(k.ph)}" alt="">`:''}</div>`}).join('');
+function chkIdle(x){dlg(`<h3>فيلا ${esc(villaNo(x.c))} <small class="q">${esc(modelOf(x.c))}</small></h3><p>مفيهاش شغل في تقارير المقاولين النهارده.</p><div class="ckd"><span>جاهزة لـ</span><b style="font-size:18px">${esc(PSTG[x.k].t)}</b></div><p class="q">${esc(x.its.join('، '))}</p><div class="row"><span class="sp"></span><button class="btn g" id="ckXX">إغلاق</button></div>`);$('#ckXX').onclick=close}
+function chkVilla(d,r,me,done){let ph=null;const A={};Object.entries(r.its).forEach(([n,w])=>A[n]=w);let closed=false;
+  const hist=r.ch.slice().reverse().map(k=>{const s2=CHKST[k.st]||CHKST.ok;return `<div class="ckh2"><b>${hmT(k.t)}</b><em style="background:${s2[2]};color:${s2[1]}">${s2[0]}</em><span>${k.st==='closed'?'':`${k.n} من ${k.dec}`}</span><small>${esc(k.by||'')}</small>${k.its?`<p>${Object.entries(k.its).map(([n,v])=>`${esc(n)}: ${v.n}/${v.d}`).join(' · ')}</p>`:''}${k.note?`<p>${esc(k.note)}</p>`:''}${k.ph?`<img data-ckp="${esc(k.ph)}" alt="">`:''}</div>`}).join('');
   dlg(`<h3>فيلا ${esc(villaNo(r.c))} <small class="q">${esc(modelOf(r.c))} · ${esc(coName(r.cid))}</small></h3>
-    <div class="ckd"><span>عدد العمال في تقرير المقاول</span><b>${r.dec}</b></div><p class="q">${esc(r.items.join('، '))}</p>
-    ${me?`<label class="tlbl">العدد الفعلي في الفيلا دلوقتي</label><div class="ckst"><button class="btn g" id="ckM">－</button><input id="ckN" type="number" inputmode="numeric" min="0" value="${n}"><button class="btn g" id="ckP">＋</button></div>
-      <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn g sm" id="ckOk">✓ مطابق (${r.dec})</button><button class="btn g sm" id="ck0">مفيش حد</button><button class="btn g sm" id="ckCl">🔒 الفيلا مقفولة</button></div>
-      <label class="tlbl">ملاحظة (اختياري)</label><input id="ckNote" maxlength="200" placeholder="مثلاً: 3 عمال في البند التاني">
+    <div class="ckd"><span>إجمالي العمال في تقرير المقاول</span><b>${r.dec}</b></div>
+    ${me?`<label class="tlbl">العدد الفعلي دلوقتي لكل بند</label>${Object.entries(r.its).map(([n,w],i)=>`<div class="ckir"><span><b>${esc(n)}</b><small>المقاول: ${w}</small></span><span class="ckst"><button class="btn g" data-m="${i}">－</button><input type="number" inputmode="numeric" min="0" data-a="${i}" value="${w}"><button class="btn g" data-p="${i}">＋</button></span></div>`).join('')}
+      <div class="ckd"><span>الإجمالي الفعلي</span><b id="ckTot">${r.dec}</b></div>
+      <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn g sm" id="ckOk">✓ كله مطابق</button><button class="btn g sm" id="ck0">مفيش حد</button><button class="btn g sm" id="ckCl">🔒 الفيلا مقفولة</button></div>
+      <label class="tlbl">ملاحظة (اختياري)</label><input id="ckNote" maxlength="200" placeholder="مثلاً: عمال اللياسة في فيلا تانية">
       <label class="btn g sm" style="margin-top:8px;display:inline-flex">📷 صورة (اختياري)<input type="file" accept="image/*" capture="environment" id="ckPh" hidden></label><span id="ckPhS" class="q"></span>
-      <p class="q">الوقت واسمك بيتسجلوا لوحدهم وقت الحفظ، ومينفعش يتعدلوا بعد كده.</p>`:''}
+      <p class="q">الوقت واسمك بيتسجلوا لوحدهم وقت الحفظ، ومينفعش يتعدلوا بعد كده.</p>`:Object.entries(r.its).map(([n,w])=>`<p class="q">${esc(n)}: ${w} عامل</p>`).join('')}
     ${hist?`<label class="tlbl">الفحوصات السابقة اليوم</label><div class="ckhist">${hist}</div>`:me?'':'<p class="q">لسه ما اتفحصتش.</p>'}
     <div class="row">${me?'<button class="btn" id="ckSave">💾 حفظ الفحص</button>':''}<span class="sp"></span><button class="btn g" id="ckXX">إغلاق</button></div>`);
   $('#ckXX').onclick=close;$('#box').querySelectorAll('img[data-ckp]').forEach(async im=>{im.src=await rphUrl(im.dataset.ckp)});
-  if(!me)return;let st='';
-  const N=$('#ckN');const setN=v=>{N.value=Math.max(0,v);st=''};$('#ckM').onclick=()=>setN(+N.value-1);$('#ckP').onclick=()=>setN(+N.value+1);
-  $('#ckOk').onclick=()=>{setN(r.dec)};$('#ck0').onclick=()=>{setN(0);st='none'};$('#ckCl').onclick=()=>{st='closed';toast('اتعلّمت «الفيلا مقفولة» — دوس حفظ.')};
+  if(!me)return;const names=Object.keys(r.its),B=$('#box');
+  const tot=()=>{const t=names.reduce((a,n)=>a+A[n],0);$('#ckTot').textContent=closed?'🔒':t};
+  const setA=(i,v)=>{A[names[i]]=Math.max(0,Math.round(+v||0));B.querySelector(`[data-a="${i}"]`).value=A[names[i]];closed=false;tot()};
+  B.querySelectorAll('[data-a]').forEach(el=>el.oninput=()=>{A[names[+el.dataset.a]]=Math.max(0,+el.value||0);closed=false;tot()});
+  B.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setA(+b.dataset.m,A[names[+b.dataset.m]]-1));B.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setA(+b.dataset.p,A[names[+b.dataset.p]]+1));
+  $('#ckOk').onclick=()=>names.forEach((n,i)=>setA(i,r.its[n]));$('#ck0').onclick=()=>names.forEach((n,i)=>setA(i,0));$('#ckCl').onclick=()=>{closed=true;tot();toast('اتعلّمت «الفيلا مقفولة» — دوس حفظ.')};
   $('#ckPh').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#ckPhS').textContent='جارٍ التجهيز…';try{ph=await chkStamp(f,r);$('#ckPhS').textContent='✓ الصورة جاهزة'}catch(er){ph=null;$('#ckPhS').textContent='تعذّر تجهيز الصورة'}};
-  $('#ckSave').onclick=async()=>{const b=$('#ckSave');b.disabled=true;const nv=Math.max(0,Math.round(+N.value||0));const s2=st==='closed'?'closed':nv===0?'none':nv===r.dec?'ok':nv<r.dec?'less':'more';
+  $('#ckSave').onclick=async()=>{const b=$('#ckSave');b.disabled=true;const its={};names.forEach(n=>its[n]={d:r.its[n],n:closed?0:A[n]});const nv=closed?0:names.reduce((a,n)=>a+A[n],0);
+    const allEq=names.every(n=>A[n]===r.its[n]);const s2=closed?'closed':nv===0?'none':allEq?'ok':nv<r.dec?'less':nv>r.dec?'more':'mix';
     const t=Date.now(),id='k'+t.toString(36)+rid(4);let phid=null;
     try{if(ph){phid='q'+t.toString(36)+rid(4);RPH[phid]=ph;await FS.collection(C('rph')).doc(phid).set({d:ph,cid:r.cid,by:ME,t,date:d,kind:'chkph'})}
-      const rec={kind:'chk',date:d,c:r.c,cid:r.cid,dec:r.dec,n:s2==='closed'?0:nv,st:s2,note:($('#ckNote').value||'').trim().slice(0,200),ph:phid,by:ME,uid:USER.uid,t};
+      const rec={kind:'chk',date:d,c:r.c,cid:r.cid,dec:r.dec,n:nv,its,st:s2,note:($('#ckNote').value||'').trim().slice(0,200),ph:phid,by:ME,uid:USER.uid,t};
       await FS.collection(C('boq')).doc(id).set(rec);await FS.collection(C('rph')).doc(id).set(rec);
       toast(`تم تسجيل الفحص ${hmT(t)} ✓`);close();done&&done()}catch(e){b.disabled=false;toast('تعذّر الحفظ: '+(e.code||e.message||''),4000)}}}
 // photo with the time and villa printed on it
