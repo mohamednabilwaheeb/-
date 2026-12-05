@@ -121,6 +121,15 @@ canvas.fvp{display:block;width:100%;margin:0 auto 12px;background:#fff;box-shado
 .r2a{border-top:1px dashed var(--line);padding:8px 0}.r2g{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.r2g label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:2px}.r2g input{width:100%;padding:6px 8px;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .tpg2{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:14px}.tpg2 img{width:min(820px,100%);box-shadow:0 2px 12px #0005;background:#fff}
 .ust td{white-space:nowrap}.ust td:first-child{white-space:normal;min-width:120px}
+.ckc{direction:rtl}.ckk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.ckk>div{background:#fff;border-radius:10px;padding:6px;text-align:center;color:#13294b}.ckk>div:last-child{grid-column:1/-1}.ckk small{display:block;font-size:11px;color:#64748b}.ckk b{font-size:20px}
+.ckr,.ckc>p.q{color:#cbd5e1}.ckf{margin:6px 0}.ckf .pq2{flex:1;min-width:110px}.ckh{color:#fff;margin:12px 2px 6px;display:flex;align-items:center;gap:6px}
+.ckrow{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:0;border-radius:10px;padding:8px 10px;margin:0 0 6px;text-align:right;font:inherit;color:#13294b;cursor:pointer}
+.ckv{display:flex;flex-direction:column;align-items:center;min-width:48px}.ckv b{font-size:18px}.ckv small{color:#64748b;font-size:11px}.cki{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13px}.cki small{color:#64748b}
+.cks{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#64748b}.cks em,.ckh2 em{font-style:normal;font-weight:700;border-radius:8px;padding:2px 8px;font-size:12px}.ckn{background:#f1f5f9;color:#64748b}
+.ckd{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-radius:10px;padding:8px 12px;margin:6px 0}.ckd b{font-size:24px}
+.ckst{display:flex;gap:8px;align-items:center;margin-bottom:8px}.ckst input{text-align:center;font-size:22px;font-weight:700;flex:1}.ckst .btn{min-width:52px;font-size:22px}
+.ckhist{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}.ckh2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px}.ckh2 p{width:100%;margin:2px 0 0;color:var(--mute)}.ckh2 img{width:100%;border-radius:8px}
+body:has(#chkOv) .dlg{z-index:1400}.ckf .chip{background:#ffffff1f;color:#e2e8f0;border-color:#ffffff40}.ckf .chip.on{background:#fff;color:#13294b}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -371,7 +380,7 @@ details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.b
 
 <section class="view on" id="vHome"><div class="home">
   <img class="hlogo" src="img/logo.png" alt="TAAM"><div class="hen">DHAHIAT SUMOU MAKKAH · BLOCK 5</div><h2 id="hHi"></h2>
-  <div class="cards"><div id="hWx"></div><div id="hPerm"></div><div id="hTask"></div><div id="hDash"></div>
+  <div class="cards"><div id="hWx"></div><div id="hChk"></div><div id="hPerm"></div><div id="hTask"></div><div id="hDash"></div>
     <div class="phc"><div class="phh"><b>المرحلة الأولى</b><span class="st ok">جارية</span></div>
       <div class="cards2"><button class="card" data-sec="snag" data-ph="1"><span class="ci">📍</span><b>Snag List</b><small id="hSnag">ملاحظات الفلل على اللوحات</small></button>
       <button class="card" data-sec="prog"><span class="ci">📊</span><b>الموقف التنفيذي</b><small id="hProg">إنجاز أعمال الأسطح</small></button><button class="card soon" data-sec="dwg" data-ph="1"><span class="ci">📄</span><b>اللوحات</b><small>تُرفع قريباً</small></button></div></div>
@@ -591,7 +600,7 @@ const NTONES=[['taam','تام (الافتراضية)'],['bell','جرس'],['pulse
 const NTYPES=[['rep','تقارير المقاولين اليومية'],['users','طلبات الحسابات الجديدة',()=>isAdmin()],['snag','تحديثات Snag List',()=>isTeam()],['rem','التذكيرات والملخصات اليومية'],['alert','تنبيهات التأخير والطقس والدفعات']];
 function nset(){let o={};try{o=JSON.parse(lsGet('snag5_nset')||'{}')}catch(e){}return {tone:NTONES.some(t=>t[0]===o.tone)?o.tone:'taam',lvl:[1,2,3].includes(+o.lvl)?+o.lvl:3,vib:o.vib===0?0:1,off:Array.isArray(o.off)?o.off:[]}}
 const NCH=()=>{const q=nset();return q.tone==='def'?`tn_def_${q.vib}`:`tn_${q.tone}_${q.lvl}_${q.vib}`};
-const NTYPE_OF=x=>(x&&x.kind)||({day:'rep',sug:'rep',week:'rem',month:'rem',pweek:'rem',pmon:'rem',sum:'rem',wx:'alert',late:'alert',pay:'alert'})[x&&x.rep]||'other';
+const NTYPE_OF=x=>(x&&x.kind)||({day:'rep',sug:'rep',week:'rem',month:'rem',pweek:'rem',pmon:'rem',sum:'rem',wx:'alert',late:'alert',pay:'alert',chk:'rem'})[x&&x.rep]||'other';
 const nOn=t=>!nset().off.includes(t);
 async function chanInit(force){if(chanDone&&!force)return;chanDone=true;const q=nset(),id=NCH();
   const ch={id,name:'تنبيهات تام',description:'تقارير المقاولين وطلبات الحسابات وتنبيهات العمل',importance:5,visibility:1,vibration:!!q.vib,lights:true,lightColor:'#A91A2C',...(q.tone==='def'?{}:{sound:`tn_${q.tone}_${q.lvl}.wav`})};
@@ -925,7 +934,7 @@ async function installSandbox(){
   let base={},roof={};try{base=await (await fetch('data/prog_base.json')).json()}catch(e){}try{roof=await (await fetch('data/roof.json')).json()}catch(e){}
   const now=Date.now();
   for(const c of Object.keys(roof)){const it=base[c]||{};const d={...it,co:'PCC',ut:now,ub:'الموقف الحالي',h:[{t:now,by:'النظام',x:'الموقف الحالي المسجّل'}]};for(const k in it)if(typeof it[k]==='number'&&it[k]>=100)d['d_'+k]='2026-11-28';store['t_prog/'+c]=d}
-  store['t_pcfg/main']={editors:['uTeam','uAdmin'],start:'2026-12-01',days:58,base:'2026-11-28c',w:{s1:10,s2:10,s3:15,s4:20,s5:25,s6:20}};
+  store['t_pcfg/main']={perm:{uTeam:{chk:1}},editors:['uTeam','uAdmin'],start:'2026-12-01',days:58,base:'2026-11-28c',w:{s1:10,s2:10,s3:15,s4:20,s5:25,s6:20}};
   store['t_companies/cPCC']={name:'شركة تخطيط للمقاولات والتطوير العقاري',pco:'PCC',active:true,code:'TEST-PCC',color:'#022366',t:now,mgr:['uCon']};
   store['users/uAdmin']={name:'مدير (تجربة)',username:'admintest',approved:true};store['admins/uAdmin']={role:'test',t:now};
   store['users/uTeam']={name:'فريق تام (تجربة)',username:'teamtest',approved:true};
@@ -1413,7 +1422,7 @@ team:[
 ['🏗️','الموقف التنفيذي — المراحل الست',`<p>تُرتَّب أعمال السطح وفق التسلسل الهندسي:</p><ol><li><b>أعمال الإزالة:</b> إزالة العزل القديم، ثم إزالة اللياسة القديمة.</li><li><b>التأسيس:</b> تجهيزات اللياسة، وتمديدات الكهرباء والميكانيكا (الكهرباء والميكانيكا لا تؤثر في انتقال المرحلة).</li><li><b>اللياسة.</b></li><li><b>الميول والرغوية.</b></li><li><b>العزل المائي والحراري:</b> العزل المائي، ثم اختبار الغمر، ثم العزل الحراري.</li><li><b>التشطيب النهائي:</b> البلاط والوزرة، أو البحص.</li></ol>`],
 ['🔎','صفحة الفيلا والتقارير',`<ul><li>اضغط على أي فيلا لفتح صفحتها: نسبة الإنجاز، والمرحلة الحالية والتالية، ونسبة كل بند وتاريخ انتهائه، وصور الموقف، وسجل التحديثات.</li><li><b>📊 المصفوفة:</b> جدول بجميع الفلل وجميع البنود.</li><li>من <b>⋯</b>: تقرير PDF وExcel (للبلوك كاملاً أو لكل مقاول)، ومنحنى التقدّم، ومقارنة المقاولين، وملخص الأمس.</li></ul>`],
 ['✏️','تحديث الموقف (للمسؤولين المحددين من المدير)',`<ol><li>افتح الفيلا واضغط <b>«تحديث الموقف»</b>، وحدّد نسبة كل بند بالشريط أو بأزرار 0–25–50–75–100%، ثم احفظ.</li><li>لتحديث عدة فلل معاً: <b>«تحديد متعدد»</b> ← اختر الفلل على المخطط ← <b>«تحديث N فيلا»</b> ← فعّل البنود المطلوبة فقط.</li><li>إن لم يكن بند الإزالة مطلوباً في فيلا، فعّل <b>«لا ينطبق على هذه الفيلا»</b>.</li><li>أضف صور الموقف من <b>«📷 إضافة صورة»</b>.</li><li>يُسجَّل تاريخ انتهاء كل بند واسمك تلقائياً في سجل الفيلا.</li></ol>`],
-['🧾','تقارير المقاولين',`<ul><li>يعرض المخطط الفلل التي عمل بها كل مقاول اليوم، ويظهر حالة إرسال التقرير (الموعد النهائي 10:00 صباحاً).</li><li>تنقّل بين الأيام بالأسهم، واختر المقاول من القائمة.</li><li><b>الأسبوعي</b> (الخميس 12 ظهراً) و<b>الشهري</b> (آخر يوم في الشهر 12 ظهراً) يُستخرجان بملفات Excel وPDF.</li></ul>`],
+['🧾','تقارير المقاولين',`<ul><li>يعرض المخطط الفلل التي عمل بها كل مقاول اليوم، ويظهر حالة إرسال التقرير (الموعد النهائي 8:30 صباحاً).</li><li>تنقّل بين الأيام بالأسهم، واختر المقاول من القائمة.</li><li><b>الأسبوعي</b> (الخميس 12 ظهراً) و<b>الشهري</b> (آخر يوم في الشهر 12 ظهراً) يُستخرجان بملفات Excel وPDF.</li></ul>`],
 ['☀️','الملخص الصباحي والتنبيهات',`<ul><li>كل يوم الساعة 8 صباحاً يصلك إشعار بملخص الأمس؛ اضغط عليه لعرض الفلل المحدَّثة والمراحل المكتملة وتقارير المقاولين.</li><li>تصلك إشعارات عند وصول تقارير المقاولين، وعند تأخر أي فيلا عن مدة مرحلتها (للمسؤولين).</li></ul>`],
 ['📴','العمل دون إنترنت',`<p>يمكنك تسجيل الملاحظات وتحديث الموقف وإضافة الصور في الموقع دون اتصال؛ يظهر شريط «حُفظ التحديث على الجهاز»، وتُرفع التحديثات تلقائياً عند عودة الاتصال. لا تحذف التطبيق قبل رفعها.</p>`],
 ['👤','حسابي',`<p>من زر 👤: تفعيل الدخول بالبصمة، وإضافة البريد الإلكتروني، والمظهر (تلقائي / فاتح / داكن)، وإيقاف الأذكار، والبحث عن تحديث، وما الجديد في الإصدار.</p>`]],
@@ -1425,7 +1434,7 @@ admin:[
 ['💾','النسخة الاحتياطية الأسبوعية',`<p>كل خميس الساعة 12 ظهراً تُرسل نسخة كاملة من البيانات (Excel وJSON) إلى بريدك الإلكتروني. يُشترط إضافة بريدك وتأكيده من 👤 ← <b>إضافة البريد الإلكتروني</b>، وإلا يظهر لك تنبيه في لوحة المتابعة.</p>`]],
 contractor:[
 ['🔗','الدخول إلى التطبيق',`<ol><li>افتح <b>رابط الدعوة</b> الخاص بشركتكم، وأنشئ حسابك بالاسم والبريد الإلكتروني وكلمة المرور.</li><li>أكّد بريدك من الرسالة المرسلة إليك، وانتظر اعتماد الحساب من إدارة المشروع.</li><li>تطّلع شركتكم على بياناتها فقط، ولا تظهر لها بيانات أي مقاول آخر.</li></ol>`],
-['🧾','التقرير اليومي',`<ul><li><b>الموعد النهائي: 10:00 صباحاً</b>، ويصلك تذكير الساعة 9:00. التقرير المرسل بعد الموعد يُسجَّل «متأخراً».</li><li>اضغط على الفلل التي عملتم بها اليوم في المخطط، ثم أدخل لكل فيلا البنود وعدد العمالة.</li><li>بنود الإزالة (اللياسة القديمة والعزل القديم) لها خانات خاصة، ويمكنك كتابة أي بند غير موجود في القائمة.</li><li>أضف العوائق إن وُجدت (انقطاع المياه، عدم توفر المواد…) والصور.</li><li><b>📋 نسخ تقرير الأمس</b> يوفّر عليك إعادة الإدخال.</li><li>اضغط <b>إرسال</b>. لا يمكن تعديل التقرير بعد إرساله.</li></ul>`],
+['🧾','التقرير اليومي',`<ul><li><b>الموعد النهائي: 8:30 صباحاً</b>، ويصلك تذكير الساعة 8:00. التقرير المرسل بعد الموعد يُسجَّل «متأخراً».</li><li>اضغط على الفلل التي عملتم بها اليوم في المخطط، ثم أدخل لكل فيلا البنود وعدد العمالة.</li><li>بنود الإزالة (اللياسة القديمة والعزل القديم) لها خانات خاصة، ويمكنك كتابة أي بند غير موجود في القائمة.</li><li>أضف العوائق إن وُجدت (انقطاع المياه، عدم توفر المواد…) والصور.</li><li><b>📋 نسخ تقرير الأمس</b> يوفّر عليك إعادة الإدخال.</li><li>اضغط <b>إرسال</b>. لا يمكن تعديل التقرير بعد إرساله.</li></ul>`],
 ['📅','التقرير الأسبوعي والشهري',`<p><b>الأسبوعي</b> يُجمَّع تلقائياً من تقاريركم اليومية ويُعتمد الخميس 12 ظهراً، و<b>الشهري</b> آخر يوم في الشهر 12 ظهراً، ويمكنكم استخراجهما بملفات Excel وPDF بشعار شركتكم.</p>`],
 ['📊','الموقف التنفيذي لفللكم',`<ul><li>من شاشة التقرير اضغط <b>📊 الموقف التنفيذي</b>.</li><li>تظهر فلل شركتكم فقط بلون شعاركم، ويغمق اللون كلما زاد الإنجاز، والفلل الرمادية لمقاول آخر.</li><li>قرّب على المخطط لعرض المرحلة الحالية ونسبة كل فيلا، واضغط على الفيلا لعرض تفاصيل بنودها وصورها.</li><li>الصلاحية <b>اطّلاع فقط</b>؛ يُحدَّث الموقف من مهندسي شركة تام.</li><li>من <b>⋯</b> استخرج تقرير PDF أو Excel لفللكم بشعار شركتكم.</li></ul>`],
 ['👤','حسابي',`<p>من زر 👤: تفعيل الدخول بالبصمة، والمظهر، والبحث عن تحديث، وتسجيل الخروج.</p>`]]};
@@ -1458,7 +1467,7 @@ const isTeam=()=>ROLE()!=='contractor';
 const myCo=()=>(PROFILE&&PROFILE.company)||'';
 const WEB_URL=TEST?'https://dhahiat-sumou-mecca-taam--test-zviggqmd.web.app/':'https://dhahiat-sumou-mecca-taam.web.app/';
 const APK_URL=TEST?'https://github.com/mohamednabilwaheeb/-/releases/download/test/Dhahiat-Sumou-TEST.apk':'https://github.com/mohamednabilwaheeb/-/releases/latest/download/Dhahiat-Sumou-Mecca-TAAM.apk';
-const DEADLINE=10,REMIND=9,WEEKLY_H=12;
+const DEADLINE=8.5,REMIND=8,WEEKLY_H=12;const dlSet=d=>{d.setHours(Math.floor(DEADLINE),Math.round(DEADLINE%1*60),0,0);return d};const hNow=()=>{const n=new Date();return n.getHours()+n.getMinutes()/60};
 // work items of the daily report = the roof-works items of the execution status (a contractor can still type another item by hand)
 const DEF_WORK=['إزالة العزل القديم','إزالة اللياسة القديمة','تجهيزات اللياسة','أعمال الكهرباء','أعمال الميكانيكا','اللياسة','الميول','الرغوية','العزل المائي','اختبار الغمر','العزل الحراري','التشطيب النهائي'];
 const REMOVAL=n=>/^إزالة/.test(n);
@@ -1475,7 +1484,7 @@ const dayLabel=s=>{const d=parseD(s);return `${DAYN[d.getDay()]} ${pad2(d.getDat
 const shortD=s=>{const d=parseD(s);return `${pad2(d.getDate())}/${pad2(d.getMonth()+1)}`};
 const weekStart=s=>{const d=parseD(s);d.setDate(d.getDate()-((d.getDay()+1)%7));return dstr(d)};
 const hm=t=>{const d=new Date(t);return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
-const isLate=(date,t)=>{const dl=parseD(date);dl.setHours(DEADLINE,0,0,0);return t>dl.getTime()};
+const isLate=(date,t)=>{const dl=dlSet(parseD(date));return t>dl.getTime()};
 const rid=n=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(n));for(const b of r)s+=A[b%A.length];return s};
 const coName=cid=>(COS[cid]&&COS[cid].name)||'مقاول';
 const coColor=cid=>(COS[cid]&&COS[cid].color)||'#7a8699';
@@ -1505,7 +1514,7 @@ function nav(sec){
   else if(sec==='rep'){$('#vRep').classList.add('on');$('#ttl').textContent=contr?'تقرير الأعمال اليومي':'تقارير المقاولين';$('#sub').textContent=contr?coName(myCo()):'Dhahiat Sumou – Block 5';$('#back').style.display=contr?'none':'';
     if(!repPZ)drawRepPlan();renderRep();setTimeout(()=>repPZ&&repPZ.refit(),30)}
 }
-function renderHome(){$('#hHi').textContent=greet();{const hp=$('#hPerm');if(hp){hp.innerHTML=isAdmin()?'<button class="card pcardh" id="hPermB"><span class="ci">👥</span><b>صلاحيات فريق العمل</b><small>فريق تام ومديري شركات المقاولين — من مكان واحد</small></button>':'';if($('#hPermB'))$('#hPermB').onclick=()=>permsPanel()}}{const hw=$('#hWx');if(hw){hw.innerHTML=USER?wxStrip():'';if(USER&&(!WX||WX.hk!==todayS()+'T'+String(new Date().getHours()).padStart(2,'0')))wxCheck()}}try{usageTick()}catch(e){}renderDash();try{renderTasks();widgetPush()}catch(e){}{const hf=$('#hFin');if(hf){if(finOk()&&USER){const due=PAYS.filter(p=>!p.paid&&p.d<=todayS());hf.innerHTML=`<button class="card" id="hFinB"><span class="ci">💰</span><b>المستخلصات والدفعات</b><small>${due.length?`مستحقة الآن: ${due.length} دفعة`:'قسم خاص — يظهر لك وللمدير فقط'}</small></button>`;$('#hFinB').onclick=()=>finPanel('pay')}else hf.innerHTML=''}}if(ROOF&&Object.keys(PROG).length){{const a0=aggr();$('#hProg').textContent=`الإنجاز ${r1(a0.pct)}% — المخطط ${r1(plannedOf(a0.cs))}%`}}
+function renderHome(){$('#hHi').textContent=greet();{const hp=$('#hPerm');if(hp){hp.innerHTML=isAdmin()?'<button class="card pcardh" id="hPermB"><span class="ci">👥</span><b>صلاحيات فريق العمل</b><small>فريق تام ومديري شركات المقاولين — من مكان واحد</small></button>':'';if($('#hPermB'))$('#hPermB').onclick=()=>permsPanel()}}{const hc=$('#hChk');if(hc){hc.innerHTML=canChk()?'<button class="card pcardh" id="hChkB"><span class="ci">🔍</span><b>التحقق الميداني</b><small>عدد العمال الفعلي في الفلل قصاد تقرير المقاول — من 8:30 لحد 4:00</small></button>':'';if($('#hChkB'))$('#hChkB').onclick=()=>chkPage()}chkRemind()}{const hw=$('#hWx');if(hw){hw.innerHTML=USER?wxStrip():'';if(USER&&(!WX||WX.hk!==todayS()+'T'+String(new Date().getHours()).padStart(2,'0')))wxCheck()}}try{usageTick()}catch(e){}renderDash();try{renderTasks();widgetPush()}catch(e){}{const hf=$('#hFin');if(hf){if(finOk()&&USER){const due=PAYS.filter(p=>!p.paid&&p.d<=todayS());hf.innerHTML=`<button class="card" id="hFinB"><span class="ci">💰</span><b>المستخلصات والدفعات</b><small>${due.length?`مستحقة الآن: ${due.length} دفعة`:'قسم خاص — يظهر لك وللمدير فقط'}</small></button>`;$('#hFinB').onclick=()=>finPanel('pay')}else hf.innerHTML=''}}if(ROOF&&Object.keys(PROG).length){{const a0=aggr();$('#hProg').textContent=`الإنجاز ${r1(a0.pct)}% — المخطط ${r1(plannedOf(a0.cs))}%`}}
   const t=Object.values(REPS).filter(r=>r.date===todayS()&&r.status==='sent').length,n=Object.values(COS).filter(c=>c.active!==false).length;
   $('#hRep').textContent=n?`اليوم: أرسل ${t} من أصل ${n} مقاولين تقاريرهم`:'التقارير اليومية والأسبوعية'}
 $('#vHome').onclick=e=>{const b=e.target.closest('[data-sec]');if(!b)return;const s=b.dataset.sec;if(b.dataset.ph&&phase!==+b.dataset.ph){const pb=$(`#phase [data-p="${b.dataset.ph}"]`);if(pb)pb.click()}
@@ -1527,7 +1536,7 @@ function stopRep(){if(unsubCp){unsubCp();unsubCp=null}cpStarted=false;CPERM={};[
 function notify(title,body,extra){toast(body,6000);if(!nOn(NTYPE_OF(extra)))return;
   try{const L=LN();if(L&&notifReady){L.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title,body,extra:extra||{},smallIcon:'ic_stat_notify',channelId:NCH()}]}).catch(()=>{});return}
     if(!NATIVE_APP&&'Notification' in window&&Notification.permission==='granted'&&document.hidden){const n=new Notification(title,{body,icon:'img/icon-192.png'});n.onclick=()=>{window.focus();if(extra&&extra.rep)openFromNotif(extra)}}}catch(e){}}
-function openFromNotif(x){if(x.rep==='pweek'){progWeekly();return}if(x.rep==='pmon'){progMonthAsk(addD(todayS(),-1).slice(0,7));return}if(x.rep==='wx'){wxPanel();return}if(x.rep==='sug'){sugPanel();return}if(x.rep==='sum'){morningSummary();return}if(x.rep==='pay'){payPanel();return}if(x.rep==='late'){progLate=true;nav('prog');return}nav('rep');if(x.rep==='week')weeklyPanel();else if(x.rep==='month')monthlyPanel()}
+function openFromNotif(x){if(x.rep==='chk'){chkPage();return}if(x.rep==='pweek'){progWeekly();return}if(x.rep==='pmon'){progMonthAsk(addD(todayS(),-1).slice(0,7));return}if(x.rep==='wx'){wxPanel();return}if(x.rep==='sug'){sugPanel();return}if(x.rep==='sum'){morningSummary();return}if(x.rep==='pay'){payPanel();return}if(x.rep==='late'){progLate=true;nav('prog');return}nav('rep');if(x.rep==='week')weeklyPanel();else if(x.rep==='month')monthlyPanel()}
 function startTeamWatch(){if(unsubToday||!FS||!isTeam())return;let first=true;const seen=new Set();
   unsubToday=repCol().where('date','==',todayS()).onSnapshot(s=>{const now=Date.now();
     s.docs.forEach(d=>{const r=d.data();if(r.status!=='sent')return;if(seen.has(d.id))return;seen.add(d.id);if(first)return;
@@ -1545,12 +1554,12 @@ async function tick(){if(!USER||!FS)return;const now=new Date(),t=todayS(),h=now
     if(t===monthEnd(t)&&h>=WEEKLY_H&&lsGet('snag5_monthly')!==t){lsSet('snag5_monthly',t);notify('التقرير الشهري جاهز 📅',`صدر التقرير الشهري لأعمال المقاولين عن شهر ${monthLabel(t)}.`,{rep:'month'})}
     const ws=weekStart(t);if(now.getDay()===4&&h>=WEEKLY_H&&lsGet('snag5_weekly')!==ws){lsSet('snag5_weekly',ws);notify('التقرير الأسبوعي جاهز 📊',`صدر التقرير الأسبوعي لأعمال المقاولين (${shortD(ws)} – ${shortD(addD(ws,5))}).`,{rep:'week'})}}
   else{const mine=REPS[repId(t,myCo())];const sent=mine&&mine.status==='sent'&&repDate===t;
-    if(!sent&&repDate===t&&h>=REMIND&&h<DEADLINE&&lsGet('snag5_rem')!==t&&now.getDay()!==5){lsSet('snag5_rem',t);if(!LN())notify('تذكير — تقرير اليوم','تبقّى أقل من ساعة على الموعد النهائي لإرسال تقرير اليوم (10:00 صباحاً).',{rep:'day'})}}}
+    if(!sent&&repDate===t&&h>=REMIND&&h<DEADLINE&&lsGet('snag5_rem')!==t&&now.getDay()!==5){lsSet('snag5_rem',t);if(!LN())notify('تذكير — تقرير اليوم','تبقّى أقل من نص ساعة على الموعد النهائي لإرسال تقرير اليوم (8:30 صباحاً).',{rep:'day'})}}}
 async function scheduleReminders(){if(!nOn('rem')){remCancel();return}const L=LN();if(!L||ROLE()!=='contractor')return;await notifPerm();if(!notifReady)return;
   try{await L.cancel({notifications:[0,1,2,3,4,5,6,7].map(k=>({id:7700+k}))})}catch(e){}
   const t=todayS(),mine=REPS[repId(t,myCo())],sent=mine&&mine.status==='sent';const list=[];
   for(let k=0;k<8;k++){const ds=addD(t,k);const d=parseD(ds);if(d.getDay()===5)continue;if(k===0&&sent)continue;d.setHours(REMIND,0,0,0);if(d.getTime()<=Date.now())continue;
-    list.push({id:7700+k,title:'تذكير — تقرير اليوم',body:'تبقّت ساعة على الموعد النهائي لإرسال تقرير اليوم (10:00 صباحاً).',schedule:{at:d},extra:{rep:'day'},smallIcon:'ic_stat_notify',channelId:NCH()})}
+    list.push({id:7700+k,title:'تذكير — تقرير اليوم',body:'تبقّت نص ساعة على الموعد النهائي لإرسال تقرير اليوم (8:30 صباحاً).',schedule:{at:d},extra:{rep:'day'},smallIcon:'ic_stat_notify',channelId:NCH()})}
   try{if(list.length)await L.schedule({notifications:list})}catch(e){}}
 
 /* ---------- block plan for reports ---------- */
@@ -1580,8 +1589,8 @@ const canEditRep=()=>cp('rep')&&(TEST?(ROLE()==='contractor'&&!!myCo()):(ROLE()=
 /* ---------- report screen ---------- */
 function renderRepHead(){const el=$('#repStatus');if(!el)return;if(ROLE()!=='contractor'||repDate!==todayS()){el.textContent='';return}
   const r=myRep();if(r&&r.status==='sent'){el.innerHTML=`<span class="st ok">✓ أُرسل ${hm(r.sentAt)}${r.late?' ⏰ متأخر':''}</span>`;return}
-  const dl=new Date();dl.setHours(DEADLINE,0,0,0);const m=Math.round((dl-Date.now())/60000);
-  el.innerHTML=m>0?`<span class="st wait">متبقٍّ ${Math.floor(m/60)?Math.floor(m/60)+' س ':''}${m%60} د على الموعد النهائي (10:00)</span>`:`<span class="st wait">⏰ انقضى الموعد النهائي — سيُسجَّل التقرير متأخراً</span>`}
+  const dl=dlSet(new Date());const m=Math.round((dl-Date.now())/60000);
+  el.innerHTML=m>0?`<span class="st wait">متبقٍّ ${Math.floor(m/60)?Math.floor(m/60)+' س ':''}${m%60} د على الموعد النهائي (8:30)</span>`:`<span class="st wait">⏰ انقضى الموعد النهائي — سيُسجَّل التقرير متأخراً</span>`}
 function renderRep(){if(!$('#vRep').classList.contains('on'))return;const contr=ROLE()==='contractor';
   if(contr&&COS[myCo()]&&COS[myCo()].active===false){$('#repTools').innerHTML='';$('#repFoot').innerHTML='<div class="empty">⛔ حساب الشركة موقوف. للاستفسار يُرجى التواصل مع م. هيثم فوزي.</div>';return}
   const t=todayS();
@@ -1591,14 +1600,14 @@ function renderRep(){if(!$('#vRep').classList.contains('on'))return;const contr=
     <span id="repStatus"></span><span class="sp"></span>
     ${contr&&myPco()&&cp('prog')?'<button class="btn" id="rProg">📊 الموقف التنفيذي</button>':''}
     ${contr&&isCoMgr()?'<button class="btn g" id="rCoPerm">👥 فريق الشركة</button>':''}${canEditRep()?'<button class="btn g" id="rCopy">📋 نسخ تقرير الأمس</button>':''}
-    <button class="btn g" id="rWeek">📊 الأسبوعي</button><button class="btn g" id="rMon">📅 الشهري</button>${isTeam()?'<button class="btn g" id="rDay">⬇ تقرير اليوم</button>'+(can('taam')?'<button class="btn" id="rTaam">📤 تقرير تام اليومي</button>':'')+'':''}
+    <button class="btn g" id="rWeek">📊 الأسبوعي</button><button class="btn g" id="rMon">📅 الشهري</button>${isTeam()?'<button class="btn g" id="rDay">⬇ تقرير اليوم</button>'+(can('taam')?'<button class="btn" id="rTaam">📤 تقرير تام اليومي</button>':'')+'':''}<button class="btn g" id="rChk">🔍 التحقق الميداني</button>
     ${isAdmin()?'<button class="btn g" id="rCos">🏗 المقاولين</button><button class="btn g" id="rWork">⚙ البنود</button>':''}`;
   renderRepHead();
   $('#rPrev').onclick=()=>setRepDate(addD(repDate,-1));$('#rNext').onclick=()=>{if(repDate<t)setRepDate(addD(repDate,1))};
   $('#rDate').onchange=e=>{if(e.target.value)setRepDate(e.target.value>t?t:e.target.value)};
   if($('#rCo'))$('#rCo').onchange=e=>{repCo=e.target.value;colorRepPlan();renderRepFoot()};
   if($('#rProg'))$('#rProg').onclick=()=>nav('prog');if($('#rCoPerm'))$('#rCoPerm').onclick=coPermsPanel;if($('#rCopy'))$('#rCopy').onclick=copyYesterday;$('#rWeek').onclick=()=>weeklyPanel();$('#rMon').onclick=()=>monthlyPanel();
-  if($('#rDay'))$('#rDay').onclick=()=>exportPanel(repDate,repDate,'daily');if($('#rTaam'))$('#rTaam').onclick=()=>taamBuilder(repDate);
+  if($('#rDay'))$('#rDay').onclick=()=>exportPanel(repDate,repDate,'daily');if($('#rTaam'))$('#rTaam').onclick=()=>taamBuilder(repDate);if($('#rChk'))$('#rChk').onclick=()=>chkPage(repDate);
   if($('#rCos'))$('#rCos').onclick=companiesPanel;if($('#rWork'))$('#rWork').onclick=workPanel;
   colorRepPlan();renderRepFoot()}
 function setRepDate(d){repDate=d;repSel.clear();subRep();renderRep()}
@@ -1704,7 +1713,7 @@ async function copyYesterday(){const cid=myCo();let s;busy('جارٍ تحميل 
   try{const id=await ensureRep(cid);repCol().doc(id).update({villas,ut:Date.now(),ub:ME}).catch(()=>{});toast(`تم نسخ تقرير ${dayLabel(prev.date)}. عدّل ما يلزم ثم أرسل التقرير.`,4000)}catch(e){toast('تعذّر النسخ: '+(e.code||''))}}
 function sendReport(){const r=myRep();if(!r)return;const t=repTot(r);const late=isLate(repDate,Date.now());
   dlg(`<h3>إرسال تقرير اليوم</h3><p class="q">${dayLabel(repDate)}</p><div class="rsum big"><b>${t.v}</b> فيلا – <b>${t.w}</b> عامل – <b>${t.i}</b> بند</div>
-    ${late?'<p class="q" style="color:#a91a2c">⏰ انقضى الموعد النهائي (10:00)، وسيُسجَّل التقرير متأخراً.</p>':''}
+    ${late?'<p class="q" style="color:#a91a2c">⏰ انقضى الموعد النهائي (8:30)، وسيُسجَّل التقرير متأخراً.</p>':''}
     <p class="q">👷‍♂️ الجهاز الفني والإشرافي في الموقع اليوم:</p><div class="stf">${STAFF_ROLES.map((ro,i)=>`<label>${ro}<input type="number" min="0" inputmode="numeric" class="gSt" data-i="${i}" value="${+(((r.staff||[]).find(x=>x.r===ro)||{}).n)||0}"></label>`).join('')}</div>
     <input id="gStN" placeholder="أسماء المهندسين والمشرفين (اختياري)" value="${esc(r.staffN||'')}">
     <p class="q" id="gStH" style="font-size:11px;margin-top:2px"></p>${(()=>{const tr=tradesOf([r]);return tr.length?`<p class="q">👷 العمالة حسب المهن (من الفلل والبنود على المخطط): ${tr.map(x=>`${esc(x.r)} <b>${x.n}</b>`).join(' · ')}</p>`:''})()}
@@ -2045,8 +2054,81 @@ async function taamPreview2(date,d,cur){busy('جارٍ تجهيز المعاين
   document.body.appendChild(ov);$('#tovX').onclick=()=>ov.remove();$('#tovPdf').onclick=()=>taamPdf2(date,d,cur);
   {const C=ov.querySelector('.tpg2');let z=1;C.style.direction='ltr';C.style.alignItems='flex-start';const fit=()=>C.querySelectorAll('img').forEach(im=>{im.style.width=(Math.min(820,C.clientWidth-28)*z)+'px';im.style.margin='0 auto'});fit();pinchZoom(C,()=>z,v=>{z=v;fit()})}}
 
+/* ========== التحقق الميداني من العمالة ==========
+   Taam's checkers record, villa by villa, how many workers they actually find against the number in the contractor's daily report.
+   Every check is a new record stamped with its own time and the checker's name (nothing is edited afterwards).
+   Team copy in boq (team-only), contractor copy in rph (the contractor reads its own company's checks). */
+const CHK_FROM=8.5,CHK_TO=16;
+const CHKST={ok:['مطابق','#16a34a','#dcfce7'],less:['أقل من المذكور','#ea580c','#ffedd5'],more:['أكثر من المذكور','#2563eb','#dbeafe'],none:['مفيش حد','#dc2626','#fee2e2'],closed:['الفيلا مقفولة','#991b1b','#fee2e2']};
+const canChk=()=>!!USER&&(isAdmin()||(isTeam()&&((((PCFG.perm||{})[USER.uid])||{}).chk===1)));
+const chkOpenNow=d=>{if(TEST)return true;if(d!==todayS())return false;const n=new Date(),h=n.getHours()+n.getMinutes()/60;return h>=CHK_FROM&&h<CHK_TO};
+const hmT=t=>{const d=new Date(t);return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
+async function chkData(d){const contr=!isTeam();let reps=[],L=[];
+  try{if(contr){const x=await repCol().doc(repId(d,myCo())).get();if(x.exists)reps=[x.data()]}else reps=(await repCol().where('date','==',d).get()).docs.map(z=>z.data())}catch(e){}
+  reps=reps.filter(r=>r.status==='sent'&&r.villas&&Object.keys(r.villas).length);
+  try{const q=contr?FS.collection(C('rph')).where('cid','==',myCo()).where('kind','==','chk').where('date','==',d):FS.collection(C('boq')).where('kind','==','chk').where('date','==',d);
+    L=(await q.get()).docs.map(z=>({id:z.id,...z.data()})).sort((a,b)=>a.t-b.t)}catch(e){}
+  const rows=[];reps.forEach(r=>Object.entries(r.villas).forEach(([c,e])=>{const ch=L.filter(k=>k.c===c&&k.cid===r.cid);rows.push({c,cid:r.cid,dec:villaTot(e),items:Object.keys(e.items||{}),ch,last:ch[ch.length-1]||null,sentAt:r.sentAt,late:r.late})}));
+  rows.sort((a,b)=>String(a.cid).localeCompare(String(b.cid))||(+villaNo(a.c)-+villaNo(b.c)));return {reps,rows,L}}
+async function chkPage(d){d=d||todayS();let F='all',Q='';
+  const ov=document.createElement('div');ov.className='fvw';ov.id='chkOv';
+  ov.innerHTML=`<div class="fvb"><b>🔍 التحقق الميداني</b><span class="sp"></span><input type="date" id="ckD" value="${d}" style="width:auto;padding:6px 8px"><button class="btn g" id="ckX">✕</button></div><div class="fvc ckc" id="ckC"><p class="fvm">جارٍ التحميل…</p></div>`;
+  document.body.appendChild(ov);$('#ckX').onclick=()=>ov.remove();$('#ckD').onchange=e=>{d=e.target.value||todayS();load()};
+  let D={rows:[],L:[]};
+  const draw=()=>{const C2=$('#ckC');if(!C2)return;const rows=D.rows,chk=rows.filter(r=>r.last),ok=chk.filter(r=>r.last.st==='ok'),bad=chk.filter(r=>r.last.st!=='ok');
+    const decT=rows.reduce((a,r)=>a+r.dec,0),actT=chk.reduce((a,r)=>a+(+r.last.n||0),0),decC=chk.reduce((a,r)=>a+r.dec,0);
+    const open=chkOpenNow(d),me=canChk()&&open;
+    const vis=rows.filter(r=>(F==='all'||(F==='no'&&!r.last)||(F==='ok'&&r.last&&r.last.st==='ok')||(F==='bad'&&r.last&&r.last.st!=='ok'))&&(!Q||String(villaNo(r.c)).includes(Q)));
+    const byCo={};vis.forEach(r=>(byCo[r.cid]=byCo[r.cid]||[]).push(r));
+    C2.innerHTML=`<div class="ckk"><div><small>فلل في التقارير</small><b>${rows.length}</b></div><div><small>اتفحصت</small><b>${chk.length}</b></div><div><small>مطابقة</small><b style="color:#16a34a">${ok.length}</b></div><div><small>مخالفة</small><b style="color:#dc2626">${bad.length}</b></div>
+      <div><small>العمالة (المقاول / الفعلي)</small><b>${decC} / ${actT}</b><small>من إجمالي ${decT} مذكورة</small></div></div>
+      ${D.reps.length?D.reps.map(r=>`<p class="q ckr">🏗 ${esc(coName(r.cid))}: التقرير وصل ${r.sentAt?hmT(r.sentAt):'—'}${r.late?' <b style="color:#dc2626">⏰ بعد 8:30</b>':''}</p>`).join(''):'<p class="fvm">مفيش تقارير مقاولين مُرسلة في اليوم ده.</p>'}
+      <p class="q">${isTeam()?(me?(TEST?'🧪 التسجيل مفتوح طول اليوم في النسخة التجريبية.':'التسجيل مفتوح لحد الساعة 4:00 م.'):canChk()?'التسجيل متاح يوم التقرير من 8:30 ص لحد 4:00 م.':'العرض بس — التسجيل لحسابات محددة من «صلاحيات فريق العمل».'):'نتيجة تحقق فريق تام من العمالة في فللكم (عرض فقط).'}</p>
+      <div class="pchips ckf">${[['all','الكل'],['no','لسه ما اتفحصتش'],['ok','مطابقة'],['bad','مخالفة']].map(([k,l])=>`<button class="chip ${F===k?'on':''}" data-f="${k}">${l}</button>`).join('')}<input class="pq2" id="ckQ" inputmode="numeric" placeholder="🔍 رقم الفيلا" value="${esc(Q)}"></div>
+      ${Object.entries(byCo).map(([cid,L])=>`<h4 class="ckh">${coBadge?coBadge(cid,22):''} ${esc(coName(cid))}</h4>${L.map(r=>{const s=r.last?CHKST[r.last.st]||CHKST.ok:null;
+        return `<button class="ckrow" data-c="${esc(r.c)}" data-co="${esc(r.cid)}" style="border-inline-start:6px solid ${s?s[1]:'#cbd5e1'}"><span class="ckv"><b>${esc(villaNo(r.c))}</b><small>${esc(modelOf(r.c))}</small></span>
+          <span class="cki"><small>${esc(r.items.join('، ')||'—')}</small><span>المقاول: <b>${r.dec}</b> عامل${r.last?` · الفعلي: <b style="color:${s[1]}">${r.last.st==='closed'?'—':r.last.n}</b>`:''}</span></span>
+          <span class="cks">${r.last?`<em style="background:${s[2]};color:${s[1]}">${s[0]}</em><small>${hmT(r.last.t)}${r.ch.length>1?` · ${r.ch.length} مرات`:''}</small>`:'<em class="ckn">لسه</em>'}</span></button>`}).join('')}`).join('')||(rows.length?'<p class="fvm">مفيش فلل بالفلتر ده.</p>':'')}`;
+    C2.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{F=b.dataset.f;draw()});
+    const q=$('#ckQ');q.oninput=()=>{Q=q.value.trim();const p=q.selectionStart;draw();const q2=$('#ckQ');q2.focus();try{q2.setSelectionRange(p,p)}catch(e){}};
+    C2.querySelectorAll('.ckrow').forEach(b=>b.onclick=()=>{const r=D.rows.find(z=>z.c===b.dataset.c&&z.cid===b.dataset.co);if(r)chkVilla(d,r,me,async()=>{D=await chkData(d);draw()})})};
+  const load=async()=>{$('#ckC').innerHTML='<p class="fvm">جارٍ التحميل…</p>';D=await chkData(d);draw()};
+  load()}
+function chkVilla(d,r,me,done){let ph=null,n=r.dec;
+  const hist=r.ch.slice().reverse().map(k=>{const s=CHKST[k.st]||CHKST.ok;return `<div class="ckh2"><b>${hmT(k.t)}</b><em style="background:${s[2]};color:${s[1]}">${s[0]}</em><span>${k.st==='closed'?'':`${k.n} عامل`}</span><small>${esc(k.by||'')}</small>${k.note?`<p>${esc(k.note)}</p>`:''}${k.ph?`<img data-ckp="${esc(k.ph)}" alt="">`:''}</div>`}).join('');
+  dlg(`<h3>فيلا ${esc(villaNo(r.c))} <small class="q">${esc(modelOf(r.c))} · ${esc(coName(r.cid))}</small></h3>
+    <div class="ckd"><span>عدد العمال في تقرير المقاول</span><b>${r.dec}</b></div><p class="q">${esc(r.items.join('، '))}</p>
+    ${me?`<label class="tlbl">العدد الفعلي في الفيلا دلوقتي</label><div class="ckst"><button class="btn g" id="ckM">－</button><input id="ckN" type="number" inputmode="numeric" min="0" value="${n}"><button class="btn g" id="ckP">＋</button></div>
+      <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn g sm" id="ckOk">✓ مطابق (${r.dec})</button><button class="btn g sm" id="ck0">مفيش حد</button><button class="btn g sm" id="ckCl">🔒 الفيلا مقفولة</button></div>
+      <label class="tlbl">ملاحظة (اختياري)</label><input id="ckNote" maxlength="200" placeholder="مثلاً: 3 عمال في البند التاني">
+      <label class="btn g sm" style="margin-top:8px;display:inline-flex">📷 صورة (اختياري)<input type="file" accept="image/*" capture="environment" id="ckPh" hidden></label><span id="ckPhS" class="q"></span>
+      <p class="q">الوقت واسمك بيتسجلوا لوحدهم وقت الحفظ، ومينفعش يتعدلوا بعد كده.</p>`:''}
+    ${hist?`<label class="tlbl">الفحوصات السابقة اليوم</label><div class="ckhist">${hist}</div>`:me?'':'<p class="q">لسه ما اتفحصتش.</p>'}
+    <div class="row">${me?'<button class="btn" id="ckSave">💾 حفظ الفحص</button>':''}<span class="sp"></span><button class="btn g" id="ckXX">إغلاق</button></div>`);
+  $('#ckXX').onclick=close;$('#box').querySelectorAll('img[data-ckp]').forEach(async im=>{im.src=await rphUrl(im.dataset.ckp)});
+  if(!me)return;let st='';
+  const N=$('#ckN');const setN=v=>{N.value=Math.max(0,v);st=''};$('#ckM').onclick=()=>setN(+N.value-1);$('#ckP').onclick=()=>setN(+N.value+1);
+  $('#ckOk').onclick=()=>{setN(r.dec)};$('#ck0').onclick=()=>{setN(0);st='none'};$('#ckCl').onclick=()=>{st='closed';toast('اتعلّمت «الفيلا مقفولة» — دوس حفظ.')};
+  $('#ckPh').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#ckPhS').textContent='جارٍ التجهيز…';try{ph=await chkStamp(f,r);$('#ckPhS').textContent='✓ الصورة جاهزة'}catch(er){ph=null;$('#ckPhS').textContent='تعذّر تجهيز الصورة'}};
+  $('#ckSave').onclick=async()=>{const b=$('#ckSave');b.disabled=true;const nv=Math.max(0,Math.round(+N.value||0));const s2=st==='closed'?'closed':nv===0?'none':nv===r.dec?'ok':nv<r.dec?'less':'more';
+    const t=Date.now(),id='k'+t.toString(36)+rid(4);let phid=null;
+    try{if(ph){phid='q'+t.toString(36)+rid(4);RPH[phid]=ph;await FS.collection(C('rph')).doc(phid).set({d:ph,cid:r.cid,by:ME,t,date:d,kind:'chkph'})}
+      const rec={kind:'chk',date:d,c:r.c,cid:r.cid,dec:r.dec,n:s2==='closed'?0:nv,st:s2,note:($('#ckNote').value||'').trim().slice(0,200),ph:phid,by:ME,uid:USER.uid,t};
+      await FS.collection(C('boq')).doc(id).set(rec);await FS.collection(C('rph')).doc(id).set(rec);
+      toast(`تم تسجيل الفحص ${hmT(t)} ✓`);close();done&&done()}catch(e){b.disabled=false;toast('تعذّر الحفظ: '+(e.code||e.message||''),4000)}}}
+// photo with the time and villa printed on it
+async function chkStamp(f,r){const d0=await shrinkR(f);const im=await loadImg(d0);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+  const t=new Date(),s=`فيلا ${villaNo(r.c)} — ${pad2(t.getDate())}/${pad2(t.getMonth()+1)}/${t.getFullYear()} ${pad2(t.getHours())}:${pad2(t.getMinutes())} — ${ME}`;
+  const fs=Math.max(18,Math.round(c.width/34));x.font=`700 ${fs}px Cairo,Arial`;x.direction='rtl';x.textAlign='right';x.textBaseline='middle';const h=fs*1.9;
+  x.fillStyle='#000a';x.fillRect(0,c.height-h,c.width,h);x.fillStyle='#fff';x.fillText('🔍 تحقق ميداني — '+s,c.width-fs*0.6,c.height-h/2);return c.toDataURL('image/jpeg',0.82)}
+async function chkRemind(){const L=LN();if(!L)return;const ids=[];for(let i=0;i<18;i++)ids.push({id:7820+i});
+  const on=canChk()&&nOn('rem'),sig=on?'1':'0';if(lsGet('snag5_chkrem')===sig)return;
+  try{await L.cancel({notifications:ids})}catch(e){}if(!on){lsSet('snag5_chkrem',sig);return}await notifPerm();if(!notifReady)return;
+  const list=[];let i=0;for(const wd of [7,1,2,3,4,5])for(const h of [10,12,15])list.push({id:7820+i++,title:'🔍 التحقق الميداني — تذكير',body:`الساعة ${h>12?h-12:h}:00 — راجِع الفلل اللي لسه ما اتفحصتش في تقارير المقاولين.`,schedule:{on:{weekday:wd,hour:h,minute:0},allowWhileIdle:true},extra:{rep:'chk'},smallIcon:'ic_stat_notify',channelId:NCH()});
+  try{await L.schedule({notifications:list});lsSet('snag5_chkrem',sig)}catch(e){}}
+
 /* ========== الصلاحيات من برّه الأقسام: فريق تام (مدير تام) + فريق المقاول (مدير شركة المقاول) ========== */
-const TPERM=[['snag','📍','تعديل Snag List'],['prog','📊','تعديل الموقف التنفيذي'],['rep','🏗','الاطلاع على تقارير المقاولين'],['taam','📤','إعداد تقرير تام اليومي'],['fin','💰','الماليات (الدفعات والمستخلصات)'],['boq','📐','تعديل حصر الكميات'],['dwg','📄','رفع اللوحات']];
+const TPERM=[['snag','📍','تعديل Snag List'],['prog','📊','تعديل الموقف التنفيذي'],['rep','🏗','الاطلاع على تقارير المقاولين'],['taam','📤','إعداد تقرير تام اليومي'],['fin','💰','الماليات (الدفعات والمستخلصات)'],['boq','📐','تعديل حصر الكميات'],['dwg','📄','رفع اللوحات'],['chk','🔍','التحقق الميداني (تسجيل)']];
 const CPERMS=[['rep','🏗','إعداد وإرسال التقرير اليومي'],['prog','📊','الاطلاع على الموقف التنفيذي'],['ph','📷','رفع صور الأعمال']];
 let CPERM={},unsubCp=null;
 const can=k=>{if(!USER||isAdmin()||ROLE()==='contractor')return true;return (((PCFG.perm||{})[USER.uid])||{})[k]!==0};
@@ -2063,12 +2145,12 @@ async function permsPanel(tab){if(!isAdmin())return;tab=tab||'t';dlg('<h3>👥 �
   const team=us.filter(u=>u.role!=='contractor'&&u.username!==ADMIN&&u.id!==ADMIN_UID).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
   const P=JSON.parse(JSON.stringify(PCFG.perm||{})),ed=new Set(PCFG.editors),fin=new Set(acc),mgr={},CPm={};
   Object.values(COS).forEach(c=>{mgr[c.id]=new Set(c.mgr||[]);CPm[c.id]=JSON.parse(JSON.stringify((cps[c.id]||{}).perm||{}))});
-  const tv=(u,k)=>k==='prog'?ed.has(u):k==='fin'?fin.has(u):(((P[u]||{})[k])!==0);
+  const tv=(u,k)=>k==='prog'?ed.has(u):k==='fin'?fin.has(u):k==='chk'?(((P[u]||{}).chk)===1):(((P[u]||{})[k])!==0);
   const ts=(u,k,on)=>{if(k==='prog'){on?ed.add(u):ed.delete(u)}else if(k==='fin'){on?fin.add(u):fin.delete(u)}else{(P[u]=P[u]||{})[k]=on?1:0}};
   const cv=(c,u,k)=>(((CPm[c][u]||{})[k])!==0);
   const draw=()=>{const box=$('#box');
     box.innerHTML=`<h3>👥 صلاحيات فريق العمل</h3><div class="ptabs"><button data-tab="t" class="${tab==='t'?'on':''}">فريق تام (${team.length})</button><button data-tab="c" class="${tab==='c'?'on':''}">المقاولين (${Object.keys(COS).length})</button></div>
-    <div class="pbody">${tab==='t'?`<p class="q">مدير النظام عنده كل الصلاحيات. الأعضاء الجداد بياخدوا كل الصلاحيات ماعدا تعديل الموقف التنفيذي والماليات، لحد ما تغيّرهم.</p>
+    <div class="pbody">${tab==='t'?`<p class="q">مدير النظام عنده كل الصلاحيات. الأعضاء الجداد بياخدوا كل الصلاحيات ماعدا تعديل الموقف التنفيذي والماليات والتحقق الميداني، لحد ما تغيّرهم.</p>
       ${team.map(u=>`<div class="pcard"><div class="pch"><b>${esc(u.name||u.username)}</b><small dir="ltr">${esc(u.username||'')}</small><span class="sp"></span><button class="btn g sm" data-all="${esc(u.id)}">✓ الكل</button><button class="btn g sm" data-none="${esc(u.id)}">✗ الكل</button></div>
         <div class="pgrid">${TPERM.map(([k,ic,l])=>`<div class="pmrow"><span>${ic} ${l}</span>${pSw(tv(u.id,k),`data-u="${esc(u.id)}" data-k="${k}"`)}</div>`).join('')}</div></div>`).join('')||'<p class="q">مفيش أعضاء معتمدين في فريق تام.</p>'}`
      :`<p class="q">اختار <b>مدير الشركة</b> لكل مقاول — هو اللي يتحكم في صلاحيات فريقه من حسابه (عنده كل صلاحيات شركته).</p>
@@ -2239,7 +2321,7 @@ function workPanel(){dlg(`<h3>بنود التقرير اليومي</h3><p class=
 
 /* ---------- companies + invite links (admin) ---------- */
 const joinLink=c=>`${WEB_URL}?join=${c.code}`;
-const joinMsg=c=>`السلام عليكم ورحمة الله وبركاته،\n\nيسرّنا دعوتكم لاستخدام تطبيق التقارير اليومية لمشروع Dhahiat Sumou – Block 5، الخاص بـ ${c.name}، عبر الرابط التالي:\n${joinLink(c)}\n\nيُرجى فتح الرابط وإنشاء حساب باسمكم (رمز الشركة: ${c.code}). وبعد اعتماد الحساب من مدير المشروع م. هيثم فوزي، يمكنكم إرسال التقرير اليومي قبل الساعة 10:00 صباحاً.\n\nتطبيق أندرويد (اختياري): ${APK_URL}\n\nمع التحية،\nإدارة مشروع Dhahiat Sumou — شركة تام للإنشاء والتعمير`;
+const joinMsg=c=>`السلام عليكم ورحمة الله وبركاته،\n\nيسرّنا دعوتكم لاستخدام تطبيق التقارير اليومية لمشروع Dhahiat Sumou – Block 5، الخاص بـ ${c.name}، عبر الرابط التالي:\n${joinLink(c)}\n\nيُرجى فتح الرابط وإنشاء حساب باسمكم (رمز الشركة: ${c.code}). وبعد اعتماد الحساب من مدير المشروع م. هيثم فوزي، يمكنكم إرسال التقرير اليومي قبل الساعة 8:30 صباحاً.\n\nتطبيق أندرويد (اختياري): ${APK_URL}\n\nمع التحية،\nإدارة مشروع Dhahiat Sumou — شركة تام للإنشاء والتعمير`;
 async function companiesPanel(){let users=[];try{users=(await FS.collection('users').get()).docs.map(d=>d.data())}catch(e){}
   const list=Object.values(COS).sort((a,b)=>(a.t||0)-(b.t||0));
   dlg(`<h3>🏗 المقاولين (${list.length})</h3><p class="q">أضف شركة المقاول وأرسل إليها رابط الدعوة الخاص بها، وتطّلع كل شركة على تقاريرها فقط.</p>
@@ -3094,11 +3176,11 @@ function wxPanel(){const vs=wxVillas();
 
 /* ---------- "my tasks today" on the home screen ---------- */
 function renderTasks(){const el=$('#hTask');if(!el)return;if(!USER){el.innerHTML='';return}const T=[],t=todayS(),fr=parseD(t).getDay()===5;const A=ROOF&&Object.keys(PROG).length?aggr():null;
-  if(ROLE()==='contractor'){const r=REPS[repId(t,myCo())];if(!fr&&!(r&&r.status==='sent'))T.push(['🏗','أرسل تقرير اليوم'+(new Date().getHours()<DEADLINE?' قبل الساعة 10:00':' (انقضى الموعد)'),'rep']);
+  if(ROLE()==='contractor'){const r=REPS[repId(t,myCo())];if(!fr&&!(r&&r.status==='sent'))T.push(['🏗','أرسل تقرير اليوم'+(hNow()<DEADLINE?' قبل الساعة 8:30':' (انقضى الموعد)'),'rep']);
     if(A&&A.late)T.push(['⏱',`${A.late} فيلا متأخرة عن الجدول الزمني`,'late']);const dw=A?dueWeek().length:0;if(dw)T.push(['📅',`${dw} مرحلة مطلوب إنهاؤها خلال الأسبوع`,'wk'])}
   else{if(isAdmin()&&REQ)T.push(['👥',`${REQ} طلب حساب بانتظار الاعتماد`,'users']);if(canProg()&&SUGS.length)T.push(['💡',`${SUGS.length} اقتراح من تقارير المقاولين بانتظار الاعتماد`,'sug']);
     if(A&&A.late)T.push(['⏱',`${A.late} فيلا متأخرة عن الجدول الزمني`,'late']);if(A&&A.flags&&canProg())T.push(['⚠',`${A.flags} فيلا تحتاج متابعة في تسلسل المراحل`,'flag']);
-    if(!fr&&new Date().getHours()>=DEADLINE){const act=Object.values(COS).filter(c=>c.active!==false),sent=Object.values(REPS).filter(r=>r.date===t&&r.status==='sent');if(act.length>sent.length)T.push(['🏗',`${act.length-sent.length} مقاول لم يُرسل تقرير اليوم`,'rep'])}
+    if(!fr&&hNow()>=DEADLINE){const act=Object.values(COS).filter(c=>c.active!==false),sent=Object.values(REPS).filter(r=>r.date===t&&r.status==='sent');if(act.length>sent.length)T.push(['🏗',`${act.length-sent.length} مقاول لم يُرسل تقرير اليوم`,'rep'])}
     let open=0;for(const r of Object.values(REC||{}))for(const p of [1,2])for(const m of ((r.p||{})[p]||{}).marks||[])if((m.st||'o')!=='c')open++;if(open)T.push(['📍',`${open} ملاحظة Snag مفتوحة`,'snag']);
     if(finOk()){const due=PAYS.filter(p=>!p.paid&&p.d<=t);if(due.length)T.push(['💰',`${due.length} دفعة مستحقة`,'pay'])}}
   const wx=wxText();if(wx)T.push(['🌧',wx,'wx']);
@@ -3301,13 +3383,13 @@ async function scheduleMorning(){const L=LN();if(!L||!isTeam())return;if(!nOn('r
 async function renderDash(){const el=$('#hDash');if(!el)return;if(!isAdmin()||!ROOF){el.innerHTML='';return}
   const A=aggr(),pl=plannedOf(A.cs),dv=A.pct-pl,t=todayS(),act=Object.values(COS).filter(c=>c.active!==false),sent=Object.values(REPS).filter(r=>r.date===t&&r.status==='sent');
   let open=0;for(const r of Object.values(REC||{}))for(const p of [1,2])for(const m of ((r.p||{})[p]||{}).marks||[])if((m.st||'o')!=='c')open++;
-  const fr=parseD(t).getDay()===5,after=new Date().getHours()>=DEADLINE;
+  const fr=parseD(t).getDay()===5,after=hNow()>=DEADLINE;
   const tile=(ic,lab,val,sub,act2,cls)=>`<button class="dt ${cls||''}" data-go="${act2}"><span>${ic}</span><small>${lab}</small><b>${val}</b>${sub?`<em>${sub}</em>`:''}</button>`;
   el.innerHTML=`<div class="dash"><div class="dh"><b>لوحة المتابعة</b><small>${dayLabel(t)}</small></div><div class="dg">
     ${tile('📊','إنجاز الأسطح',r1(A.pct)+'%',`المخطط ${r1(pl)}% · ${dv>=0?'متقدم':'متأخر'} ${r1(Math.abs(dv))}%`,'prog',dv<0?'tr':'tg')}
     ${tile('🏠','أسطح منتهية',`${A.done}/${A.n}`,`تحتاج متابعة: ${A.flags}`,'prog',A.flags?'to':'')}
     ${durOn()?tile('⏱','فلل متأخرة',A.late,SCHED?'عن الجدول الزمني':'عن مدد المراحل','late',A.late?'tr':''):''}
-    ${tile('🏗','تقارير اليوم',fr?'—':`${sent.length}/${act.length}`,fr?'الجمعة':(after&&sent.length<act.length?`لم يُرسل ${act.length-sent.length} ⏰`:'الموعد 10:00 صباحاً'),'rep',!fr&&after&&sent.length<act.length?'tr':'')}
+    ${tile('🏗','تقارير اليوم',fr?'—':`${sent.length}/${act.length}`,fr?'الجمعة':(after&&sent.length<act.length?`لم يُرسل ${act.length-sent.length} ⏰`:'الموعد 8:30 صباحاً'),'rep',!fr&&after&&sent.length<act.length?'tr':'')}
     ${tile('📍','ملاحظات Snag مفتوحة',open,'','snag',open?'to':'')}
     ${tile('👥','طلبات الحسابات',REQ||0,'','users',REQ?'to':'')}
     ${(()=>{const t=todayS(),due=PAYS.filter(p=>!p.paid&&p.d<=t),nx=PAYS.find(p=>!p.paid&&p.d>t);return tile('💰','دفعات المقاولين',due.length?`${due.length} مستحقة`:nx?shortD(nx.d):(PAYS.length?'—':'استيراد'),due.length?fmtSAR(due.reduce((a,p)=>a+(+p.amt||0),0)):nx?`القادمة: ${fmtSAR(nx.amt)}`:'','pay',due.length?'tr':'')})()}
