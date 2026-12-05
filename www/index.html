@@ -966,6 +966,8 @@ function fileChooser({filename,data}){const blob=data instanceof Blob?data:new B
     if(k)$('#fcV').onclick=()=>previewFile(filename,blob,k,async()=>{const o=topOverlay();if(o)o.remove();close();res(await nativeSave({filename,data:blob}))});
   })}
 function bIdx(b,str,from){const s=[...str].map(c=>c.charCodeAt(0)),n=s.length;outer:for(let i=from;i<=b.length-n;i++){for(let j=0;j<n;j++)if(b[i+j]!==s[j])continue outer;return i}return -1}
+/* PDF/image pages are drawn at a higher pixel density for sharper text, within the device's canvas limits */
+function PQ(W,H,q){const cap=/iPhone|iPad|Macintosh/.test(navigator.userAgent)?16e6:34e6;return Math.max(1,Math.min(q,Math.sqrt(cap/(W*H))))}
 async function pdfJpegs(blob){const b=new Uint8Array(await blob.arrayBuffer()),out=[];let i=0;
   while((i=bIdx(b,'stream',i))>=0){let j=i+6;if(b[j]===13)j++;if(b[j]===10)j++;
     if(b[j]===0xff&&b[j+1]===0xd8){const e=bIdx(b,'endstream',j);if(e<0)break;let k=e;while(k>j+2&&!(b[k-2]===0xff&&b[k-1]===0xd9))k--;out.push(new Blob([b.subarray(j,k)],{type:'image/jpeg'}));i=e+9}else i=j}
@@ -1283,7 +1285,7 @@ async function floorCanvas(code,p,f){
 let _logo=null;async function logoImg(){if(_logo)return _logo;try{const i=new Image();await new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src='img/logo.png'});return _logo=i}catch(e){return null}}
 async function sheetCanvas(code,p,f,fc){
   const v=D.villas[code];const PW=3307,PH_=2339,m=70,hh=230;
-  const c=document.createElement('canvas');c.width=PW;c.height=PH_;const x=c.getContext('2d');
+  const c=document.createElement('canvas');const _q=PQ(PW,PH_,2);c.width=Math.round(PW*_q);c.height=Math.round(PH_*_q);const x=c.getContext('2d');x.scale(_q,_q);
   x.fillStyle='#fff';x.fillRect(0,0,PW,PH_);x.strokeStyle='#13294b';x.lineWidth=5;x.strokeRect(m/2,m/2,PW-m,PH_-m);
   x.beginPath();x.moveTo(m/2,m/2+hh);x.lineTo(PW-m/2,m/2+hh);x.stroke();
   x.strokeStyle='#a91a2c';x.lineWidth=8;x.beginPath();x.moveTo(m/2,m/2+hh);x.lineTo(PW-m/2,m/2+hh);x.stroke();
@@ -1307,7 +1309,7 @@ async function buildExport(code,p){
   let pdfBlob=null;
   if(fls.length){const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
     let first=true;for(const f of fls){const sc=await sheetCanvas(code,p,f,floorsC[f]);if(!first)pdf.addPage('a3','landscape');first=false;
-      pdf.addImage(sc.toDataURL('image/jpeg',0.9),'JPEG',0,0,420,297,undefined,'FAST')}
+      pdf.addImage(sc.toDataURL('image/jpeg',0.93),'JPEG',0,0,420,297,undefined,'FAST')}
     pdfBlob=pdf.output('blob')}
   // ---------- Excel (columns run physically right-to-left: م on the far right)
   busy('جارٍ تجهيز ملف الإكسيل…');
@@ -1866,7 +1868,7 @@ async function taamPdf(date,d,cur){const {day,dt}=taamDate(date),P=taamParts(d,c
     table(M,W,[0.12,0.26,0.14,0.3,0.18],[{c:[{t:'التقرير اليومي للأعمال',span:5,b:true,sz:44}],bg:LB,h:78},
       {c:[{t:TR_PROJ,span:2,b:true},{t:'الموقع',b:true},{t:'مكة المكرمة',span:2,b:true}],bg:LB,h:72},
       {c:[{t:'اليوم',bg:RED,fg:'#fff',b:true},{t:day,bg:YEL,fg:RED,b:true},{t:'التاريخ',bg:RED,fg:'#fff',b:true},{t:dt,bg:YEL,fg:RED,b:true},{t:'',bg:RED}],h:72}],{noBreak:true});y+=40};
-  const newPage=()=>{c=document.createElement('canvas');c.width=PW;c.height=PH;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);pages.push(c);header()};
+  const newPage=()=>{c=document.createElement('canvas');const _q=PQ(PW,PH,1.5);c.width=Math.round(PW*_q);c.height=Math.round(PH*_q);x=c.getContext('2d');x.scale(_q,_q);x.fillStyle='#fff';x.fillRect(0,0,PW,PH);pages.push(c);header()};
   const band=(t,need=320)=>{if(y+need>PH-M)newPage();table(M,W,[1],[{c:[{t,b:true,fg:RED,sz:42}],bg:YEL,h:84}],{noBreak:true})};
   const cap=(t,tw=W,tx=M)=>table(tx,tw,[1],[{c:[{t,b:true,sz:40}],h:76}],{noBreak:true});
   newPage();
@@ -1896,7 +1898,7 @@ async function taamPdf(date,d,cur){const {day,dt}=taamDate(date),P=taamParts(d,c
   table(M,W,[0.1,0.3,0.36,0.24],[...wH,...P.works.map(w=>({c:[w.wir,w.item,w.loc,w.st],h:96}))],{head:wH});
   y+=40;x.fillStyle='#777';x.font=font(30,false);x.textAlign='right';x.direction='rtl';x.textBaseline='top';x.fillText('أُعدّ بواسطة: '+(cur.by||ME),M+W,Math.min(y,PH-M-30));
   const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'px',format:[PW,PH]});
-  pages.forEach((cv,i)=>{if(i)pdf.addPage([PW,PH],'portrait');pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,PW,PH)});
+  pages.forEach((cv,i)=>{if(i)pdf.addPage([PW,PH],'portrait');pdf.addImage(cv.toDataURL('image/jpeg',0.93),'JPEG',0,0,PW,PH)});
   const fn=`التقرير-اليومي-للأعمال-${date}.pdf`;await (downloads&&downloads.save?downloads.save:fileChooser)({filename:fn,data:pdf.output('blob')});
 }
 
@@ -1933,7 +1935,7 @@ async function r2Pages(date,d,cur){try{await document.fonts.load('700 40px Cairo
   const dlvAll=[];CO.forEach(o=>o.dlv.forEach(z=>dlvAll.push({...z,co:o.name})));if(cur.deliv)dlvAll.push({b:cur.deliv,q:'',s:'',co:'تام للانشاء والتعمير'});
   const PW=1654,PH=2339,M=110,W=PW-2*M,pages=[];let c,x,y=0;
   const F=(s,b)=>`${b?700:400} ${s}px Cairo,Arial`;
-  const np=()=>{c=document.createElement('canvas');c.width=PW;c.height=PH;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);pages.push(c);y=M};
+  const np=()=>{c=document.createElement('canvas');const _q=PQ(PW,PH,1.6);c.width=Math.round(PW*_q);c.height=Math.round(PH*_q);x=c.getContext('2d');x.scale(_q,_q);x.fillStyle='#fff';x.fillRect(0,0,PW,PH);pages.push(c);y=M};
   const T=(t,X,Y,s,b,col,al,bl)=>{x.font=F(s,b);x.fillStyle=col||'#111';x.textAlign=al||'right';x.textBaseline=bl||'alphabetic';x.direction='rtl';x.fillText(String(t==null?'':t),X,Y)};
   const tw=(t,s,b)=>{x.font=F(s,b);return x.measureText(String(t)).width};
   const wrap=(t,mw,s,b)=>{t=String(t==null?'':t);if(!t)return [''];const out=[];for(const para of t.split('\n')){x.font=F(s,b);const toks=[];para.split(' ').forEach(w=>{if(x.measureText(w).width<=mw)toks.push(w);else{const ps=w.split(/(?<=-)/);let cu='';ps.forEach(q=>{if(cu&&x.measureText(cu+q).width>mw){toks.push(cu);cu=q}else cu+=q});if(cu)toks.push(cu)}});
@@ -2036,7 +2038,7 @@ async function r2Pages(date,d,cur){try{await document.fonts.load('700 40px Cairo
   pages.forEach((cv,i)=>{const z=cv.getContext('2d');z.font=F(18);z.fillStyle=R2.mute;z.textAlign='center';z.direction='ltr';z.fillText(`${i+1} / ${pages.length}`,PW/2,PH-50)});
   return pages}
 async function taamPdf2(date,d,cur){busy('جارٍ تجهيز تقرير 2…');try{const pages=await r2Pages(date,d,cur);const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'px',format:[1654,2339]});
-    pages.forEach((cv,i)=>{if(i)pdf.addPage([1654,2339],'portrait');pdf.addImage(cv.toDataURL('image/jpeg',0.88),'JPEG',0,0,1654,2339)});busy();
+    pages.forEach((cv,i)=>{if(i)pdf.addPage([1654,2339],'portrait');pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,1654,2339)});busy();
     await (downloads&&downloads.save?downloads.save:fileChooser)({filename:`التقرير-اليومي-للأعمال-2-${date}.pdf`,data:pdf.output('blob')})}catch(e){busy();toast('تعذّر تجهيز التقرير: '+(e&&e.message||e),4000)}}
 async function taamPreview2(date,d,cur){busy('جارٍ تجهيز المعاينة…');let pages=[];try{pages=await r2Pages(date,d,cur)}catch(e){busy();toast('تعذّرت المعاينة: '+(e&&e.message||e),4000);return}busy();
   const ov=document.createElement('div');ov.className='tovr';ov.id='tovr';ov.innerHTML=`<div class="tpg2">${pages.map(cv=>`<img src="${cv.toDataURL('image/jpeg',0.85)}" alt="">`).join('')}</div><div class="tovr-bar"><button class="btn" id="tovPdf">⬇ تنزيل تقرير 2</button><span class="sp"></span><button class="btn g" id="tovX">إغلاق</button></div>`;
@@ -2205,7 +2207,7 @@ async function renderDwg(){const el=$('#dwgW');if(!el)return;if(!DWU){el.innerHT
       const id='dw_'+Date.now().toString(36)+rid(4),doc={kind:'dwg',model:DWM,name:f.name.replace(/\.[^.]+$/,''),ft:pdf?'pdf':'img',data,t:Date.now(),by:ME};
       await dwCol().doc(id).set(doc);DWU.push({id,...doc})}}catch(er){toast('تعذّر الرفع: '+(er.message||''))}busy();renderDwg()}}
 async function dwShrink(f){const url=URL.createObjectURL(f);try{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});const k=Math.min(1,3200/Math.max(im.width,im.height));
-  const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.88)}finally{URL.revokeObjectURL(url)}}
+  const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.92)}finally{URL.revokeObjectURL(url)}}
 function dwShell(title){const ov=document.createElement('div');ov.className='fvw dwvw';ov.innerHTML=`<div class="fvb"><b>${esc(title)}</b><span class="sp"></span><span class="dwt"></span><button class="btn g" data-a="x">✕</button></div><div class="dwst"></div>`;document.body.appendChild(ov);ov.querySelector('[data-a="x"]').onclick=()=>ov.remove();return ov}
 async function dwView(m,f0){let f=f0,mir=false,full=false,rot=0;const ov=dwShell('لوحة النموذج '+m);const st=ov.querySelector('.dwst'),tb=ov.querySelector('.dwt');
   st.innerHTML='<svg class="main" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;background:#fff;touch-action:none"></svg>';const svg=st.querySelector('svg');let pz=null;
@@ -2218,7 +2220,7 @@ async function dwView(m,f0){let f=f0,mir=false,full=false,rot=0;const ov=dwShell
     const inner=t.replace(/^[\s\S]*?<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');const tr=rot===90?`translate(${H},0) rotate(90)`:rot===180?`translate(${W},${H}) rotate(180)`:rot===270?`translate(0,${W}) rotate(270)`:'';
     svg.innerHTML=`<g transform="${tr}">${inner}</g>`;if(!pz)pz=PanZoom(svg,()=>{});pz.fit(rot%180?[0,0,H,W]:[0,0,W,H])};
   await load()}
-function dwSite(m){const W=2400,H=1700,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+function dwSite(m){const W=2400,H=1700,c=document.createElement('canvas');const _q=PQ(W,H,1.5);c.width=Math.round(W*_q);c.height=Math.round(H*_q);const x=c.getContext('2d');x.scale(_q,_q);x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle='#13294b';x.font='800 46px Cairo,Arial';x.textAlign='right';x.direction='rtl';x.fillText(`موقع فلل النموذج ${m} — Block 5`,W-40,70);
   paintPlan(x,30,100,W-60,H-130,{style:cd=>modelOf(cd)===m?{bg:'#a91a2c',ink:'#fff',ol:'#7a0f1d'}:{bg:'#eef1f5',ink:'#8a94a6'},maxFs:30});
   c.toBlob(b=>previewFile(`موقع النموذج ${m}.png`,b,'img',async()=>{await downloads.save({filename:`موقع-النموذج-${m}.png`,data:b})}),'image/png')}
@@ -2361,7 +2363,7 @@ async function repXlsx(reps,from,to){const A=aggregate(reps,from,to);const one=f
   return new Blob([await wb.xlsx.writeBuffer()])}
 async function imgOf(src){const i=new Image();await new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=src});return i}
 async function repPdf(reps,from,to){const A=aggregate(reps,from,to);const one=from===to;
-  const PW=3307,PH_=2339,m=70,hh=230;const c=document.createElement('canvas');c.width=PW;c.height=PH_;const x=c.getContext('2d');
+  const PW=3307,PH_=2339,m=70,hh=230;const c=document.createElement('canvas');const _q=PQ(PW,PH_,2);c.width=Math.round(PW*_q);c.height=Math.round(PH_*_q);const x=c.getContext('2d');x.scale(_q,_q);
   x.fillStyle='#fff';x.fillRect(0,0,PW,PH_);x.strokeStyle='#13294b';x.lineWidth=5;x.strokeRect(m/2,m/2,PW-m,PH_-m);
   x.strokeStyle='#a91a2c';x.lineWidth=8;x.beginPath();x.moveTo(m/2,m/2+hh);x.lineTo(PW-m/2,m/2+hh);x.stroke();
   x.fillStyle='#2b2b30';x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.font='700 58px Cairo,Arial';
@@ -2387,7 +2389,7 @@ async function repPdf(reps,from,to){const A=aggregate(reps,from,to);const one=fr
     x.fillStyle='#2b2b30';x.font='700 38px Cairo,Arial';x.fillText(coName(cc.id),lx-160,ly-4);x.font='400 30px Cairo,Arial';x.fillStyle='#5b6b82';
     x.fillText(`${cc.villas.size} فيلا · ${cc.md} يومية عامل · أرسل ${cc.sent}/${A.days.length}${cc.late?` · متأخر ${cc.late}`:''}`,lx-160,ly+40);ly+=130;if(ly>PH_-200)break}
   x.font='400 28px Cairo,Arial';x.fillStyle='#5b6b82';x.fillText('الرقم تحت رقم الفيلا = يوميات العمال · الإطار الأسود = أكثر من مقاول',lx,PH_-m-30);
-  const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,420,297,undefined,'FAST');return pdf.output('blob')}
+  const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',0,0,420,297,undefined,'FAST');return pdf.output('blob')}
 
 /* ---------- join links ---------- */
 try{const j=new URLSearchParams(location.search).get('join');if(j){lsSet('snag5_join',j.trim().toUpperCase());history.replaceState(null,'',location.pathname)}}catch(e){}
@@ -2715,7 +2717,7 @@ async function progXlsx(co){const wb=new ExcelJS.Workbook();const thin={style:'t
 async function progPdf(co,only){const F=c=>!co||ROOF[c].co===co;const A=aggr(F),pl=plannedOf(A.cs);const BY=progBy,SI=/^\d+$/.test(BY)?+BY:-1,LT=BY==='late'&&durOn();const MP=cd=>SI>=0?sPct(cd,PSTG[SI]):vPct(cd);const byT=SI>=0?PSTG[SI].t:LT?'التأخير عن الجدول':'';const PW=3307,PH_=2339,m=70,hh=230;
   const lg=await logoImg();const cl=co?await loadImg(coLogo(co)).catch(()=>null):null;const marks={};for(const k of Object.keys(PCO))marks[k]=await loadImg(coMark(k)).catch(()=>null);
   const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});let pages=0;
-  const page=(sub)=>{const c=document.createElement('canvas');c.width=PW;c.height=PH_;const x=c.getContext('2d');
+  const page=(sub)=>{const c=document.createElement('canvas');const _q=PQ(PW,PH_,2);c.width=Math.round(PW*_q);c.height=Math.round(PH_*_q);const x=c.getContext('2d');x.scale(_q,_q);
     x.fillStyle='#fff';x.fillRect(0,0,PW,PH_);x.strokeStyle='#13294b';x.lineWidth=5;x.strokeRect(m/2,m/2,PW-m,PH_-m);x.strokeStyle=co?GSC[co][6]:'#1f5c3a';x.lineWidth=8;x.beginPath();x.moveTo(m/2,m/2+hh);x.lineTo(PW-m/2,m/2+hh);x.stroke();
     let rx=PW-m-20;if(cl){const lh=hh-60,lw=Math.min(lh*cl.width/cl.height,520);const h2=lw*cl.height/cl.width;x.drawImage(cl,rx-lw,m/2+(hh-h2)/2,lw,h2);rx-=lw+40}
     x.fillStyle='#2b2b30';x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.font='700 56px Cairo,Arial';x.fillText(co?PCO[co]:'إدارة مشروع Dhahiat Sumou — Block 5',rx,m/2+70);
@@ -2723,7 +2725,7 @@ async function progPdf(co,only){const F=c=>!co||ROOF[c].co===co;const A=aggr(F),
     if(lg){const lh=hh-40;x.drawImage(lg,m+20,m/2+20,lh*lg.width/lg.height,lh)}
     x.direction='rtl';x.textAlign='left';x.font='400 24px Cairo,Arial';x.fillStyle='#8a94a6';x.fillText(`صفحة ${++pages}`,m+20,PH_-m/2-24);
     return {c,x}};
-  const push=c=>{if(pages>1)pdf.addPage('a3','landscape');pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,420,297,undefined,'FAST')};
+  const push=c=>{if(pages>1)pdf.addPage('a3','landscape');pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',0,0,420,297,undefined,'FAST')};
   /* page 1: plan */
   {const {c,x}=page(byT?'تلوين: '+byT:'');const legendW=980;const ax=m+30,ay=m/2+hh+30,aw=PW-2*m-60-legendW,ah=PH_-m-hh-110;
     const xs=P.segs.flatMap(s=>[s[0],s[2]]),ys=P.segs.flatMap(s=>[-s[1],-s[3]]);const X0=Math.min(...xs),Y0=Math.min(...ys),BW=Math.max(...xs)-X0,BH=Math.max(...ys)-Y0;
@@ -2850,7 +2852,7 @@ function progFl(){const contr=!isTeam();return [progDay?'يوم '+dayLabel(progD
 
 /* ---------- picture of the map for WhatsApp ---------- */
 async function progShot(){try{busy('جارٍ تجهيز الصورة…');await document.fonts.load('700 40px Cairo');const lg=await logoImg();const co=progCoNow();const mk=co?await loadImg(coMark(co)).catch(()=>null):null;
-  const W=1800,H=1500,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const W=1800,H=1500,c=document.createElement('canvas');const _q=PQ(W,H,2);c.width=Math.round(W*_q);c.height=Math.round(H*_q);const x=c.getContext('2d');x.scale(_q,_q);
   withDay(()=>{const A=aggr(progVis),pl=plannedOf(A.cs,refD()),dv=A.pct-pl;
     x.fillStyle='#fff';x.fillRect(0,0,W,H);if(lg){const lh=120;x.drawImage(lg,40,28,lh*lg.width/lg.height,lh)}
     x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.fillStyle='#13294b';x.font='700 50px Cairo,Arial';x.fillText('الموقف التنفيذي لأعمال الأسطح',W-50,62);
@@ -2982,11 +2984,11 @@ async function progMonthly(k,ym){if(!k)return;await loadRoof();dlg('<h3>📅 ا�
 /* ---------- canvas pages → PDF (weekly / monthly / meeting deck) ---------- */
 async function deckRun(name,build){try{busy('جارٍ تجهيز الملف…');await document.fonts.load('700 40px Cairo');const lg=await logoImg();const marks={};for(const k of Object.keys(PCO))marks[k]=await loadImg(coMark(k)).catch(()=>null);
   const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:[338.67,190.5],compress:true});const W=2400,H=1350;let n=0;const date=todayS();
-  const P={W,H,marks,page(title,sub,co){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const P={W,H,marks,page(title,sub,co){const c=document.createElement('canvas');const _q=PQ(W,H,1.6);c.width=Math.round(W*_q);c.height=Math.round(H*_q);const x=c.getContext('2d');x.scale(_q,_q);x.fillStyle='#fff';x.fillRect(0,0,W,H);
       if(lg){const lh=96;x.drawImage(lg,50,30,lh*lg.width/lg.height,lh)}x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.fillStyle='#13294b';x.font='700 50px Cairo,Arial';x.fillText(title,W-60,62);
       x.font='500 28px Cairo,Arial';x.fillStyle='#6b7280';x.fillText(sub||`Dhahiat Sumou Makkah — Block 5 · ${dayLabel(date)}`,W-60,112);if(co&&marks[co]){const m=marks[co];x.drawImage(m,W-60-x.measureText(sub||'').width-90,88,64,64*m.height/m.width)}
       x.fillStyle=co?GSC[co][6]:'#a91a2c';x.fillRect(50,146,W-100,6);x.fillStyle='#9ca3af';x.font='400 22px Cairo,Arial';x.textAlign='left';x.fillText(`${++n}`,50,H-30);x.textAlign='right';x.fillText('Dhahiat Sumou Makkah TAAM — شركة تام للإنشاء والتعمير',W-60,H-30);
-      return {c,x,push:()=>{if(n>1)pdf.addPage([338.67,190.5],'landscape');pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,338.67,190.5,undefined,'FAST')}}}};
+      return {c,x,push:()=>{if(n>1)pdf.addPage([338.67,190.5],'landscape');pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',0,0,338.67,190.5,undefined,'FAST')}}}};
   await build(P);busy();await downloads.save({filename:`${name}.pdf`,data:pdf.output('blob')})}catch(e){busy();toast('تعذّر تجهيز الملف: '+(e.message||e),4500)}}
 function dTxt(x,s,X,Y,f,col,al){x.font=f;x.fillStyle=col||'#1f2937';x.textAlign=al||'right';x.direction='rtl';x.fillText(s,X,Y)}
 function dKpis(x,K,X,Y,w,h){const kw=(w-(K.length-1)*20)/K.length;K.forEach((k,i)=>{const bx=X-(i+1)*kw-i*20;x.fillStyle='#f3f5f8';x.beginPath();x.roundRect?x.roundRect(bx,Y,kw,h,20):x.rect(bx,Y,kw,h);x.fill();
@@ -3420,7 +3422,7 @@ async function finExport(kind){try{busy('جارٍ التجهيز…');await docu
         [...R.map((r,i)=>[i+1,(r.sec==='add'?'ملحق: ':'')+r.n,r.u,+r.p||0,+r.q||0,r.f==null?'يدوي':Math.round(r.f*1000)/10,Math.round(r.exq*100)/100,r.val,r.tot,r.tot-r.val,r.ref]),['','الإجمالي','','','','',' ',T.val,T.tot,T.tot-T.val,T.ref]],`الأعمال المنفذة من الموقف التنفيذي — ${PCO[k]} — حتى ${dayLabel(todayS())}`)}
     if(PBOQ)sheet('المنفذ مقابل المصروف',[['البيان',40],...cos.map(k=>[PCO[k],26])],VSROWS.map(([l,f])=>[l,...cos.map(k=>f(boqVs(k)))]),'قيمة الأعمال المنفذة مقابل المصروف');
     const data=new Blob([await wb.xlsx.writeBuffer()]);busy();await downloads.save({filename:`Payments_${todayS()}.xlsx`,data});return}
-  const PW=2480,PH=1754,m=60;const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);
+  const PW=2480,PH=1754,m=60;const c=document.createElement('canvas');const _q=PQ(PW,PH,1.5);c.width=Math.round(PW*_q);c.height=Math.round(PH*_q);const x=c.getContext('2d');x.scale(_q,_q);x.fillStyle='#fff';x.fillRect(0,0,PW,PH);
   const lg=await logoImg();if(lg){const h=150;x.drawImage(lg,m,m,h*lg.width/lg.height,h)}x.direction='rtl';x.textAlign='right';x.fillStyle='#13294b';x.font='700 50px Cairo,Arial';x.fillText('ملخص المستخلصات والدفعات',PW-m,m+60);
   x.font='400 32px Cairo,Arial';x.fillText(`Dhahiat Sumou – Block 5 · حتى ${dayLabel(todayS())}`,PW-m,m+120);x.strokeStyle='#a91a2c';x.lineWidth=6;x.beginPath();x.moveTo(m,m+190);x.lineTo(PW-m,m+190);x.stroke();
   let y=m+260;const colW=(PW-2*m)/(cos.length+1);
@@ -3429,7 +3431,7 @@ async function finExport(kind){try{busy('جارٍ التجهيز…');await docu
   y+=60;x.textAlign='right';x.fillStyle='#13294b';x.font='700 36px Cairo,Arial';x.fillText('الدفعات',PW-m,y);y+=60;
   const pc=[['المقاول',520],['البيان',900],['التاريخ',380],['المبلغ',300],['الحالة',260]];const pr=(cells,head)=>{let rx=PW-m;cells.forEach((t,i)=>{const w=pc[i][1];if(head){x.fillStyle='#13294b';x.fillRect(rx-w,y-34,w,52)}x.strokeStyle='#c9d2de';x.strokeRect(rx-w,y-34,w,52);x.fillStyle=head?'#fff':'#1f2937';x.font=`${head?700:400} 24px Cairo,Arial`;x.textAlign='center';x.fillText(String(t),rx-w/2,y);rx-=w});y+=52};
   pr(pc.map(p=>p[0]),1);PAYS.filter(p=>cos.includes(p.co)).slice(0,14).forEach(p=>pr([PCOS[p.co],p.t,dayLabel(p.d),fmtSAR(p.amt),payState(p)[0]]));
-  const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,297,210,undefined,'FAST');
+  const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',0,0,297,210,undefined,'FAST');
   const data=pdf.output('blob');busy();await downloads.save({filename:`Payments_${todayS()}.pdf`,data})}catch(e){busy();toast('تعذّر الاستخراج: '+(e.message||e),4500)}}
 const payPanel=()=>finPanel('pay');
 
