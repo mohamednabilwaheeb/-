@@ -1471,6 +1471,9 @@ const DEADLINE=8.5,REMIND=8,WEEKLY_H=12;const dlSet=d=>{d.setHours(Math.floor(DE
 // work items of the daily report = the roof-works items of the execution status (a contractor can still type another item by hand)
 const DEF_WORK=['إزالة العزل القديم','إزالة اللياسة القديمة','تجهيزات اللياسة','أعمال الكهرباء','أعمال الميكانيكا','اللياسة','الميول','الرغوية','العزل المائي','اختبار الغمر','العزل الحراري','التشطيب النهائي'];
 const REMOVAL=n=>/^إزالة/.test(n);
+// final finishing depends on the roof: gravel = spreading the gravel (labourers); tiles = tile laying + grouting (tilers)
+const FIN0='التشطيب النهائي',FING='التشطيب النهائي (فرش البحص)',FINT=['تركيب السيراميك','ترويبة السيراميك'];
+const roofOf=c=>((ROOF||{})[c]||{}).roof||'';
 const OBST=['انقطاع المياه','انقطاع الكهرباء','عدم توفر المواد','بانتظار الاستلام','بانتظار الاعتماد','الظروف الجوية'];
 const UNITS=['م²','م.ط','م³','عدد'];
 const PALETTE=['#1f6fd1','#e07b00','#0f8a83','#8e44ad','#c0392b','#2e7d32','#b8860b','#d81b60','#00838f','#5d4037'];
@@ -1512,7 +1515,7 @@ function nav(sec){
   else if(sec==='boq'){$('#vBoq').classList.add('on');$('#ttl').textContent='حصر الكميات';$('#sub').textContent='نسخة تجريبية — Block 5';$('#back').style.display='';renderBoq()}
   else if(sec==='dwg'){$('#vDwg').classList.add('on');$('#ttl').textContent='اللوحات';$('#sub').textContent='نسخة تجريبية — Block 5';$('#back').style.display='';renderDwg()}
   else if(sec==='rep'){$('#vRep').classList.add('on');$('#ttl').textContent=contr?'تقرير الأعمال اليومي':'تقارير المقاولين';$('#sub').textContent=contr?coName(myCo()):'Dhahiat Sumou – Block 5';$('#back').style.display=contr?'none':'';
-    if(!repPZ)drawRepPlan();renderRep();setTimeout(()=>repPZ&&repPZ.refit(),30)}
+    loadRoof().catch(()=>{});if(!repPZ)drawRepPlan();renderRep();setTimeout(()=>repPZ&&repPZ.refit(),30)}
 }
 function renderHome(){$('#hHi').textContent=greet();{const hp=$('#hPerm');if(hp){hp.innerHTML=isAdmin()?'<button class="card pcardh" id="hPermB"><span class="ci">👥</span><b>صلاحيات فريق العمل</b><small>فريق تام ومديري شركات المقاولين — من مكان واحد</small></button>':'';if($('#hPermB'))$('#hPermB').onclick=()=>permsPanel()}}{const hc=$('#hChk');if(hc){hc.innerHTML=canChk()?'<button class="card pcardh" id="hChkB"><span class="ci">🔍</span><b>التحقق الميداني</b><small>عدد العمال الفعلي في الفلل قصاد تقرير المقاول — من 8:30 لحد 4:00</small></button>':'';if($('#hChkB'))$('#hChkB').onclick=()=>chkPage()}chkRemind()}{const hw=$('#hWx');if(hw){hw.innerHTML=USER?wxStrip():'';if(USER&&(!WX||WX.hk!==todayS()+'T'+String(new Date().getHours()).padStart(2,'0')))wxCheck()}}try{usageTick()}catch(e){}renderDash();try{renderTasks();widgetPush()}catch(e){}{const hf=$('#hFin');if(hf){if(finOk()&&USER){const due=PAYS.filter(p=>!p.paid&&p.d<=todayS());hf.innerHTML=`<button class="card" id="hFinB"><span class="ci">💰</span><b>المستخلصات والدفعات</b><small>${due.length?`مستحقة الآن: ${due.length} دفعة`:'قسم خاص — يظهر لك وللمدير فقط'}</small></button>`;$('#hFinB').onclick=()=>finPanel('pay')}else hf.innerHTML=''}}if(ROOF&&Object.keys(PROG).length){{const a0=aggr();$('#hProg').textContent=`الإنجاز ${r1(a0.pct)}% — المخطط ${r1(plannedOf(a0.cs))}%`}}
   const t=Object.values(REPS).filter(r=>r.date===todayS()&&r.status==='sent').length,n=Object.values(COS).filter(c=>c.active!==false).length;
@@ -1656,14 +1659,15 @@ function editVillas(codes,cid){
   const r=REPS[repId(repDate,cid)];const base=codes.length===1&&r&&r.villas&&r.villas[codes[0]]?JSON.parse(JSON.stringify(r.villas[codes[0]])):{items:{},obst:[],note:'',photos:[]};
   const S={items:base.items||{},obst:base.obst||[],note:base.note||'',photos:base.photos||[],per:{},split:{}};
   if(codes.length>1)codes.forEach(c=>{const e=r&&r.villas&&r.villas[c];if(e)for(const [n,i] of Object.entries(e.items||{})){if(!S.items[n])S.items[n]={w:+i.w||1};(S.per[n]=S.per[n]||{})[c]=+i.w||0}});
-  const names=()=>[...new Set([...WORK,...Object.keys(S.items)])].sort((a,b)=>(REMOVAL(b)-REMOVAL(a)));
+  const roofs=new Set(codes.map(roofOf).filter(Boolean)),finL=[...(!roofs.size||roofs.has('gravel')?[FING]:[]),...(!roofs.size||roofs.has('tile')?FINT:[])];
+  const names=()=>[...new Set([...WORK.filter(n=>n!==FIN0),...finL,...Object.keys(S.items)])].sort((a,b)=>(REMOVAL(b)-REMOVAL(a)));
   const title=codes.length===1?`فيلا ${villaNo(codes[0])} — ${D.villas[codes[0]].model}`:`${codes.length} فلل: ${codes.map(villaNo).join('، ')}`;
   const draw=()=>{const sel=Object.keys(S.items);
     $('#box').innerHTML=`<h3>${esc(title)}</h3>${isAdmin()&&ROLE()!=='contractor'?`<p class="q">تعديل المدير — ${esc(coName(cid))}</p>`:''}
     <p class="q">اختر الأعمال الجارية اليوم:</p>
     <div class="wchips">${names().map(n=>`<button class="wc ${S.items[n]?'on':''} ${REMOVAL(n)?'rm':''}" data-w="${esc(n)}">${esc(n)}${S.items[n]&&S.items[n].custom?' ✏️':''}</button>`).join('')}<button class="wc add" id="wAdd">✏️ إضافة بند</button></div>
     ${sel.length?`<div class="wlist">${sel.map(n=>{const i=S.items[n];return `<div class="wrow" data-n="${esc(n)}"><div class="wh"><b>${esc(n)}</b><span class="sp"></span>
-        <span class="ctr"><button data-d="-1">−</button><input type="number" inputmode="numeric" min="0" value="${+i.w||0}" data-ww><button data-d="1">+</button></span><small>عامل${codes.length>1?' لكل فيلا':''}</small></div>
+        <span class="ctr"><button data-d="-1">−</button><input type="number" inputmode="numeric" min="0" value="${+i.w||0}" data-ww><button data-d="1">+</button></span><small>${FINT.includes(n)?'مبلّط':'عامل'}${codes.length>1?' لكل فيلا':''}</small></div>
         ${codes.length>1?`<button class="lnk2" data-split>${S.split[n]?'▲ العدد نفسه لجميع الفلل':'▼ عدد مختلف لكل فيلا'}</button>${S.split[n]?`<div class="pergrid">${codes.map(c=>`<label>${esc(villaNo(c))}<input type="number" inputmode="numeric" min="0" data-pv="${esc(c)}" value="${(S.per[n]&&S.per[n][c]!=null)?S.per[n][c]:(+i.w||0)}"></label>`).join('')}</div>`:''}`:''}
         <details ${i.pct!=null||i.qty?'open':''}><summary>+ إنجاز / كمية (اختياري)</summary><div class="wx"><label>نسبة الإنجاز <b data-pl>${i.pct!=null?i.pct+'%':'—'}</b><input type="range" min="0" max="100" step="5" value="${i.pct!=null?i.pct:0}" data-pct></label>
           <label>الكمية المنفذة<span class="qrow"><input type="number" inputmode="decimal" step="any" value="${esc(i.qty||'')}" data-qty placeholder="45"><select data-unit>${UNITS.map(u=>`<option ${u===(i.unit||'م²')?'selected':''}>${u}</option>`).join('')}</select></span></label></div></details></div>`}).join('')}</div>`:''}
@@ -1695,7 +1699,7 @@ function editVillas(codes,cid){
       try{const id=repId(repDate,cid);for(const c of codes)await repCol().doc(id).update(new FP('villas',c),FV.delete(),'ut',Date.now(),'ub',ME)}catch(er){toast('تعذّر الحذف: '+(er.code||''))}close();repSel.clear();colorRepPlan();renderRepFoot()};
     $('#eOk').onclick=async()=>{keep();const FP=firebase.firestore.FieldPath;$('#eOk').disabled=true;
       try{const id=await ensureRep(cid);const ups=[];
-        for(const c of codes){const items={};for(const [n,i] of Object.entries(S.items)){const w=codes.length>1&&S.split[n]&&S.per[n]&&S.per[n][c]!=null?S.per[n][c]:(+i.w||0);
+        for(const c of codes){const items={},rf=roofOf(c);for(const [n,i] of Object.entries(S.items)){if((n===FING&&rf==='tile')||(FINT.includes(n)&&rf==='gravel'))continue;const w=codes.length>1&&S.split[n]&&S.per[n]&&S.per[n][c]!=null?S.per[n][c]:(+i.w||0);
             const o={w};if(i.pct!=null)o.pct=i.pct;if(i.qty){o.qty=i.qty;o.unit=i.unit||'م²'}if(i.custom)o.custom=true;items[n]=o}
           ups.push(new FP('villas',c),{items,obst:S.obst,note:S.note.trim(),photos:S.photos,ut:Date.now(),by:ME})}
         repCol().doc(id).update(...ups,'ut',Date.now(),'ub',ME).catch(er=>toast('تعذّر الحفظ: '+(er.code||er.message),4000));
@@ -1762,7 +1766,7 @@ function taamData(date,only){
     staff:STAFF_ROLES.filter(ro=>stf[ro]).map(ro=>({r:ro,n:stf[ro]})),staffN:stN.join('، '),coS:Object.values(stf).reduce((a,b)=>a+b,0)};
 }
 function taamStatus(item,codes){ // منجز لو كل الفلل عند 100% في الموقف التنفيذي لهذا البند، غير ذلك قيد التنفيذ
-  const key=PKEYS.find(k=>PIT[k]===item);if(!key)return 'جاري';
+  const key=PKEYS.find(k=>PIT[k]===item)||repKeys(item)[0];if(!key)return 'جاري';
   const done=codes.every(c=>{const p=PROG[c];return p&&(+p[key]||0)>=99.95});
   return done?'منتهي':'جاري';
 }
@@ -3123,7 +3127,7 @@ async function progDeck(){await loadRoof();if(!ROOF||!Object.keys(PROG).length){
 const psugCol=()=>FS.collection(C('psug'));
 function repKeys(n){if(PITR[n])return [PITR[n]];if(/إزالة/.test(n))return /لياس/.test(n)?['remp']:/عزل/.test(n)?['remw']:[];if(/تجهيز/.test(n))return ['prep'];if(/كهرب/.test(n))return ['elec'];if(/سباك|ميكانيك|تكييف/.test(n))return ['mech'];
   if(/لياس/.test(n))return ['plas'];if(/ميول/.test(n))return ['slope'];if(/رغو|فوم/.test(n))return ['foam'];if(/غمر/.test(n))return ['flood'];if(/حرار/.test(n))return ['th'];if(/عزل/.test(n)&&!/حمام/.test(n))return ['wp'];
-  if(/بحص|تشطيب|بلاط|سيراميك أرضيات/.test(n)&&!/حوائط/.test(n))return ['fin'];return []}
+  if(/بحص|تشطيب|بلاط|سيراميك|ترويب/.test(n)&&!/حوائط/.test(n))return ['fin'];return []}
 async function loadSugs(){if(!canProg()||!ROOF){SUGS=[];return SUGS}const from=addD(todayS(),-7);let reps=[];const done=new Set();
   try{reps=(await repCol().where('date','>=',from).get()).docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.status==='sent')}catch(e){}
   try{(await psugCol().where('t','>=',Date.now()-20*864e5).get()).docs.forEach(d=>done.add(d.id))}catch(e){}
