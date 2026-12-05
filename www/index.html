@@ -745,13 +745,13 @@ function showAuth(kind,msg){$('#auth').classList.add('on');const c=$('#acard');c
     <button class="btn" id="vChk">تحقّقتُ من بريدي</button><button class="btn g" id="vRe">إعادة إرسال رابط التأكيد</button>`}
     <div class="aerr" id="aE"></div><button class="btn g" id="aOut">تسجيل الخروج</button>`;$('#aOut').onclick=()=>AUTH.signOut();
     if($('#vChk'))$('#vChk').onclick=async()=>{try{await USER.reload();await USER.getIdToken(true)}catch(e){}if(USER.emailVerified){await syncVerified();showAuth('pending')}else $('#aE').textContent='لم يتم تأكيد البريد بعد. افتح الرابط المرسل إلى بريدك ثم أعد المحاولة.'};
-    if($('#vRe'))$('#vRe').onclick=async()=>{AUTH.languageCode='ar';try{await USER.sendEmailVerification();$('#aE').textContent='';toast('تم إرسال رابط التأكيد مرة أخرى ✓',3000)}catch(e){$('#aE').textContent=authErr(e)}};return}
+    if($('#vRe'))$('#vRe').onclick=async()=>{AUTH.languageCode='ar';mailReq({k:'verify',uid:USER.uid});try{await USER.sendEmailVerification().catch(e=>{if(!/too-many/.test(e.code||''))throw e});$('#aE').textContent='';toast('تم إرسال رابط التأكيد مرة أخرى ✓',3000)}catch(e){$('#aE').textContent=authErr(e)}};return}
   if(kind==='disabled'){c.innerHTML=`<h3>الحساب موقوف</h3><p>تم إيقاف هذا الحساب من قِبل مدير النظام. للاستفسار يُرجى التواصل مع م. هيثم فوزي.</p><button class="btn g" id="aOut">تسجيل الخروج</button>`;$('#aOut').onclick=()=>AUTH.signOut();return}
   if(kind==='lock'){c.innerHTML=`<h3>أهلاً بك ${esc(ME||'')} 👋</h3><p>استخدم البصمة لفتح التطبيق.</p>
     <button class="btn bio" id="lBio">☝️ الفتح بالبصمة</button><div class="aerr" id="aE">${esc(msg||'')}</div><button class="lnk" id="lPw">الدخول بكلمة المرور بدلاً من البصمة</button>`;
     $('#lBio').onclick=unlock;$('#lPw').onclick=()=>{lockPending=false;AUTH.signOut()};return}}
-/* account e-mails (verify / change address / password reset) are sent by Firebase directly, at once; the project Gmail is kept for reports only */
-async function mailReq(d){return ''}
+/* account e-mails go out twice at once: from Firebase directly and from the project Gmail (instant server listener) — whichever arrives first works */
+async function mailReq(d){try{const r=await FS.collection('mailq').add({...d,status:'new',t:Date.now()});return r.id}catch(e){return ''}}
 function mailWatch(id,fallback,box){let done=false;const fb=async()=>{if(done)return;done=true;try{await fallback()}catch(e){}};
   const show=()=>{const el=box&&document.getElementById(box);if(!el)return;el.innerHTML=`<button class="btn g" id="mfb" style="width:100%">لم تصلك الرسالة؟ إعادة الإرسال الآن</button><small class="q" style="display:block;margin-top:4px">تحقّق أيضاً من مجلد البريد غير الهام (Spam).</small>`;
     $('#mfb').onclick=async()=>{try{await fallback();toast('تمت إعادة الإرسال ✓',3000)}catch(e){toast(authErr(e),4000)}}};
@@ -777,7 +777,7 @@ async function doRegister(){const n=$('#rN').value.trim(),m=$('#rM').value.trim(
     try{await AUTH.setPersistence(P_LOCAL())}catch(e){}
     const cr=await AUTH.createUserWithEmailAndPassword(m,p);const jc=(($('#rJ')||{}).value||'').trim().toUpperCase();
     await FS.collection('users').doc(cr.user.uid).set({name:n,username:u,email:m,approved:false,t:Date.now(),role:jc?'contractor':'team',...(jc?{join:jc}:{})});
-    FS.collection('unames').doc(u).set({uid:cr.user.uid,email:m,t:Date.now()}).catch(()=>{});AUTH.languageCode='ar';try{await cr.user.updateProfile({displayName:n})}catch(e){}{const u0=cr.user;mailReq({k:'verify',uid:u0.uid}).then(id=>mailWatch(id,()=>u0.sendEmailVerification(),null))};lsSet('snag5_lastid',m);offerBio(m,p)}
+    FS.collection('unames').doc(u).set({uid:cr.user.uid,email:m,t:Date.now()}).catch(()=>{});AUTH.languageCode='ar';try{await cr.user.updateProfile({displayName:n})}catch(e){}{const u0=cr.user;u0.sendEmailVerification().catch(()=>{});mailReq({k:'verify',uid:u0.uid})};lsSet('snag5_lastid',m);offerBio(m,p)}
   catch(e){E.textContent=authErr(e);$('#rGo').disabled=false}}
 async function doForgot(){const id=$('#fU').value.trim();const E=$('#aE'),O=$('#fOk');E.textContent='';if(!id){E.textContent='يُرجى إدخال البريد الإلكتروني أو اسم المستخدم.';return}
   $('#fGo').disabled=true;AUTH.languageCode='ar';
@@ -819,7 +819,7 @@ function emailPrompt(pre,chg){dlg(`<div class="shic">${chg?'✉️':'🛡️'}</
   $('#emGo').onclick=async()=>{const m=$('#emI').value.trim().toLowerCase(),E=$('#emE');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)||legacyMail(m)){E.textContent='يُرجى إدخال بريد إلكتروني صحيح.';return}
     $('#emGo').disabled=true;AUTH.languageCode='ar';
     try{const pw=$('#emP').value;if(pw){await USER.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(USER.email,pw))}
-      const qid=await mailReq({k:'change',uid:USER.uid,to:m});if(!qid)await USER.verifyBeforeUpdateEmail(m);else{const U0=USER;mailWatch(qid,()=>U0.verifyBeforeUpdateEmail(m),'emMw')}
+      let fbErr=null;try{await USER.verifyBeforeUpdateEmail(m)}catch(e){fbErr=e}const qid=await mailReq({k:'change',uid:USER.uid,to:m});if(fbErr&&!qid)throw fbErr
       await FS.collection('users').doc(USER.uid).update({emailPending:m});
       if(PROFILE.username)await FS.collection('unames').doc(PROFILE.username).set({uid:USER.uid,email:m,pending:true,t:Date.now()});
       $('#box').innerHTML=`<div class="shic">✉️</div><h3>تم إرسال رابط التأكيد</h3><p class="q">أرسلنا رابط التأكيد إلى <b dir="ltr">${esc(m)}</b>. قد يستغرق وصول الرسالة بضع دقائق. افتح الرابط لإتمام إضافة البريد، ثم سجّل الدخول من جديد بالبريد الإلكتروني أو اسم المستخدم وكلمة المرور الحالية.</p><div id="emMw"></div><div class="row"><span class="sp"></span><button class="btn" id="emOk">حسناً</button></div>`;$('#emOk').onclick=close}
