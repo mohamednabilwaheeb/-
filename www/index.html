@@ -2698,7 +2698,7 @@ async function progXlsx(co){const wb=new ExcelJS.Workbook();const thin={style:'t
       {fs:[null,null,null,...(co?[]:[null]),null,...iv.map(v=>typeof v==='number'?argb(pctColor(v,grp(c))):'FFF3F4F6'),null,argb(pctColor(p,grp(c))),null,null,null,vLate(c)?'FFFFEDD5':null,vFlag(c)?'FFFBE3E6':null,null],
        cs:[null,null,null,...(co?[]:[null]),null,...iv.map(v=>typeof v==='number'?ink(v):null),null,ink(p),null,null,null,null,null,null]})}
   return new Blob([await wb.xlsx.writeBuffer()])}
-async function progPdf(co){const F=c=>!co||ROOF[c].co===co;const A=aggr(F),pl=plannedOf(A.cs);const PW=3307,PH_=2339,m=70,hh=230;
+async function progPdf(co){const F=c=>!co||ROOF[c].co===co;const A=aggr(F),pl=plannedOf(A.cs);const BY=progBy,SI=/^\d+$/.test(BY)?+BY:-1,LT=BY==='late'&&durOn();const MP=cd=>SI>=0?sPct(cd,PSTG[SI]):vPct(cd);const byT=SI>=0?PSTG[SI].t:LT?'التأخير عن الجدول':'';const PW=3307,PH_=2339,m=70,hh=230;
   const lg=await logoImg();const cl=co?await loadImg(coLogo(co)).catch(()=>null):null;const marks={};for(const k of Object.keys(PCO))marks[k]=await loadImg(coMark(k)).catch(()=>null);
   const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});let pages=0;
   const page=(sub)=>{const c=document.createElement('canvas');c.width=PW;c.height=PH_;const x=c.getContext('2d');
@@ -2711,19 +2711,19 @@ async function progPdf(co){const F=c=>!co||ROOF[c].co===co;const A=aggr(F),pl=pl
     return {c,x}};
   const push=c=>{if(pages>1)pdf.addPage('a3','landscape');pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,420,297,undefined,'FAST')};
   /* page 1: plan */
-  {const {c,x}=page('');const legendW=980;const ax=m+30,ay=m/2+hh+30,aw=PW-2*m-60-legendW,ah=PH_-m-hh-110;
+  {const {c,x}=page(byT?'تلوين: '+byT:'');const legendW=980;const ax=m+30,ay=m/2+hh+30,aw=PW-2*m-60-legendW,ah=PH_-m-hh-110;
     const xs=P.segs.flatMap(s=>[s[0],s[2]]),ys=P.segs.flatMap(s=>[-s[1],-s[3]]);const X0=Math.min(...xs),Y0=Math.min(...ys),BW=Math.max(...xs)-X0,BH=Math.max(...ys)-Y0;
     const k=Math.min(aw/BW,ah/BH);const ox=ax+(aw-BW*k)/2,oy=ay+(ah-BH*k)/2;const T=(px,py)=>[ox+(px-X0)*k,oy+(-py-Y0)*k];
     x.strokeStyle='#d5dbe3';x.lineWidth=1.2;x.beginPath();for(const s of P.segs){const [a,b]=T(s[0],s[1]),[c2,d]=T(s[2],s[3]);x.moveTo(a,b);x.lineTo(c2,d)}x.stroke();
-    for(const [n,v] of Object.entries(P.villas)){const cd=v.code,has=ROOF[cd]&&F(cd);const p=has?vPct(cd):0;x.beginPath();v.poly.forEach((q,i)=>{const [a,b]=T(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();
-      x.fillStyle=has?pctColor(p,grp(cd)):'#f5f6f8';x.fill();x.strokeStyle='#ffffff';x.lineWidth=2.5;x.stroke();
+    for(const [n,v] of Object.entries(P.villas)){const cd=v.code,has=ROOF[cd]&&F(cd);const p=has?MP(cd):0,LC=has&&LT?LATEC[lateIdx(cd)]:null;x.beginPath();v.poly.forEach((q,i)=>{const [a,b]=T(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();
+      x.fillStyle=LC?LC[0]:has?pctColor(p,grp(cd)):'#f5f6f8';x.fill();x.strokeStyle='#ffffff';x.lineWidth=2.5;x.stroke();
       // inside the villa's own frame (turned with it) and clipped to the villa
-      const Fr=VFR[n]||(VFR[n]=vFrame(v.poly)),o0=T(0,0),o1=T(1,0),kk=Math.hypot(o1[0]-o0[0],o1[1]-o0[1]),[cx,cy]=T(Fr.cx,-Fr.cy),w=Fr.w*kk,h=Fr.h*kk;const ink=has?pctInk(p):'#c5cbd3';
+      const Fr=VFR[n]||(VFR[n]=vFrame(v.poly)),o0=T(0,0),o1=T(1,0),kk=Math.hypot(o1[0]-o0[0],o1[1]-o0[1]),[cx,cy]=T(Fr.cx,-Fr.cy),w=Fr.w*kk,h=Fr.h*kk;const ink=LC?LC[1]:has?pctInk(p):'#c5cbd3';
       x.save();x.clip();x.translate(cx,cy);x.rotate(Fr.a*Math.PI/180);x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';x.direction='ltr';
       if(!has){const f=Math.min(h*0.42,w/2.1,30);x.font=`700 ${f}px Cairo,Arial`;x.fillText(n,0,-f*0.32);x.font=`600 ${f*0.5}px Cairo,Arial`;x.fillText(modelOf(cd),0,f*0.55);x.restore();continue}
       const L=Math.min(w,h)*0.2;let fN=Math.min(h*0.28,(w*0.88-2*L)/1.9,32),sh=Math.min(h*0.11,w*0.88/6*0.45),fP=Math.min(h*0.2,w/2.6,fN*0.8),g=h*0.04;let fM=fN*0.45;const tot=fN+fM+sh+fP+g*2.5,sc=Math.min(1,h*0.86/tot);fN*=sc;sh*=sc;fP*=sc;g*=sc;fM*=sc;let y=-(fN+fM+sh+fP+g*2.5)/2;
       x.font=`700 ${fN}px Cairo,Arial`;x.fillText(n,0,y+fN/2);y+=fN+g*0.5;x.font=`600 ${fM}px Cairo,Arial`;x.fillText(modelOf(cd),0,y+fM/2);y+=fM+g;const bw=w*0.8,sg=bw/6;
-      for(let i=0;i<6;i++){const sp=sPct(cd,PSTG[i]);x.fillStyle=segCol(sp,grp(cd));x.fillRect(bw/2-(i+1)*sg+1,y,sg-2,sh);x.strokeStyle=p>=67?'#e5e7eb':'#64748b';x.lineWidth=1;x.strokeRect(bw/2-(i+1)*sg+1,y,sg-2,sh)}y+=sh+g;
+      for(let i=0;i<6;i++){const sp=sPct(cd,PSTG[i]);x.fillStyle=segCol(sp,grp(cd));x.fillRect(bw/2-(i+1)*sg+1,y,sg-2,sh);x.strokeStyle=i===SI?'#f97316':p>=67?'#e5e7eb':'#64748b';x.lineWidth=i===SI?3:1;x.strokeRect(bw/2-(i+1)*sg+1,y,sg-2,sh)}y+=sh+g;
       x.fillStyle=ink;x.font=`700 ${fP}px Cairo,Arial`;x.fillText(Math.round(p)+'%',0,y+fP/2);
       const pd=Math.min(w,h)*0.06;if(!co&&marks[ROOF[cd].co]){const mk=marks[ROOF[cd].co];x.drawImage(mk,-w/2+pd,-h/2+pd,L,L*mk.height/mk.width)}
       if(vFlag(cd)){x.fillStyle='#dc2626';x.beginPath();x.arc(w/2-pd-L*0.35,-h/2+pd+L*0.35,L*0.3,0,7);x.fill()}x.restore()}
@@ -2731,6 +2731,10 @@ async function progPdf(co){const F=c=>!co||ROOF[c].co===co;const A=aggr(F),pl=pl
     tx('ملخص الإنجاز','700 46px Cairo,Arial','#13294b',78);tx(`الإنجاز الفعلي: ${r1(A.pct)}%`,'700 42px Cairo,Arial',co?GSC[co][7]:'#15803d',62);tx(`المخطط حتى اليوم: ${r1(pl)}%`,'600 36px Cairo,Arial',null,56);
     tx(`${A.pct>=pl?'متقدم':'متأخر'} بنسبة ${r1(Math.abs(A.pct-pl))}%`,'600 36px Cairo,Arial',A.pct>=pl?'#0f8a83':'#a91a2c',56);tx(`أسطح منتهية: ${A.done} من ${A.n}`,'600 34px Cairo,Arial',null,52);
     tx(`تحتاج متابعة: ${A.flags}`,'600 34px Cairo,Arial','#dc2626',72);
+    if(SI>=0){const ps=A.cs.map(cd=>sPct(cd,PSTG[SI]));const dn=ps.filter(v=>v>=99.5).length,wk=ps.filter(v=>v>0&&v<99.5).length,av=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:0;
+      tx(`البند المعروض: ${PSTG[SI].t}`,'700 38px Cairo,Arial','#13294b',58);tx(`إنجاز البند: ${r1(av)}%`,'700 36px Cairo,Arial',co?GSC[co][7]:'#15803d',54);tx(`منتهية: ${dn} · جارية: ${wk} · لم تبدأ: ${ps.length-dn-wk}`,'600 32px Cairo,Arial',null,70)}
+    if(LT){const cnt=[0,0,0,0,0];A.cs.forEach(cd=>cnt[lateIdx(cd)]++);tx('التأخير عن الجدول','700 38px Cairo,Arial','#13294b',58);
+      LATEC.forEach((L,i)=>{x.fillStyle=L[0];x.fillRect(lx-44,ly-16,44,30);x.strokeStyle='#64748b';x.strokeRect(lx-44,ly-16,44,30);x.fillStyle='#2b2b30';x.font='600 30px Cairo,Arial';x.fillText(`${L[2]}: ${cnt[i]}`,lx-60,ly);ly+=46});ly+=20}
     tx('أين تقف الفلل الآن','700 38px Cairo,Arial','#13294b',60);
     const bw2=820;A.cnt.forEach((n,i)=>{x.fillStyle=PIPE[i];const w=Math.max(6,bw2*0.55*n/Math.max(1,A.n));x.fillRect(lx-w,ly-20,w,40);x.fillStyle='#2b2b30';x.font='600 30px Cairo,Arial';x.fillText(`${stName(i)}: ${n}`,lx-w-16,ly);ly+=52});
     ly+=16;tx(`الكهرباء: ${A.elec} / ${A.n} · الميكانيكا: ${A.mech} / ${A.n}`,'400 30px Cairo,Arial',null,64);
@@ -3414,7 +3418,7 @@ async function finExport(kind){try{busy('جارٍ التجهيز…');await docu
   const data=pdf.output('blob');busy();await downloads.save({filename:`Payments_${todayS()}.pdf`,data})}catch(e){busy();toast('تعذّر الاستخراج: '+(e.message||e),4500)}}
 const payPanel=()=>finPanel('pay');
 
-window.__progX={st:()=>statPanel(),r2:async dt=>{const cur=await loadTaamDoc(dt);return (await r2Pages(dt,taamData(dt),cur)).map(c=>c.toDataURL('image/png'))},ev:(c)=>editVillas(c,myCo()),tb:d=>taamBuilder(d),pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,get PROG(){return PROG},aggr};
+window.__progX={pp:async by=>{progBy=by;const b=await progPdf('');return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})},st:()=>statPanel(),r2:async dt=>{const cur=await loadTaamDoc(dt);return (await r2Pages(dt,taamData(dt),cur)).map(c=>c.toDataURL('image/png'))},ev:(c)=>editVillas(c,myCo()),tb:d=>taamBuilder(d),pay:()=>payPanel(),cmp:progCompare,sum:morningSummary,today:todayS,progXlsx,progPdf,get PROG(){return PROG},aggr};
 
 }
 </script>
