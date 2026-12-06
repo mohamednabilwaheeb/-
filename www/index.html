@@ -147,6 +147,15 @@ body.mf-ck #ckC>.ckk,body.mf-ck #ckC>.ckr{display:none}body.mf-ck .ckmap{height:
 .pzsel polygon,.pzsel rect,.pzsel path{stroke:#f59e0b!important;stroke-width:1.8!important}
 .pzhand{position:absolute;display:none;pointer-events:none;z-index:3;font-size:30px;transform:translate(-50%,-120%);filter:drop-shadow(0 2px 3px #0006)}
 svg.main,.ckmap svg{cursor:grab}svg.grabbing{cursor:grabbing!important}
+
+.stage,.ckmap{background:#fff url(img/logo_faint.png) center/min(70%,520px) no-repeat}
+body.mapdark .stage,body.mapdark .ckmap,body.mapdark .stage.mfull,body.mapdark .ckmap.mfull{background:linear-gradient(#0f1a2bee,#0f1a2bee),url(img/logo.png) center/min(70%,520px) no-repeat,#0f1a2b}
+body.mapdark svg [stroke="#8a97ab"],body.mapdark svg [stroke="#a8b2c2"],body.mapdark svg [stroke="#d5dbe3"]{stroke:#7b8ba3}
+body.mapdark svg g[fill="#5b6b82"]{fill:#cbd5e1}body.mapdark .cklg{background:#0f1a2bd9;color:#e2e8f0}
+body.mapdark .stage .ptime,body.mapdark .pfx{color:#fff}
+#ptr{position:fixed;top:0;left:50%;z-index:2000;width:42px;height:42px;border-radius:50%;background:#fff;color:#a91a2c;box-shadow:0 3px 12px #0004;display:none;align-items:center;justify-content:center;font:700 24px Arial;transform:translate(-50%,-50px);pointer-events:none}
+#ptr.on{display:flex}#ptr.go{background:#a91a2c;color:#fff}#ptr.spin{animation:ptrs .7s linear infinite}@keyframes ptrs{to{transform:translate(-50%,40px) rotate(360deg)}}
+body.mapdark .zoom button{background:#334155;color:#fff;border:1px solid #64748b}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -1424,16 +1433,29 @@ $('#exp').onclick=()=>{
 /* ---------- android back ---------- */
 
 /* every plan gets the progress map's controls: ⛶ full screen and a «hide details / enlarge plan» toggle */
+/* plan background: light or dark, chosen by the user (applies to every plan) */
+function mapTheme(on){if(on===undefined)on=!document.body.classList.contains('mapdark');document.body.classList.toggle('mapdark',on);lsSet('snag5_mapdark',on?'1':null);document.querySelectorAll('.mkT').forEach(b=>b.textContent=on?'☀':'🌙')}
+function themeBtn(zb){if(!zb||zb.querySelector('.mkT'))return;const b=document.createElement('button');b.className='mkT';b.title='خلفية فاتحة / غامقة';b.textContent=document.body.classList.contains('mapdark')?'☀':'🌙';b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();mapTheme()};zb.appendChild(b)}
+if(lsGet('snag5_mapdark')==='1')document.body.classList.add('mapdark');
 function mapKit(stage,o){if(!stage||stage.dataset.kit)return;stage.dataset.kit='1';const PZ=()=>o.pz&&o.pz();
   let zb=stage.querySelector('.zoom');if(!zb){zb=document.createElement('div');zb.className='zoom';zb.innerHTML='<button data-k="in">+</button><button data-k="out">−</button><button data-k="fit">⤢</button>';stage.appendChild(zb);
     zb.querySelectorAll('[data-k]').forEach(b=>b.onclick=e=>{e.stopPropagation();const z=PZ();if(!z)return;b.dataset.k==='fit'?z.refit():z.zoom(b.dataset.k==='in'?1/1.4:1.4)})}
-  const fb=document.createElement('button');fb.className='mkF';fb.textContent='⛶';fb.title='شاشة كاملة';zb.prepend(fb);
+  const fb=document.createElement('button');fb.className='mkF';fb.textContent='⛶';fb.title='شاشة كاملة';zb.prepend(fb);themeBtn(zb);
   const xb=document.createElement('button');xb.className='pfx mkX';xb.textContent='✕ خروج من الشاشة الكاملة';stage.appendChild(xb);
   const refit=()=>{const z=PZ();if(z)z.refit()};
   const tog=on=>{on=on===undefined?!stage.classList.contains('mfull'):on;stage.classList.toggle('mfull',on);setTimeout(refit,80);setTimeout(refit,400)};stage._mkTog=tog;
   fb.onclick=e=>{e.stopPropagation();tog()};xb.onclick=e=>{e.stopPropagation();tog(false)};
   if(o.key){const cls='mf-'+o.key,f=document.createElement('button');f.className='pfold mkFold';const set=on=>{document.body.classList.toggle(cls,on);lsSet('snag5_'+cls,on?'1':null);f.textContent=on?'▲ إظهار التفاصيل':'▼ إخفاء التفاصيل وتكبير المخطط';setTimeout(refit,80)};
     f.onclick=e=>{e.stopPropagation();set(!document.body.classList.contains(cls))};(o.foldAt||stage).after(f);set(lsGet('snag5_'+cls)==='1')}}
+
+/* pull down from the top of a page to refresh */
+(function(){let y0=null,dy=0,el=null;const ind=document.createElement('div');ind.id='ptr';document.body.appendChild(ind);
+  const scroller=t=>{for(let n=t;n&&n!==document.body;n=n.parentElement){const cs=getComputedStyle(n);if(/(auto|scroll)/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+2)return n}return document.scrollingElement};
+  addEventListener('touchstart',e=>{y0=null;if(e.touches.length!==1)return;const t=e.target;if(t.closest('svg,.stage,.ckmap,.dlg.on,input,textarea,select,.fvw .fvc,#wel,#sbx'))return;if($('#dlg').classList.contains('on'))return;
+    const sc=scroller(t);if(sc&&sc.scrollTop>0)return;y0=e.touches[0].clientY;dy=0},{passive:true});
+  addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0){ind.className='';return}const k=Math.min(1,dy/110);
+    ind.className='on'+(dy>110?' go':'');ind.style.transform=`translate(-50%,${Math.min(90,dy*0.6)-50}px) rotate(${k*300}deg)`;ind.textContent='↻'},{passive:true});
+  addEventListener('touchend',()=>{if(y0==null)return;const go=dy>110;y0=null;if(go){ind.className='on go spin';ind.style.transform='translate(-50%,40px)';setTimeout(()=>location.reload(),250)}else ind.className=''},{passive:true})})();
 /* one step back: the thing on top closes first (a list/dialog over a page closes before the page), then the page, then the section */
 const zOf=el=>+getComputedStyle(el).zIndex||0;
 function closeTop(){const ovT=topOverlay(),dl=$('#dlg'),dOn=dl&&dl.classList.contains('on'),cf=$('#cfm'),cOn=cf&&cf.classList.contains('on');
@@ -3050,7 +3072,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 window.addEventListener('resize',()=>{if(SECTION==='prog'){clearTimeout(pzAspect.t);pzAspect.t=setTimeout(pzAspect,150)}});
 if(lsGet('snag5_pfold')==='1'){$('#vProg').classList.add('fold');$('#pFold').textContent='▲ إظهار الأرقام والتفاصيل'}
 $('#pFold').onclick=()=>progFoldT();$('#pFullX').onclick=()=>progFullT(false);
-mapKit($('#planStage'),{pz:()=>planPZ,key:'plan'});mapKit($('#drStage'),{pz:()=>drPZ,key:'dr'});mapKit($('#repStage'),{pz:()=>repPZ,key:'rep'});
+themeBtn($('#progStage .zoom'));mapKit($('#planStage'),{pz:()=>planPZ,key:'plan'});mapKit($('#drStage'),{pz:()=>drPZ,key:'dr'});mapKit($('#repStage'),{pz:()=>repPZ,key:'rep'});
 
 /* ---------- colouring by delay ---------- */
 const LATEC=[['#4ade80','#14532d','في الموعد'],['#facc15','#1f2937','متأخرة 1–3 أيام'],['#dc2626','#ffffff','متأخرة أكثر من 3 أيام'],['#166534','#ffffff','منتهية'],['#e5e7eb','#374151','بدون موعد']];
