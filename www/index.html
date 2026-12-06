@@ -135,6 +135,12 @@ body:has(#chkOv) .dlg{z-index:1400}body:has(#chkOv) .fvw:not(#chkOv){z-index:150
 .ckit{display:block}.ckir{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding:6px 0}.ckir>span:first-child{display:flex;flex-direction:column}.ckir small{color:var(--mute)}.ckir .ckst{margin:0;flex:0 0 auto;width:170px}.ckir .ckst input{font-size:18px;padding:6px 2px}.ckir .ckst .btn{min-width:42px;padding:6px}
 .cktabs{margin:8px 0 0}.cktabs button{font-size:12px}.ckshot{position:absolute;top:6px;left:6px}.ckdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
 .cklg span{white-space:nowrap}
+
+.stage.mfull,.ckmap.mfull{position:fixed!important;inset:0;z-index:950;height:auto!important;margin:0!important;border-radius:0!important;background:#fff}.ckmap.mfull{z-index:1360}
+.mfull .mkX{display:block}body:has(.mfull) .dlg{z-index:1400}.mkFold{border-radius:0 0 10px 10px}.ckmap+.mkFold{margin:-8px 0 8px;border-radius:0 0 12px 12px;background:#ffffff1a;color:#e2e8f0}
+.ckmap .zoom{top:8px;bottom:auto}.ckmap .ckshot{left:auto;right:6px;top:6px;bottom:auto}
+body.mf-rep #repFoot,body.mf-plan #vPlan .legend,body.mf-dr #sheet{display:none!important}
+body.mf-ck #ckC>.ckk,body.mf-ck #ckC>.ckr{display:none}body.mf-ck .ckmap{height:74vh}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -1397,6 +1403,18 @@ $('#exp').onclick=()=>{
 };
 
 /* ---------- android back ---------- */
+
+/* every plan gets the progress map's controls: ⛶ full screen and a «hide details / enlarge plan» toggle */
+function mapKit(stage,o){if(!stage||stage.dataset.kit)return;stage.dataset.kit='1';const PZ=()=>o.pz&&o.pz();
+  let zb=stage.querySelector('.zoom');if(!zb){zb=document.createElement('div');zb.className='zoom';zb.innerHTML='<button data-k="in">+</button><button data-k="out">−</button><button data-k="fit">⤢</button>';stage.appendChild(zb);
+    zb.querySelectorAll('[data-k]').forEach(b=>b.onclick=e=>{e.stopPropagation();const z=PZ();if(!z)return;b.dataset.k==='fit'?z.refit():z.zoom(b.dataset.k==='in'?1/1.4:1.4)})}
+  const fb=document.createElement('button');fb.className='mkF';fb.textContent='⛶';fb.title='شاشة كاملة';zb.prepend(fb);
+  const xb=document.createElement('button');xb.className='pfx mkX';xb.textContent='✕ خروج من الشاشة الكاملة';stage.appendChild(xb);
+  const refit=()=>{const z=PZ();if(z)z.refit()};
+  const tog=on=>{on=on===undefined?!stage.classList.contains('mfull'):on;stage.classList.toggle('mfull',on);setTimeout(refit,80);setTimeout(refit,400)};stage._mkTog=tog;
+  fb.onclick=e=>{e.stopPropagation();tog()};xb.onclick=e=>{e.stopPropagation();tog(false)};
+  if(o.key){const cls='mf-'+o.key,f=document.createElement('button');f.className='pfold mkFold';const set=on=>{document.body.classList.toggle(cls,on);lsSet('snag5_'+cls,on?'1':null);f.textContent=on?'▲ إظهار التفاصيل':'▼ إخفاء التفاصيل وتكبير المخطط';setTimeout(refit,80)};
+    f.onclick=e=>{e.stopPropagation();set(!document.body.classList.contains(cls))};(o.foldAt||stage).after(f);set(lsGet('snag5_'+cls)==='1')}}
 /* one step back: the thing on top closes first (a list/dialog over a page closes before the page), then the page, then the section */
 const zOf=el=>+getComputedStyle(el).zIndex||0;
 function closeTop(){const ovT=topOverlay(),dl=$('#dlg'),dOn=dl&&dl.classList.contains('on'),cf=$('#cfm'),cOn=cf&&cf.classList.contains('on');
@@ -1404,7 +1422,7 @@ function closeTop(){const ovT=topOverlay(),dl=$('#dlg'),dOn=dl&&dl.classList.con
   if(dOn&&(!ovT||zOf(dl)>=zOf(ovT))){close();return true}
   if(ovT){ovT.remove();return true}
   if(cOn){$('#cfN').click();return true}if(dOn){close();return true}return false}
-function appBack(){if(closeTop())return true;if(progFull){progFullT(false);return true}if(pending){pending=null;showHint();renderList();return true}
+function appBack(){{const mf=[...document.querySelectorAll('.mfull')].pop();if(mf&&mf._mkTog&&!$('#dlg').classList.contains('on')){mf._mkTog(false);return true}}if(closeTop())return true;if(progFull){progFullT(false);return true}if(pending){pending=null;showHint();renderList();return true}
   if($('#vVilla').classList.contains('on')){$('#back').click();return true}if(SECTION==='prog'&&ROLE()==='contractor'){nav('rep');return true}if(SECTION!=='home'&&ROLE()!=='contractor'){nav('home');return true}return false}
 try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A&&NATIVE_APP)A.addListener('backButton',()=>{if(!appBack())A.exitApp()})}catch(e){}
 // in the browser the phone's back gesture walks the same steps instead of leaving the app
@@ -2135,7 +2153,7 @@ async function chkPage(d,mode){d=d||todayS();let F='all',Q='',pz=null,M=mode||'w
       ${M==='idle'?`<h4 class="ckh">${IDLE_T} (${D.idle.length})</h4>${d!==todayS()?'<p class="q">القسم ده بيتحسب ليوم النهارده بس.</p>':`<p class="q">جاهزة للشغل اللي بعده حسب الموقف التنفيذي — دوس على شغل علشان تعرض فلله بس:</p>
         <div class="pchips ckf">${[[-1,'الكل',D.idle.length],...PSTG.map((st,k)=>[k,st.t,D.idle.filter(x=>x.k===k).length]).filter(z=>z[2])].map(([k,l,n])=>`<button class="chip ${SF===k?'on':''}" data-sf="${k}">${k>=0?`<i class="ckdot" style="background:${STC[k]}"></i>`:''}${l} ${n}</button>`).join('')}</div>
         ${PSTG.map((st,k)=>{const L=D.idle.filter(x=>x.k===k&&(SF<0||SF===k));return L.length?`<h4 class="ckh"><i class="ckdot" style="background:${STC[k]}"></i>جاهزة لـ ${esc(st.t)} (${L.length})</h4>${L.map(x=>`<button class="ckrow ckidle" data-i="${esc(x.c)}" style="border-inline-start:6px solid ${STC[k]}"><span class="ckv"><b>${esc(villaNo(x.c))}</b><small>${esc(modelOf(x.c))}</small></span><span class="cki"><small>${esc(x.its.join('، '))}</small><span>${agoT(x)}</span></span></button>`).join('')}`:''}).join('')}`}`:''}`;
-    map();
+    map();mapKit(C2.querySelector('.ckmap'),{pz:()=>pz,key:'ck'});
     C2.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{F=b.dataset.f;draw()});
     C2.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{M=b.dataset.m;draw()});C2.querySelectorAll('[data-sf]').forEach(b=>b.onclick=()=>{SF=+b.dataset.sf;draw()});if($('#ckShot'))$('#ckShot').onclick=()=>chkShot(d,D,SF);
     const q=$('#ckQ');if(q)q.oninput=()=>{Q=q.value.trim();const p0=q.selectionStart;draw();const q2=$('#ckQ');q2.focus();try{q2.setSelectionRange(p0,p0)}catch(e){}};
@@ -3013,6 +3031,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 window.addEventListener('resize',()=>{if(SECTION==='prog'){clearTimeout(pzAspect.t);pzAspect.t=setTimeout(pzAspect,150)}});
 if(lsGet('snag5_pfold')==='1'){$('#vProg').classList.add('fold');$('#pFold').textContent='▲ إظهار الأرقام والتفاصيل'}
 $('#pFold').onclick=()=>progFoldT();$('#pFullX').onclick=()=>progFullT(false);
+mapKit($('#planStage'),{pz:()=>planPZ,key:'plan'});mapKit($('#drStage'),{pz:()=>drPZ,key:'dr'});mapKit($('#repStage'),{pz:()=>repPZ,key:'rep'});
 
 /* ---------- colouring by delay ---------- */
 const LATEC=[['#4ade80','#14532d','في الموعد'],['#facc15','#1f2937','متأخرة 1–3 أيام'],['#dc2626','#ffffff','متأخرة أكثر من 3 أيام'],['#166534','#ffffff','منتهية'],['#e5e7eb','#374151','بدون موعد']];
