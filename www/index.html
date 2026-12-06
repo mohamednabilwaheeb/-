@@ -146,7 +146,7 @@ body.mf-ck #ckC>.ckk,body.mf-ck #ckC>.ckr{display:none}body.mf-ck .ckmap{height:
 .pzarrow b{font-weight:700;margin-inline-start:4px}.pzarrow::after{content:'';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-bottom:0;border-top-color:#a91a2c}
 .pzsel polygon,.pzsel rect,.pzsel path{stroke:#f59e0b!important;stroke-width:1.8!important}
 .pzhand{position:absolute;display:none;pointer-events:none;z-index:3;font-size:30px;transform:translate(-50%,-120%);filter:drop-shadow(0 2px 3px #0006)}
-svg.main,.ckmap svg{cursor:grab}svg.grabbing{cursor:grabbing!important}
+svg.main,.ckmap svg{cursor:grab;-webkit-user-select:none;user-select:none}.stage,.ckmap,.stage *,.ckmap *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}svg.grabbing{cursor:grabbing!important}
 
 .stage,.ckmap{background:#fff url(img/logo_faint.png) center/min(70%,520px) no-repeat}
 body.mapdark .stage,body.mapdark .ckmap,body.mapdark .stage.mfull,body.mapdark .ckmap.mfull{background:#0f1a2b url(img/logo_dark.png) center/min(70%,520px) no-repeat}
@@ -667,7 +667,7 @@ async function pushInit(){const P=PN();if(!P||pushStarted||!USER||!FS)return;pus
   try{await chanInit();let p=await P.checkPermissions();if(p.receive!=='granted')p=await P.requestPermissions();if(p.receive!=='granted'){pushStarted=false;return}
     await P.removeAllListeners().catch(()=>{});
     P.addListener('registration',async t=>{const tok=t&&t.value;if(!tok||!USER)return;PUSH_TOK=tok;await pushSave()});
-    P.addListener('pushNotificationActionPerformed',a=>{const d=(a&&a.notification&&a.notification.data)||{};if(d.kind==='users'&&isAdmin()){usersPanel();return}if(d.code&&D&&D.villas&&D.villas[d.code]){openVilla(d.code);return}if(d.rep)openFromNotif(d)});
+    P.addListener('pushNotificationActionPerformed',a=>{const d=(a&&a.notification&&a.notification.data)||{};if(d.upd){checkUpdate(true);return}if(d.kind==='users'&&isAdmin()){usersPanel();return}if(d.code&&D&&D.villas&&D.villas[d.code]){openVilla(d.code);return}if(d.rep)openFromNotif(d)});
     await P.register()}catch(e){pushStarted=false}}
 if(typeof TEST!=='undefined'&&TEST)window.__push={pushInit:()=>pushInit(),get ok(){return PUSH_OK}};
 async function notifPerm(){const L=LN();if(!L){try{if(!NATIVE_APP&&'Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}return}if(notifReady)return;try{let p=await L.checkPermissions();if(p.display!=='granted')p=await L.requestPermissions();notifReady=p.display==='granted';if(notifReady)chanInit();
@@ -704,14 +704,20 @@ $('#actB').onclick=actPanel;
 const REPO='mohamednabilwaheeb/-';const BUILD=+(window.APP_BUILD||0),NATIVE=+(window.APP_NATIVE||1);
 const UPD=()=>{try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.CapacitorUpdater}catch(e){return null}};
 let NEWREL=null;
-async function checkUpdate(manual){
+// cheap first look at the hosted build number (no GitHub rate limit) — GitHub is asked only when there is something new
+const VURL=(TEST?'https://dhahiat-sumou-mecca-taam--test-zviggqmd.web.app':'https://dhahiat-sumou-mecca-taam.web.app')+'/app-version.js';
+async function hostedBuild(){try{const t=await (await fetch(VURL+'?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APP_BUILD=(\d+)/);return m?+m[1]:0}catch(e){return 0}}
+async function checkUpdate(manual){const hb=await hostedBuild();if(!manual&&hb&&hb<=BUILD)return;
   try{const r=await fetch(`https://api.github.com/repos/${REPO}/releases/${TEST?'tags/test':'latest'}`,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();
     const body=j.body||'';const m=body.match(/\{[^{}]*"build"[^{}]*\}/);const info=m?JSON.parse(m[0]):{build:+(String(j.tag_name).replace(/\D/g,''))||0,native:NATIVE};
     const asset=n=>(j.assets||[]).find(a=>a.name===n);
     if(info.build>BUILD){NEWREL={...info,notes:body.replace(m?m[0]:'','').trim(),zip:asset('bundle.zip'),apk:(j.assets||[]).find(a=>/\.apk$/i.test(a.name)),page:j.html_url};
       NEWREL.items=wnItems(NEWREL.notes);$('#updT').textContent='يتوفر تحديث جديد';$('#updW').style.display='none';$('#upd').classList.add('on')}
     else if(manual)toast('لديك أحدث إصدار ✓')}
-  catch(e){if(manual)toast('تعذّر التحقق من التحديثات. يُرجى التحقق من الاتصال بالإنترنت.')}}
+  catch(e){if(hb>BUILD){const base=`https://github.com/${REPO}/releases/${TEST?'download/test':'latest/download'}/`;
+      NEWREL={build:hb,native:NATIVE,notes:'',items:[],zip:{browser_download_url:base+'bundle.zip'},apk:{browser_download_url:base+(TEST?'Dhahiat-Sumou-TEST.apk':'Dhahiat-Sumou-Mecca-TAAM.apk')},page:`https://github.com/${REPO}/releases`};
+      $('#updT').textContent='يتوفر تحديث جديد';$('#updW').style.display='none';$('#upd').classList.add('on')}
+    else if(manual)toast('تعذّر التحقق من التحديثات. يُرجى التحقق من الاتصال بالإنترنت.')}}
 const NATIVE_APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 const wnItems=n=>String(n||'').split('\n').map(s=>s.trim()).filter(s=>s&&!/^\{.*\}$/.test(s)).map(s=>s.replace(/^[-*•]\s*/,''));
 function wnDialog(title,items,onUpd){dlg(`<h3>${esc(title)}</h3><ul class="wn">${items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
@@ -738,7 +744,7 @@ async function applyUpdate(){const R=NEWREL;if(!R)return;const U=UPD();try{lsSet
     $('#uX3').onclick=close;$('#uRt').onclick=()=>{close();applyUpdate()}}}
 $('#updB').onclick=applyUpdate;$('#updX').onclick=()=>$('#upd').classList.remove('on');
 try{const U=UPD();if(U)U.notifyAppReady()}catch(e){}
-setTimeout(()=>checkUpdate(false),5000);setInterval(()=>checkUpdate(false),30*60*1000);
+setTimeout(()=>checkUpdate(false),5000);setInterval(()=>checkUpdate(false),10*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(false)});
 try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.addListener('resume',()=>checkUpdate(false))}catch(e){}
 
 /* auth screens */
@@ -1108,7 +1114,7 @@ function PanZoom(svg,onTap0,opt){
   svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
     const r=svg.getBoundingClientRect();
     if(ptrs.size===1&&start){const dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.hypot(dx,dy)>10)moved=true;
-      if(moved){st.x=start[2]-dx/r.width*st.w;st.y=start[3]-dy/r.height*st.h;apply();showHand(true,e.clientX,e.clientY)}}
+      if(moved){st.x=start[2]-dx/r.width*st.w;st.y=start[3]-dy/r.height*st.h;apply();showHand(e.pointerType!=='mouse',e.clientX,e.clientY)}}
     else if(ptrs.size===2){multiAt=Date.now();const ps=[...ptrs.values()];const other=ps.find(p=>p!==ptrs.get(e.pointerId))||ps[0];
       const d0=Math.hypot(prev[0]-other[0],prev[1]-other[1]),d1=Math.hypot(e.clientX-other[0],e.clientY-other[1]);
       if(d0>0&&d1>0)zoomAt(d0/d1,(e.clientX+other[0])/2,(e.clientY+other[1])/2)}});
