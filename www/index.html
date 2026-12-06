@@ -728,8 +728,14 @@ async function applyUpdate(){const R=NEWREL;if(!R)return;const U=UPD();try{lsSet
   if(needApk){const url=R.apk?R.apk.browser_download_url:R.page;
     dlg(`<h3>تحديث كامل للتطبيق</h3><p class="q">يتطلب هذا التحديث تنزيل إصدار جديد من التطبيق وتثبيته فوق الإصدار الحالي، ولن تتأثر بياناتك.</p>
       <div class="row"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">⬇ تنزيل التحديث</a><span class="sp"></span><button class="btn g" id="uX2">لاحقاً</button></div>`);$('#uX2').onclick=close;return}
-  try{busy('جارٍ تحميل التحديث…');const b=await U.download({url:R.zip.browser_download_url,version:String(R.build)});busy('جارٍ التحديث…');await U.set(b)}
-  catch(e){busy();toast('تعذّر التحديث: '+(e&&e.message||e),4000)}}
+  try{busy('جارٍ تحميل التحديث…');const b=await U.download({url:R.zip.browser_download_url,version:String(R.build)});
+    // the updater can answer before the files are unpacked — wait until the bundle is really ready, then switch
+    for(let i=0;i<240;i++){let x=null;try{x=((await U.list()).bundles||[]).find(z=>z.id===b.id)}catch(e){}if(x&&x.status==='error')throw new Error('download error');if(x&&x.status!=='downloading')break;await new Promise(r=>setTimeout(r,500))}
+    busy('جارٍ التحديث…');let err=null;for(let i=0;i<10;i++){try{await U.set({id:b.id});return}catch(e){err=e;await new Promise(r=>setTimeout(r,1500))}}throw err}
+  catch(e){busy();const url=R.apk?R.apk.browser_download_url:R.page;
+    dlg(`<h3>التحديث السريع ما نفعش</h3><p class="q">نزّل النسخة الكاملة من التطبيق وثبّتها فوق الحالية — بياناتك مش هتتأثر.</p><p class="q" style="font-size:11px;direction:ltr">${esc(e&&e.message||String(e))}</p>
+      <div class="row"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">⬇ تنزيل التطبيق</a><button class="btn g" id="uRt">↻ حاول تاني</button><span class="sp"></span><button class="btn g" id="uX3">لاحقاً</button></div>`);
+    $('#uX3').onclick=close;$('#uRt').onclick=()=>{close();applyUpdate()}}}
 $('#updB').onclick=applyUpdate;$('#updX').onclick=()=>$('#upd').classList.remove('on');
 try{const U=UPD();if(U)U.notifyAppReady()}catch(e){}
 setTimeout(()=>checkUpdate(false),5000);setInterval(()=>checkUpdate(false),30*60*1000);
