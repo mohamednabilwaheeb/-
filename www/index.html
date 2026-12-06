@@ -1601,6 +1601,7 @@ const repId=(date,cid)=>`${date}_${cid}`;
 /* ---------- navigation between sections ---------- */
 function nav(sec){
   if(ROLE()==='contractor'&&sec!=='prog')sec='rep';
+  if(sec!==SECTION&&sec!=='home')try{usSec(sec)}catch(e){}
   SECTION=sec;['vHome','vPlan','vVilla','vRep','vProg','vBoq','vDwg'].forEach(id=>$('#'+id).classList.remove('on'));
   $('#phase').style.display=sec==='snag'?'':'none';
   const contr=ROLE()==='contractor';$('#helpB').style.display='';
@@ -2188,7 +2189,7 @@ async function chkData(d){const contr=!isTeam();let reps=[],L=[];
   return {reps,rows,L,idle,staff,done}}
 const STC=['#8c5a44','#6d5a9e','#2a8c82','#d08c2e','#3b6ea8','#b5485d'];const CKC={work:'#c9d3df',workI:'#475569',done:'#d7eadb',doneI:'#2f6b3d',wait:'#f4f6f9',waitI:'#a3adba',rep:'#546e7a'};const IDLE_T='🟨 فلل جاهزة دون أعمال قائمة';
 const agoT=x=>x.ago==null?'لا توجد أعمال مسجّلة خلال آخر 45 يوماً':x.ago<=1?'آخر أعمال: أمس':`آخر أعمال: منذ ${x.ago} يوم`;
-async function chkPage(d,mode){d=d||todayS();let F='all',Q='',pz=null,M=mode||'work',SF=-1;if($('#chkOv'))$('#chkOv').remove();
+async function chkPage(d,mode){try{usSec('chk')}catch(e){}d=d||todayS();let F='all',Q='',pz=null,M=mode||'work',SF=-1;if($('#chkOv'))$('#chkOv').remove();
   const ov=document.createElement('div');ov.className='fvw';ov.id='chkOv';
   ov.innerHTML=`<div class="fvb"><b>🔍 التحقق الميداني</b><span class="sp"></span><input type="date" id="ckD" value="${d}" style="width:auto;padding:6px 8px"><button class="btn" id="ckPdf">⬇ PDF</button><button class="btn g" id="ckX">✕</button></div><div class="fvc ckc" id="ckC"><p class="fvm">جارٍ التحميل…</p></div>`;
   document.body.appendChild(ov);$('#ckX').onclick=()=>ov.remove();
@@ -3167,7 +3168,7 @@ async function progShot(){try{busy('جارٍ تجهيز الصورة…');await 
   await downloads.save({filename:fn,data:blob})}catch(e){busy();toast('تعذّر تجهيز الصورة: '+(e.message||e),4000)}}
 
 /* ========== داشبورد الموقف التنفيذي ========== */
-async function progDash(){await loadRoof();if(!ROOF||!Object.keys(PROG).length){toast('جارٍ تحميل الموقف التنفيذي، يُرجى المحاولة بعد لحظات.');return}
+async function progDash(){try{usSec('dash')}catch(e){}await loadRoof();if(!ROOF||!Object.keys(PROG).length){toast('جارٍ تحميل الموقف التنفيذي، يُرجى المحاولة بعد لحظات.');return}
   const ov=document.createElement('div');ov.className='fvw';ov.id='dashOv';
   ov.innerHTML=`<div class="fvb"><b>📊 لوحة مؤشرات الموقف التنفيذي</b><span class="sp"></span><button class="btn" id="dbPdf">⬇ PDF</button><button class="btn g" id="dbX">✕</button></div><div class="fvc dbc" id="dbC"><p class="fvm ckld">⏳ جارٍ الحساب…</p></div>`;
   document.body.appendChild(ov);$('#dbX').onclick=()=>ov.remove();
@@ -3552,11 +3553,21 @@ function boqEdit(k,sec,i){const it=PBOQ.co[k][sec][i];const MO=[['','يدوي (�
 
 /* ---------- anonymous usage counts (no names or accounts are stored) — visible only to the app's developer ---------- */
 const STAT_OWNER='XRju69KAh4Y1Rt40jO246teahqv2';let usageDone=false;
+/* per-user detail (developer only): uses = opens + returns from the background after 3+ min (field n),
+   active minutes (doc d_<uid>_<day>, seconds in 'opens'), sections opened (doc s_<section>_<uid>_<day>) */
+let usOn=0,usHid=0,USAGE_SEC='';
+const usOk=()=>USER&&usageDone===USER.uid&&FS;
+const usSet=(id,o)=>{try{FS.collection(C('ustat')).doc(id).set(o,{merge:true}).catch(()=>{})}catch(e){}};
+function usFlush(){if(!usOk()||!usOn)return;const now=Date.now(),sec=Math.min(900,Math.round((now-usOn)/1000));usOn=now;if(sec>=5)usSet('d_'+USER.uid+'_'+todayS(),{opens:firebase.firestore.FieldValue.increment(sec),t:now})}
+function usSec(sec){USAGE_SEC=sec;if(!usOk()||!sec)return;usSet('s_'+sec+'_'+USER.uid+'_'+todayS(),{opens:firebase.firestore.FieldValue.increment(1),t:Date.now()})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){usFlush();usOn=0;usHid=Date.now()}
+  else{if(usOk()&&usHid&&Date.now()-usHid>=180000)usSet('u_'+USER.uid+'_'+todayS(),{n:firebase.firestore.FieldValue.increment(1),t:Date.now()});usHid=0;usOn=Date.now()}});
+setInterval(()=>{if(document.visibilityState==='visible')usFlush()},120000);
 function usageTick(){if(!USER||usageDone===USER.uid||!(isAdmin()||(PROFILE&&PROFILE.approved&&!PROFILE.disabled)))return;usageDone=USER.uid;const t=todayS(),inc=firebase.firestore.FieldValue.increment(1);
   const role=isAdmin()?'admin':isTeam()?'team':'contractor',plat=NATIVE_APP?'android':'web';
   const bump=(id,key)=>{const first=lsGet(key)!==id;const d={opens:inc,t:Date.now()};if(first){d.n=inc;d[role]=inc;d[plat]=inc;lsSet(key,id)}
     FS.collection(C('ustat')).doc(id).set(d,{merge:true}).catch(()=>{})};
-  {const o={opens:inc,t:Date.now()};o[role]=1;o[plat]=1;FS.collection(C('ustat')).doc('u_'+USER.uid+'_'+t).set(o,{merge:true}).catch(()=>{})}
+  {const o={opens:inc,n:inc,t:Date.now()};o[role]=1;o[plat]=1;FS.collection(C('ustat')).doc('u_'+USER.uid+'_'+t).set(o,{merge:true}).catch(()=>{})}usOn=Date.now();if(USAGE_SEC)usSec(USAGE_SEC);
   bump(t,'snag5_us_d');bump('w_'+weekStart(t),'snag5_us_w');bump('m_'+t.slice(0,7),'snag5_us_m')}
 async function statPanel(tab){tab=tab||'u';dlg('<h3>📈 إحصائيات الاستخدام</h3><p class="q">جارٍ التحميل…</p>');let D={},US={};
   try{(await FS.collection('users').get()).docs.forEach(d=>US[d.id]={id:d.id,...d.data()})}catch(e){}
@@ -3572,20 +3583,25 @@ async function statPanel(tab){tab=tab||'u';dlg('<h3>📈 إحصائيات الا
     ${days.map(d=>`<tr><td>${dayLabel(d)}</td><td><b>${g(d,'n')}</b> <i class="mb" style="display:inline-block;width:60px;vertical-align:middle"><u style="width:${g(d,'n')/mx*100}%;background:#0f8a83"></u></i></td>${['team','contractor','admin','android','web','opens'].map(k=>`<td>${g(d,k)}</td>`).join('')}</tr>`).join('')}</table></div>
     <div class="row"><span class="sp"></span><button class="btn g" id="stX">إغلاق</button></div>`;$('#stX').onclick=close;$('#box').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>statPanel(b.dataset.st))}
 function statUsers(D,US,tabs){const t=todayS(),W=weekStart(t),M0=t.slice(0,7)+'-01',from30=addD(t,-29);const P={};
+  const XS={},XD={};for(const[id,v] of Object.entries(D)){let m=id.match(/^d_(.+)_(\d{4}-\d{2}-\d{2})$/);if(m){if(m[2]>=from30)XD[m[1]]=(XD[m[1]]||0)+(+v.opens||0);continue}
+    m=id.match(/^s_([a-z]+)_(.+)_(\d{4}-\d{2}-\d{2})$/);if(m){if(m[3]>=from30){const x=XS[m[2]]=XS[m[2]]||{};x[m[1]]=(x[m[1]]||0)+(+v.opens||0)}continue}}
   for(const[id,v] of Object.entries(D)){const m=id.match(/^u_(.+)_(\d{4}-\d{2}-\d{2})$/);if(!m)continue;const[,uid,dt]=m;const o=P[uid]=P[uid]||{uid,days:new Set(),today:0,o30:0,last:0,first:dt,plat:new Set(),role:''};
-    if(dt>=from30){o.days.add(dt);o.o30+=+v.opens||0}if(dt===t)o.today+=+v.opens||0;if((+v.t||0)>o.last)o.last=+v.t||0;if(dt<o.first)o.first=dt;
+    if(dt>=from30){o.days.add(dt);o.o30+=+(v.n||v.opens)||0}if(dt===t)o.today+=+(v.n||v.opens)||0;if((+v.t||0)>o.last)o.last=+v.t||0;if(dt<o.first)o.first=dt;
     if(v.android)o.plat.add('أندرويد');if(v.web)o.plat.add('متصفح');o.role=v.admin?'admin':v.team?'team':v.contractor?'contractor':o.role}
   const rl=u=>u&&u.role==='contractor'?'مقاول'+(u.company?' — '+coShort(u.company):''):'فريق تام';
   const rows=Object.values(P).map(o=>{const u=US[o.uid]||{};const ds=[...o.days];return {...o,name:u.name||u.username||'(حساب محذوف)',who:o.role==='admin'?'مدير النظام':rl(u),
     wk:ds.filter(d=>d>=W).length,mo:ds.filter(d=>d>=M0).length,d30:ds.length}}).sort((a,b)=>b.last-a.last);
   const seen=new Set(rows.map(r=>r.uid));const never=Object.values(US).filter(u=>u.approved&&!u.disabled&&!seen.has(u.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
   const ago=ms=>{if(!ms)return '—';const m=Math.round((Date.now()-ms)/60000);if(m<2)return 'الآن';if(m<60)return `من ${m} د`;const h=Math.round(m/60);if(h<24)return `من ${h} س`;const dd=Math.round(h/24);return dd===1?'أمس':`من ${dd} يوم`};
+  const SECN={snag:'Snag List',rep:'تقارير المقاولين',prog:'الموقف التنفيذي',boq:'حصر الكميات',dwg:'المخططات',chk:'التحقق الميداني',dash:'لوحة المؤشرات',villa:'تفاصيل الفيلا',taam:'تقرير تام',fin:'الماليات'};
+  const durT=sec=>{if(!sec)return '—';const m=Math.round(sec/60);if(m<1)return 'أقل من دقيقة';if(m<60)return m+' د';const h=Math.floor(m/60);return h+' س'+(m%60?' و'+(m%60)+' د':'')};
+  const secT=x=>x?Object.entries(x).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,n])=>`${esc(SECN[k]||k)} (${n})`).join('<br>'):'—';
   const tm=ms=>{const d=new Date(ms);return d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})};
   $('#box').innerHTML=`<h3>📈 إحصائيات الاستخدام</h3>${tabs}
     <div class="pkp"><div><small>استخدموه اليوم</small><b>${rows.filter(r=>r.today).length}</b></div><div><small>هذا الأسبوع</small><b>${rows.filter(r=>r.wk).length}</b></div><div><small>هذا الشهر</small><b>${rows.filter(r=>r.mo).length}</b></div><div><small>ما فتحوش خالص</small><b>${never.length}</b></div></div>
-    <p class="q" style="margin-top:8px">التسجيل بالأسماء بدأ من تحديث ${dayLabel('2026-12-04')}؛ وما قبله أعداد فقط في تبويب «الأعداد».</p>
-    <div class="ptwrap"><table class="wtab pcmp ust"><tr><th>الاسم</th><th>آخر فتح</th><th>اليوم</th><th>أيام الأسبوع</th><th>أيام الشهر</th><th>مرات الفتح (30 يوم)</th><th>الجهاز</th></tr>
-    ${rows.map(r=>`<tr><td style="text-align:right"><b>${esc(r.name)}</b><br><small class="q">${esc(r.who)}</small></td><td>${ago(r.last)}${r.last&&Date.now()-r.last<864e5?`<br><small class="q">${tm(r.last)}</small>`:''}</td><td>${r.today||'—'}</td><td>${r.wk}</td><td>${r.mo}</td><td>${r.o30}</td><td><small>${[...r.plat].join(' + ')||'—'}</small></td></tr>`).join('')||'<tr><td colspan="7" class="q">لا توجد تسجيلات بعد — ستظهر فور فتح المستخدمين للبرنامج بعد التحديث.</td></tr>'}</table></div>
+    <p class="q" style="margin-top:8px">التسجيل بالأسماء بدأ من تحديث ${dayLabel('2026-12-04')}، ومدة الاستخدام والأقسام من تحديث ${dayLabel('2026-12-06')}؛ وما قبله أعداد فقط في تبويب «الأعداد». «مرات الاستخدام» = فتح البرنامج + الرجوع إليه بعد 3 دقائق أو أكثر.</p>
+    <div class="ptwrap"><table class="wtab pcmp ust"><tr><th>الاسم</th><th>آخر فتح</th><th>اليوم</th><th>أيام الأسبوع</th><th>أيام الشهر</th><th>مرات الاستخدام (30 يوم)</th><th>مدة الاستخدام (30 يوم)</th><th>أكثر الأقسام (30 يوم)</th><th>الجهاز</th></tr>
+    ${rows.map(r=>`<tr><td style="text-align:right"><b>${esc(r.name)}</b><br><small class="q">${esc(r.who)}</small></td><td>${ago(r.last)}${r.last&&Date.now()-r.last<864e5?`<br><small class="q">${tm(r.last)}</small>`:''}</td><td>${r.today||'—'}</td><td>${r.wk}</td><td>${r.mo}</td><td>${r.o30}</td><td>${durT(XD[r.uid])}</td><td style="text-align:right"><small>${secT(XS[r.uid])}</small></td><td><small>${[...r.plat].join(' + ')||'—'}</small></td></tr>`).join('')||'<tr><td colspan="9" class="q">لا توجد تسجيلات بعد — ستظهر فور فتح المستخدمين للبرنامج بعد التحديث.</td></tr>'}</table></div>
     ${never.length?`<p class="q" style="margin-top:10px"><b>حسابات معتمدة ما فتحتش البرنامج من بعد التحديث (${never.length}):</b><br>${never.map(u=>`${esc(u.name||u.username)} <small>(${esc(rl(u))})</small>`).join(' · ')}</p>`:''}
     <div class="row"><span class="sp"></span><button class="btn g" id="stX">إغلاق</button></div>`;
   $('#stX').onclick=close;$('#box').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>statPanel(b.dataset.st))}
