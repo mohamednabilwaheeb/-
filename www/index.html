@@ -157,6 +157,12 @@ body.mapdark .stage .ptime,body.mapdark .pfx{color:#fff}
 #ptr.on{display:flex}#ptr.go{background:#a91a2c;color:#fff}#ptr.spin{animation:ptrs .7s linear infinite}@keyframes ptrs{to{transform:translate(-50%,40px) rotate(360deg)}}
 body.mapdark .zoom button{background:#334155;color:#fff;border:1px solid #64748b}
 .ckld{font-size:16px!important;padding:40px 0}.ckerr{background:#fff;color:#13294b;border-radius:12px;padding:16px;margin:20px auto;max-width:520px;text-align:center}.ckerr p{color:#b91c1c;direction:ltr;font-size:12px;word-break:break-word}
+.dbc{direction:rtl;background:#f3f5f8!important;color:#13294b}.dbsub{color:#64748b!important;margin:0 0 8px}.dbk{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.dbk>div{background:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.dbk small{color:#64748b;font-size:12px}.dbk b{font-size:26px}.dbk b span{font-size:14px;color:#64748b}.dbk em{font-style:normal;font-size:12px;color:#64748b}.dbk em.ok{color:#2e7d4f}.dbk em.bad{color:#c0392b}
+.dbbar{display:block;flex:1;height:9px;background:#eef1f5;border-radius:5px;overflow:hidden}.dbbar>i{display:block;height:100%;background:#13294b;border-radius:5px}.dbk .dbbar{margin-top:8px;flex:none}
+.dbcard{background:#fff;border-radius:12px;padding:10px 12px;margin-top:8px}.dbcard h4{margin:0 0 8px;font-size:14px}.dbcard h4 small{color:#94a3b8;font-weight:400}.dbcard canvas{width:100%;display:block}
+.dbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 8px}.dbrow{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:4px 0;font:inherit;font-size:13px;color:#13294b;text-align:right}button.dbrow{cursor:pointer}.dbrow>span{width:120px;flex:none}.dbrow>b{width:52px;text-align:left;flex:none}
+.dbmini{margin:-2px 0 6px!important;font-size:11px}.dblg{display:flex;gap:14px;font-size:12px;color:#64748b;margin-bottom:4px}.dblg i{display:inline-block;width:14px;height:3px;background:#a91a2c;vertical-align:middle;margin-inline-end:4px}.dblg i.dash{background:none;border-top:2px dashed #94a3b8;height:0}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -2139,11 +2145,14 @@ const CHKST={ok:['مطابق','#2e7d4f','#dcefe2'],mix:['العدد متوزع �
 const canChk=()=>!!USER&&(isAdmin()||(isTeam()&&((((PCFG.perm||{})[USER.uid])||{}).chk===1)));
 const chkOpenNow=d=>{if(TEST)return true;if(d!==todayS())return false;const n=new Date(),h=n.getHours()+n.getMinutes()/60;return h>=CHK_FROM&&h<CHK_TO};
 const hmT=t=>{const d=new Date(t);return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
+let CKSTEP='';
+async function ckGet(ref,step){CKSTEP=step;const sp=$('#ckStp');if(sp)sp.textContent='('+step+')';
+  try{return await Promise.race([ref.get(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),10000))])}catch(e){console.warn('chk',step,e);CKSTEP=step+':cache';return await ref.get({source:'cache'})}}
 async function chkData(d){const contr=!isTeam();let reps=[],L=[];
-  try{if(contr){const x=await repCol().doc(repId(d,myCo())).get();if(x.exists)reps=[x.data()]}else reps=(await repCol().where('date','==',d).get()).docs.map(z=>z.data())}catch(e){}
+  try{if(contr){const x=await ckGet(repCol().doc(repId(d,myCo())),'rep');if(x.exists)reps=[x.data()]}else reps=(await ckGet(repCol().where('date','==',d),'reps')).docs.map(z=>z.data())}catch(e){}
   reps=reps.filter(r=>r.status==='sent'&&r.villas&&Object.keys(r.villas).length);
   try{const q=contr?FS.collection(C('rph')).where('cid','==',myCo()).where('kind','==','chk').where('date','==',d):FS.collection(C('boq')).where('kind','==','chk').where('date','==',d);
-    L=(await q.get()).docs.map(z=>({id:z.id,...z.data()})).sort((a,b)=>a.t-b.t)}catch(e){}
+    L=(await ckGet(q,'checks')).docs.map(z=>({id:z.id,...z.data()})).sort((a,b)=>a.t-b.t)}catch(e){}
   const rows=[];reps.forEach(r=>Object.entries(r.villas).forEach(([c,e])=>{const ch=L.filter(k=>k.c===c&&k.cid===r.cid);const its={};Object.entries(e.items||{}).forEach(([n,i])=>its[n]=+i.w||0);
     rows.push({c,cid:r.cid,dec:villaTot(e),its,items:Object.keys(its),ch,last:ch[ch.length-1]||null})}));
   rows.sort((a,b)=>String(a.cid).localeCompare(String(b.cid))||(+villaNo(a.c)-+villaNo(b.c)));
@@ -2158,11 +2167,11 @@ async function chkData(d){const contr=!isTeam();let reps=[],L=[];
   return {reps,rows,L,idle,staff,done}}
 const STC=['#8c5a44','#6d5a9e','#2a8c82','#d08c2e','#3b6ea8','#b5485d'];const CKC={work:'#c9d3df',workI:'#475569',done:'#d7eadb',doneI:'#2f6b3d',wait:'#f4f6f9',waitI:'#a3adba',rep:'#546e7a'};const IDLE_T='🟨 فلل جاهزة ومفيهاش شغل';
 const agoT=x=>x.ago==null?'مفيش شغل مسجّل في آخر 45 يوم':x.ago<=1?'آخر شغل: أمس':`آخر شغل: من ${x.ago} يوم`;
-async function chkPage(d,mode){d=d||todayS();let F='all',Q='',pz=null,M=mode||'work',SF=-1;
-  try{await loadRoof()}catch(e){}if(typeof startProg==='function')startProg();
+async function chkPage(d,mode){d=d||todayS();let F='all',Q='',pz=null,M=mode||'work',SF=-1;if($('#chkOv'))$('#chkOv').remove();
   const ov=document.createElement('div');ov.className='fvw';ov.id='chkOv';
   ov.innerHTML=`<div class="fvb"><b>🔍 التحقق الميداني</b><span class="sp"></span><input type="date" id="ckD" value="${d}" style="width:auto;padding:6px 8px"><button class="btn" id="ckPdf">⬇ PDF</button><button class="btn g" id="ckX">✕</button></div><div class="fvc ckc" id="ckC"><p class="fvm">جارٍ التحميل…</p></div>`;
-  document.body.appendChild(ov);$('#ckX').onclick=()=>ov.remove();$('#ckD').onchange=e=>{d=e.target.value||todayS();load()};
+  document.body.appendChild(ov);$('#ckX').onclick=()=>ov.remove();
+  try{await Promise.race([loadRoof(),new Promise(r=>setTimeout(r,12000))])}catch(e){}try{if(typeof startProg==='function')startProg()}catch(e){}$('#ckD').onchange=e=>{d=e.target.value||todayS();load()};
   let D={rows:[],L:[],idle:[],reps:[],staff:[],done:new Set()};$('#ckPdf').onclick=()=>chkPdf(d,D);
   const stOf=r=>r.last?CHKST[r.last.st]||CHKST.ok:null;
   const paint=()=>{const sv=$('#ckSvg');if(!sv)return;const R={},I={};D.rows.forEach(r=>R[r.c]=r);D.idle.forEach(x=>I[x.c]=x);
@@ -2202,11 +2211,11 @@ async function chkPage(d,mode){d=d||todayS();let F='all',Q='',pz=null,M=mode||'w
     C2.querySelectorAll('.ckrow[data-c]').forEach(b=>b.onclick=()=>{const r=D.rows.find(z=>z.c===b.dataset.c&&z.cid===b.dataset.co);if(r)chkVilla(d,r,me,reload)});
     C2.querySelectorAll('.ckidle').forEach(b=>b.onclick=()=>{const x=D.idle.find(z=>z.c===b.dataset.i);if(x)chkIdle(x)})};
   const reload=async()=>{D=await chkData(d);draw()};
-  const fail=e=>{const C2=$('#ckC');if(C2)C2.innerHTML=`<div class="ckerr"><b>تعذّر فتح التحقق الميداني</b><p>${esc((e&&(e.code||e.message))||String(e))}</p><button class="btn" id="ckRe">↻ إعادة المحاولة</button></div>`;if($('#ckRe'))$('#ckRe').onclick=load};
-  const load=async()=>{$('#ckC').innerHTML='<p class="fvm ckld">⏳ جارٍ تحميل التقارير والفحوصات…</p>';
+  const fail=e=>{const C2=$('#ckC');if(C2)C2.innerHTML=`<div class="ckerr"><b>تعذّر فتح التحقق الميداني</b><p>${esc((e&&(e.code||e.message))||String(e))}</p><p class="q" style="font-size:11px;direction:ltr">${esc(CKSTEP)} · ${esc(navigator.userAgent.slice(0,140))}</p><button class="btn" id="ckRe">↻ إعادة المحاولة</button></div>`;if($('#ckRe'))$('#ckRe').onclick=load};
+  const load=async()=>{$('#ckC').innerHTML='<p class="fvm ckld">⏳ جارٍ تحميل التقارير والفحوصات… <small id="ckStp"></small></p>';CKSTEP='start';
     try{for(let i=0;i<20&&!Object.keys(PROG).length;i++)await new Promise(r=>setTimeout(r,150));
       D=await Promise.race([chkData(d),new Promise((_,rj)=>setTimeout(()=>rj(new Error('التحميل أخد وقت طويل — اتأكد من النت وحاول تاني')),25000))]);
-      try{draw()}catch(e){console.error(e);fail(e)}}catch(e){console.error(e);fail(e)}};
+      CKSTEP='draw';try{draw()}catch(e){console.error(e);fail(e)}}catch(e){console.error(e);fail(e)}};
   load()}
 function chkIdle(x){dlg(`<h3>فيلا ${esc(villaNo(x.c))} <small class="q">${esc(modelOf(x.c))}</small></h3><p>مفيهاش شغل في تقارير المقاولين النهارده.</p><div class="ckd"><span>جاهزة لـ</span><b style="font-size:18px;color:${STC[x.k]}">${esc(PSTG[x.k].t)}</b></div><p class="q">البنود الفاضلة: ${esc(x.its.join('، '))}</p><p><b>${agoT(x)}</b>${x.last?` <small class="q">(${dayLabel(x.last)})</small>`:''}</p><div class="row"><span class="sp"></span><button class="btn g" id="ckXX">إغلاق</button></div>`);$('#ckXX').onclick=close}
 function chkVilla(d,r,me,done){let ph=null;const A={};Object.entries(r.its).forEach(([n,w])=>A[n]=w);let closed=false;
@@ -2802,11 +2811,11 @@ function renderProg0(){if(!$('#vProg').classList.contains('on')||!ROOF)return;
     <select class="sel" id="pBy"><option value="all">تلوين: الإنجاز الكلي</option>${durOn()?`<option value="late" ${progBy==='late'?'selected':''}>تلوين: التأخير عن الجدول</option>`:''}${PSTG.map((s,i)=>`<option value="${i}" ${progBy===String(i)?'selected':''}>تلوين: ${s.t}</option>`).join('')}</select>
     <span class="sp"></span>${canProg()?`<button class="btn g sm ${progMulti?'on':''}" id="pMul">${progMulti?'✓ تحديد متعدد':'☐ تحديد متعدد'}</button>`:''}
     ${canProg()&&SUGS.length?`<button class="btn sm" id="pSug" title="اقتراحات من تقارير المقاولين">💡 ${SUGS.length}</button>`:''}<button class="btn g sm ${progDay||progCmp?'on':''}" id="pTm" title="الرجوع لتاريخ سابق والمقارنة">🕓 التاريخ</button><button class="btn g sm" id="pShot" title="صورة المخطط للواتساب">📷 صورة</button>
-    <button class="btn g sm" id="pTab">📊 المصفوفة</button><button class="btn g sm" id="pMore">⋯</button></div>`;
+    <button class="btn sm" id="pDash">📈 الداشبورد</button><button class="btn g sm" id="pTab">📊 المصفوفة</button><button class="btn g sm" id="pMore">⋯</button></div>`;
   if(progBy==='all')$('#pBy').value='all';
   const T=$('#progTools');T.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{progCo=b.dataset.pc;renderProg();setTimeout(progFitView,30)});
   T.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{progRoof=progRoof===b.dataset.pr?'':b.dataset.pr;renderProg()});
-  T.querySelector('[data-pf]').onclick=()=>{progFlag=!progFlag;renderProg()};if(T.querySelector('[data-pl]'))T.querySelector('[data-pl]').onclick=()=>{progLate=!progLate;renderProg()};
+  if(T.querySelector('#pDash'))T.querySelector('#pDash').onclick=progDash;T.querySelector('[data-pf]').onclick=()=>{progFlag=!progFlag;renderProg()};if(T.querySelector('[data-pl]'))T.querySelector('[data-pl]').onclick=()=>{progLate=!progLate;renderProg()};
   $('#pQ').oninput=e=>{progQ=e.target.value.replace(/\D/g,'');colorProg();const hit=Object.keys(ROOF).filter(progVis);if(progQ&&hit.length===1)progFocus(hit[0])};
   $('#pBy').onchange=e=>{progBy=e.target.value;renderProg()};
   if($('#pMul'))$('#pMul').onclick=()=>{progMulti=!progMulti;progSel.clear();renderProg()};$('#pTab').onclick=progTable;$('#pMore').onclick=progMore;$('#pTm').onclick=()=>$('#pTime').style.display==='none'?progTimeOpen():($('#pTime').style.display='none');$('#pShot').onclick=progShot;if($('#pSug'))$('#pSug').onclick=sugPanel;
@@ -3135,6 +3144,66 @@ async function progShot(){try{busy('جارٍ تجهيز الصورة…');await 
   busy();const blob=await new Promise(r=>c.toBlob(r,'image/png'));const fn=`Roof_Progress_${progDay||todayS()}${co?'_'+co:''}.png`;
   if(!NATIVE_APP&&navigator.canShare){try{const f=new File([blob],fn,{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'الموقف التنفيذي'});return}}catch(e){if(e&&e.name==='AbortError')return}}
   await downloads.save({filename:fn,data:blob})}catch(e){busy();toast('تعذّر تجهيز الصورة: '+(e.message||e),4000)}}
+
+/* ========== داشبورد الموقف التنفيذي ========== */
+async function progDash(){await loadRoof();if(!ROOF||!Object.keys(PROG).length){toast('لسه الموقف التنفيذي بيتحمّل — حاول كمان ثانية.');return}
+  const ov=document.createElement('div');ov.className='fvw';ov.id='dashOv';
+  ov.innerHTML=`<div class="fvb"><b>📊 داشبورد الموقف التنفيذي</b><span class="sp"></span><button class="btn" id="dbPdf">⬇ PDF</button><button class="btn g" id="dbX">✕</button></div><div class="fvc dbc" id="dbC"><p class="fvm ckld">⏳ جارٍ الحساب…</p></div>`;
+  document.body.appendChild(ov);$('#dbX').onclick=()=>ov.remove();
+  try{const D=await dashData();dashDraw(D);$('#dbPdf').onclick=()=>dashPdf(D)}catch(e){console.error(e);$('#dbC').innerHTML=`<div class="ckerr"><b>تعذّر تجهيز الداشبورد</b><p>${esc(e.message||String(e))}</p></div>`}}
+async function dashData(){const day=progDay||todayS(),F=null;
+  const now=withDay(()=>{const a=aggr(F),pl=plannedOf(a.cs,refD());return {a,pl,fc:coForecast(F)}});
+  const w7=atDay(addD(day,-7)<BASE_D?BASE_D:addD(day,-7),()=>aggr(F).pct);
+  const start=SCHED?(SCHED.data<BASE_D?SCHED.data:BASE_D):BASE_D,fin=finD();
+  const pts=[];for(let d=start;d<=fin;d=addD(d,7))pts.push(d);if(pts[pts.length-1]!==fin)pts.push(fin);
+  const cs=now.a.cs,plan=pts.map(d=>plannedOf(cs,d)),act=pts.map(d=>d<=day?atDay(d===todayS()?'':d,()=>aggr(F).pct):null);
+  const ai=pts.findIndex(d=>d>day);if(ai>0){pts.splice(ai,0,day);plan.splice(ai,0,plannedOf(cs,day));act.splice(ai,0,now.a.pct)}
+  const cos=coList().map(k=>{const r=withDay(()=>{const a=aggr(c=>ROOF[c].co===k);return {k,pct:a.pct,done:a.done,n:a.n,pl:plannedOf(a.cs,refD()),late:a.late}});return r});
+  let mp=[];try{const from=addD(day,-13),R=(await repsRange(from,day)).filter(r=>r.status==='sent');for(let d=from;d<=day;d=addD(d,1)){const rs=R.filter(r=>r.date===d);
+    mp.push({d,w:rs.reduce((a,r)=>a+Object.values(r.villas||{}).reduce((s,e)=>s+villaTot(e),0)+((r.staff||[]).find(x=>x.r==='عمال')||{n:0}).n*1,0),fri:parseD(d).getDay()===5})}}catch(e){}
+  return {day,a:now.a,pl:now.pl,fc:now.fc,wk:now.a.pct-w7,pts,plan,act,cos,mp}}
+const dbCols=['#8c5a44','#6d5a9e','#2a8c82','#d08c2e','#3b6ea8','#b5485d','#13294b'];
+function dashDraw(D){const a=D.a,dv=a.pct-D.pl,need7=D.fc.need*7,C2=$('#dbC');const mxS=Math.max(1,...a.cnt);
+  C2.innerHTML=`<p class="q dbsub">${D.day===todayS()?'حتى النهارده':'حتى يوم '+dayLabel(D.day)} · ${progMine?esc(PCOS[progMine]||progMine):'البلوك كاملاً — '+a.n+' فيلا'}</p>
+  <div class="dbk"><div><small>الإنجاز الفعلي</small><b>${r1(a.pct)}%</b><em class="${dv>=0?'ok':'bad'}">${dv>=0?'▲ متقدم':'▼ متأخر'} ${r1(Math.abs(dv))}% عن المخطط (${r1(D.pl)}%)</em></div>
+    <div><small>أسطح منتهية</small><b>${a.done} <span>/ ${a.n}</span></b><i class="dbbar"><i style="width:${a.n?Math.round(100*a.done/a.n):0}%"></i></i></div>
+    <div><small>إنتاج آخر 7 أيام</small><b>${D.wk>=0?'+':''}${r1(D.wk)}%</b><em class="${D.wk>=need7?'ok':'bad'}">المطلوب ${r1(need7)}% أسبوعياً</em></div>
+    <div><small>متأخرة · تحتاج متابعة</small><b><span style="color:#d9662b">${a.late}</span> · <span style="color:#c0392b">${a.flags}</span></b><em>${D.fc.eta?'الانتهاء المتوقع '+shortD(D.fc.eta):'الانتهاء المتوقع —'} · المخطط ${shortD(D.fc.fin)}</em></div></div>
+  <div class="dbcard"><h4>منحنى الإنجاز (S-Curve)</h4><div class="dblg"><span><i style="background:#a91a2c"></i>الفعلي</span><span><i class="dash"></i>المخطط</span></div><canvas id="dbS" height="220"></canvas></div>
+  <div class="dbgrid"><div class="dbcard"><h4>أين تقف الفلل الآن <small>— دوس على مرحلة تعرض فللها</small></h4>${[...PSTG.map((s,i)=>[i,s.t,a.cnt[i]]),[PSTG.length,'منتهي',a.cnt[PSTG.length]]].map(([i,t,n])=>`<button class="dbrow" data-stg="${i}"><span>${esc(t)}</span><i class="dbbar"><i style="width:${Math.round(100*n/mxS)}%;background:${dbCols[i]}"></i></i><b>${n}</b></button>`).join('')}</div>
+  <div class="dbcard"><h4>المراحل — نسبة الإنجاز</h4>${PSTG.map((s,i)=>`<div class="dbrow"><span>${esc(s.t)}</span><i class="dbbar"><i style="width:${Math.round(a.st[s.k]||0)}%;background:${dbCols[i]}"></i></i><b>${Math.round(a.st[s.k]||0)}%</b></div>`).join('')}
+    <div class="dbrow"><span>⚡ الكهرباء</span><i class="dbbar"><i style="width:${a.n?Math.round(100*a.elec/a.n):0}%;background:#ca8a04"></i></i><b>${a.elec}/${a.n}</b></div><div class="dbrow"><span>🔧 الميكانيكا</span><i class="dbbar"><i style="width:${a.n?Math.round(100*a.mech/a.n):0}%;background:#64748b"></i></i><b>${a.mech}/${a.n}</b></div></div></div>
+  <div class="dbgrid">${progMine?'':`<div class="dbcard"><h4>المقاولين <small>— دوس على مقاول تعرض فلله</small></h4>${D.cos.map(o=>`<button class="dbrow" data-co="${esc(o.k)}"><span>${esc(PCOS[o.k]||o.k)}</span><i class="dbbar"><i style="width:${Math.round(o.pct)}%;background:${PCOC[o.k]||'#13294b'}"></i></i><b>${r1(o.pct)}%</b></button><p class="q dbmini">منتهية ${o.done}/${o.n} · المخطط ${r1(o.pl)}% · متأخرة ${o.late}</p>`).join('')}</div>`}
+  <div class="dbcard"><h4>العمالة اليومية (آخر 14 يوم)</h4>${D.mp.length?'<canvas id="dbM" height="170"></canvas>':'<p class="q">مفيش تقارير مقاولين في الفترة دي.</p>'}</div></div>`;
+  C2.querySelectorAll('[data-stg]').forEach(b=>b.onclick=()=>{progStg=+b.dataset.stg;$('#dashOv').remove();renderProg()});
+  C2.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{progCo=b.dataset.co;$('#dashOv').remove();renderProg();setTimeout(progFitView,30)});
+  dashS($('#dbS'),D);if($('#dbM'))dashM($('#dbM'),D)}
+function dbCanvas(cv){const w=cv.clientWidth||600,h=+cv.getAttribute('height');const q=Math.min(3,window.devicePixelRatio||1)*1.5;cv.width=w*q;cv.height=h*q;cv.style.height=h+'px';const x=cv.getContext('2d');x.scale(q,q);return [x,w,h]}
+function dashS(cv,D){const [x,w,h]=dbCanvas(cv);const L=44,R=12,T=10,B=28,pw=w-L-R,ph=h-T-B,n=D.pts.length;const X=i=>w-R-(n>1?i*pw/(n-1):0),Y=v=>T+ph*(1-v/100);
+  x.font='12px Cairo,Arial';x.fillStyle='#64748b';x.strokeStyle='#e5e7eb';x.lineWidth=1;x.textAlign='left';x.textBaseline='middle';
+  for(let v=0;v<=100;v+=25){x.beginPath();x.moveTo(L-4,Y(v));x.lineTo(w-R,Y(v));x.stroke();x.fillText(v+'%',2,Y(v))}
+  x.textAlign='center';const step=Math.max(1,Math.ceil(n/7));D.pts.forEach((d,i)=>{if(i%step===0||i===n-1)x.fillText(shortD(d),X(i),h-10)});
+  x.setLineDash([6,5]);x.strokeStyle='#94a3b8';x.lineWidth=2;x.beginPath();D.plan.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();x.setLineDash([]);
+  x.strokeStyle='#a91a2c';x.lineWidth=2.5;x.beginPath();let f=true;D.act.forEach((v,i)=>{if(v==null)return;f?x.moveTo(X(i),Y(v)):x.lineTo(X(i),Y(v));f=false});x.stroke();
+  const li=D.act.reduce((m,v,i)=>v!=null?i:m,-1);if(li>=0){x.fillStyle='#a91a2c';x.beginPath();x.arc(X(li),Y(D.act[li]),4.5,0,7);x.fill();x.font='700 13px Cairo,Arial';x.textAlign='right';x.fillText(r1(D.act[li])+'%',X(li)-8,Y(D.act[li])-12)}
+  const ti=D.pts.indexOf(D.day);if(ti>=0){x.strokeStyle='#cbd5e1';x.setLineDash([2,3]);x.beginPath();x.moveTo(X(ti),T);x.lineTo(X(ti),T+ph);x.stroke();x.setLineDash([])}}
+function dashM(cv,D){const [x,w,h]=dbCanvas(cv);const L=30,R=8,T=16,B=24,pw=w-L-R,ph=h-T-B,n=D.mp.length,mx=Math.max(1,...D.mp.map(m=>m.w));const bw=pw/n;
+  x.font='11px Cairo,Arial';x.textAlign='center';x.textBaseline='middle';
+  D.mp.forEach((m,i)=>{const bx=w-R-(i+1)*bw+bw*0.18,bh=ph*m.w/mx;x.fillStyle=m.fri?'#e5e7eb':'#13294b';x.fillRect(bx,T+ph-bh,bw*0.64,Math.max(bh,m.fri?2:0));
+    x.fillStyle='#334155';if(m.w)x.fillText(m.w,bx+bw*0.32,T+ph-bh-8);x.fillStyle='#94a3b8';if(i%2===n%2||i===n-1)x.fillText(m.d.slice(8)+'/'+m.d.slice(5,7),bx+bw*0.32,h-10)})}
+async function dashPdf(D){busy('جارٍ تجهيز PDF…');try{await document.fonts.load('700 40px Cairo');const lg=await logoImg();const PW=2339,PH=1654,M=70,c=document.createElement('canvas');const q=PQ(PW,PH,2);c.width=Math.round(PW*q);c.height=Math.round(PH*q);const x=c.getContext('2d');x.scale(q,q);
+  x.fillStyle='#fff';x.fillRect(0,0,PW,PH);if(lg){const hh=96;x.drawImage(lg,M,30,hh*lg.width/lg.height,hh)}x.direction='rtl';x.textAlign='right';x.textBaseline='middle';
+  x.fillStyle='#13294b';x.font='700 40px Cairo,Arial';x.fillText('داشبورد الموقف التنفيذي — أعمال الأسطح',PW-M,62);x.font='400 24px Cairo,Arial';x.fillStyle='#4b5563';x.fillText(`Dhahiat Sumou Makkah — Block 5 · ${dayLabel(D.day)}${progMine?' · '+(PCOS[progMine]||''):''}`,PW-M,110);x.fillStyle='#a91a2c';x.fillRect(M,146,PW-2*M,5);
+  const a=D.a,dv=a.pct-D.pl,K=[['الإنجاز الفعلي',r1(a.pct)+'%',`${dv>=0?'متقدم':'متأخر'} ${r1(Math.abs(dv))}% عن المخطط`],['أسطح منتهية',`${a.done} / ${a.n}`,''],['إنتاج آخر 7 أيام',`${D.wk>=0?'+':''}${r1(D.wk)}%`,`المطلوب ${r1(D.fc.need*7)}% أسبوعياً`],['متأخرة · تحتاج متابعة',`${a.late} · ${a.flags}`,D.fc.eta?'الانتهاء المتوقع '+shortD(D.fc.eta):'']];
+  const kw=(PW-2*M-3*20)/4;K.forEach((k,i)=>{const X=PW-M-(i+1)*kw-i*20;x.fillStyle='#f3f5f8';x.fillRect(X,176,kw,140);x.textAlign='center';x.fillStyle='#6b7280';x.font='400 24px Cairo,Arial';x.fillText(k[0],X+kw/2,206);x.fillStyle='#13294b';x.font='700 46px Cairo,Arial';x.fillText(k[1],X+kw/2,256);x.fillStyle='#4b5563';x.font='400 20px Cairo,Arial';x.fillText(k[2],X+kw/2,296)});
+  const sc=$('#dbS'),mc=$('#dbM'),put=(cv,X,Y,W2,t)=>{if(!cv)return;x.textAlign='right';x.fillStyle='#13294b';x.font='700 28px Cairo,Arial';x.fillText(t,X+W2,Y);const H2=W2*cv.height/cv.width;x.drawImage(cv,X,Y+24,W2,H2);return H2};
+  const cw=(PW-2*M-40)/2;put(sc,PW-M-cw,350,cw,'منحنى الإنجاز (S-Curve) — الأحمر الفعلي والمتقطع المخطط');if(mc)put(mc,M,350,cw,'العمالة اليومية (آخر 14 يوم)');
+  let y=950;x.textAlign='right';x.fillStyle='#13294b';x.font='700 28px Cairo,Arial';x.fillText('أين تقف الفلل الآن',PW-M,y);x.fillText('المراحل — نسبة الإنجاز',PW/2-20,y);
+  const mxS=Math.max(1,...a.cnt);[...PSTG.map((s,i)=>[s.t,a.cnt[i],i]),['منتهي',a.cnt[PSTG.length],PSTG.length]].forEach(([t,n,i],j)=>{const yy=y+50+j*58;x.font='400 24px Cairo,Arial';x.fillStyle='#1f2937';x.fillText(t,PW-M,yy);const bx=PW-M-260,bw=PW/2-M-420;x.fillStyle='#eef1f5';x.fillRect(bx-bw,yy-12,bw,24);x.fillStyle=dbCols[i];x.fillRect(bx-bw*n/mxS,yy-12,bw*n/mxS,24);x.fillStyle='#1f2937';x.font='700 24px Cairo,Arial';x.fillText(n,bx-bw-14,yy)});
+  PSTG.forEach((s,i)=>{const yy=y+50+i*58,v=a.st[s.k]||0;x.font='400 24px Cairo,Arial';x.fillStyle='#1f2937';x.fillText(s.t,PW/2-20,yy);const bx=PW/2-280,bw=PW/2-M-420;x.fillStyle='#eef1f5';x.fillRect(bx-bw,yy-12,bw,24);x.fillStyle=dbCols[i];x.fillRect(bx-bw*v/100,yy-12,bw*v/100,24);x.fillStyle='#1f2937';x.font='700 24px Cairo,Arial';x.fillText(Math.round(v)+'%',bx-bw-14,yy)});
+  x.font='400 20px Cairo,Arial';x.fillStyle='#9ca3af';x.fillText('Dhahiat Sumou Makkah TAAM — شركة تام للإنشاء والتعمير',PW-M,PH-30);
+  const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'px',format:[PW,PH],compress:true});pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,PW,PH,undefined,'FAST');busy();
+  await downloads.save({filename:`Progress_Dashboard_${D.day}.pdf`,data:pdf.output('blob')})}catch(e){busy();toast('تعذّر تجهيز الملف: '+(e.message||e),4000)}}
 
 /* ---------- planning: forecast, required next week, production rate, labour ---------- */
 function stDone(c,i){const s=PSTG[i];const g=(s.g||s.it).filter(k=>!naOf(c).includes(k));if(!g.length||sPct(c,s)<99.95)return '';let m='';for(const k of g){const d=(PROG[c]||{})['d_'+k]||'';if(d>m)m=d}return m}
