@@ -16,7 +16,7 @@ module.exports = function startPush(admin, db) {
       const isA = admins.has(u), p = isA ? {} : ((await db.doc('users/' + u).get()).data() || {});
       if (!isA && (!p.approved || p.disabled)) continue;
       const role = isA ? 'admin' : (p.role || 'team');
-      if (want === 'admin' ? isA : role !== 'contractor') ok.add(u);
+      if (want === 'all' || (want === 'admin' ? isA : role !== 'contractor')) ok.add(u);
     }
     return { list: list.filter(t => ok.has(t.uid)), all: docs };
   }
@@ -63,5 +63,17 @@ module.exports = function startPush(admin, db) {
     if (!(await once('user_' + ch.doc.id))) return;
     await send('', 'admin', 'users', '👥 طلب حساب جديد', `${u.name || 'مستخدم'} يطلب الانضمام${u.role === 'contractor' ? ' (مقاول)' : ''} — بانتظار الاعتماد.`, { kind: 'users' });
   })), e => console.log('push users listen', e.message));
+  // a new app update → everyone on that channel, once per build (only builds published in the last 6 hours)
+  const GH = { 'User-Agent': 'taam-push', Accept: 'application/vnd.github+json', ...(process.env.GH_TOKEN ? { Authorization: 'Bearer ' + process.env.GH_TOKEN } : {}) };
+  const updWatch = safe(async () => {
+    for (const [pfx, path] of [['', 'latest'], ['t_', 'tags/test']]) {
+      const r = await fetch('https://api.github.com/repos/mohamednabilwaheeb/-/releases/' + path, { headers: GH }); if (!r.ok) continue;
+      const j = await r.json(), m = String(j.body || '').match(/"build"\s*:\s*(\d+)/), b = m ? +m[1] : +String(j.tag_name || '').replace(/\D/g, '');
+      if (!b || !(j.assets || []).some(a => a.name === 'bundle.zip') || Date.now() - Date.parse(j.published_at || 0) > 6 * 36e5) continue;
+      if (!(await once(pfx + 'upd_' + b))) continue;
+      await send(pfx, 'all', 'upd', '🔄 يتوفر تحديث جديد', 'افتح البرنامج ودوس «تحديث» — ثواني ويخلص.', { upd: b });
+    }
+  });
+  updWatch(); setInterval(updWatch, 3 * 60e3);
   console.log('push notifications on');
 };

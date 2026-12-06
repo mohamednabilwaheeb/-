@@ -25,6 +25,7 @@ jobs:
           FB_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           WATCH_MIN: '335'
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/mw && cp tools/mail.js tools/mailwatch.js tools/push.js tools/logo.png /tmp/mw/ && cd /tmp/mw
           npm init -y >/dev/null && npm i --no-audit --no-fund firebase-admin@12 nodemailer@6 exceljs@4 >/dev/null
