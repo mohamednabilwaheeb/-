@@ -597,8 +597,9 @@ function startReq(){if(unsubR||!FS||!isAdmin())return;let first=true,seen=new Se
     const fresh=pend.filter(r=>!seen.has(r.id));pend.forEach(r=>seen.add(r.id));
     if(first){first=false;if(PU)setTimeout(()=>toast(`👥 يوجد ${PU} طلب انضمام بانتظار الاعتماد — من 👤 ثم «إدارة المستخدمين».`,6000),2500);return}
     for(const r of fresh)push('طلب انضمام جديد — Dhahiat Sumou',`أنشأ ${r.name||r.username} حساباً وهو بانتظار اعتمادك.`)},()=>{});
-  let f2=true;const u2=FS.collection('pwreq').onSnapshot(s=>{PQ=s.docs.length;badge();if(!f2)s.docChanges().filter(c=>c.type==='added').forEach(c=>push('طلب استعادة كلمة المرور',`طلب المستخدم ${c.doc.data().u} إصدار كلمة مرور مؤقتة.`));f2=false},()=>{});
-  let f3=true;const u3=FS.collection('pwreset').onSnapshot(s=>{if(!f3)s.docChanges().filter(c=>c.type==='modified'&&c.doc.data().status==='done').forEach(c=>push('كلمة المرور المؤقتة جاهزة',`كلمة المرور المؤقتة لـ ${c.doc.data().name||''} جاهزة في «إدارة المستخدمين».`));f3=false},()=>{});
+  const pwMine=!(USER&&USER.email===mail(ADMIN)); // password-reset requests reach the developer's account only
+  let f2=true;const u2=!pwMine?()=>{}:FS.collection('pwreq').onSnapshot(s=>{PQ=s.docs.length;badge();if(!f2)s.docChanges().filter(c=>c.type==='added').forEach(c=>push('طلب استعادة كلمة المرور',`طلب المستخدم ${c.doc.data().u} إصدار كلمة مرور مؤقتة.`));f2=false},()=>{});
+  let f3=true;const u3=!pwMine?()=>{}:FS.collection('pwreset').onSnapshot(s=>{if(!f3)s.docChanges().filter(c=>c.type==='modified'&&c.doc.data().status==='done').forEach(c=>push('كلمة المرور المؤقتة جاهزة',`كلمة المرور المؤقتة لـ ${c.doc.data().name||''} جاهزة في «إدارة المستخدمين».`));f3=false},()=>{});
   unsubR=()=>{u1();u2();u3()}}
 function stopSync(){stopRep();stopProg();if(unsubR){unsubR();unsubR=null;$('#reqN').classList.remove('on')}if(unsubA){unsubA();unsubA=null}$('#actB').style.display='none';if(unsubV){unsubV();unsubV=null}for(const k in REC)delete REC[k];for(const k in SYNCED)delete SYNCED[k];refresh()}
 let migrating=false;
@@ -844,7 +845,7 @@ async function doForgot(){const id=$('#fU').value.trim();const E=$('#aE'),O=$('#
     if(target){const fb=()=>AUTH.sendPasswordResetEmail(target).catch(e=>{if(!/user-not-found/.test(e.code||''))throw e});await fb();
       O.innerHTML=`<div class="okbox">✓ تم إرسال رابط إعادة التعيين إلى ${esc(maskMail(target))} ، ويصل عادةً خلال دقيقة من noreply@dhahiat-sumou-mecca-taam.firebaseapp.com. يُرجى مراجعة صندوق الوارد أو البريد غير الهام (Spam).</div><div id="fMw" style="margin-top:8px"></div>`}
     else{await FS.collection('pwreq').add({u:id.toLowerCase().slice(0,40),t:Date.now()});
-      O.innerHTML='<div class="okbox">لا يوجد بريد إلكتروني مسجّل لهذا الحساب، لذلك أُرسل طلبك إلى مدير النظام م. هيثم فوزي لإصدار كلمة مرور مؤقتة، وسيتواصل معك قريباً.</div>'}
+      O.innerHTML='<div class="okbox">لا يوجد بريد إلكتروني مسجّل لهذا الحساب، لذلك أُرسل طلبك إلى مدير النظام لإصدار كلمة مرور مؤقتة، وسيتواصل معك قريباً.</div>'}
     $('#fGo').style.display='none'}
   catch(e){E.textContent=authErr(e);$('#fGo').disabled=false}}
 async function doNewPw(){const p=$('#nP').value,p2=$('#nP2').value,E=$('#aE');if(p.length<6){E.textContent='يجب ألا تقل كلمة المرور عن 6 أحرف.';return}if(p!==p2){E.textContent='كلمتا المرور غير متطابقتين.';return}
