@@ -141,6 +141,12 @@ body:has(#chkOv) .dlg{z-index:1400}body:has(#chkOv) .fvw:not(#chkOv){z-index:150
 .ckmap .zoom{top:8px;bottom:auto}.ckmap .ckshot{left:auto;right:6px;top:6px;bottom:auto}
 body.mf-rep #repFoot,body.mf-plan #vPlan .legend,body.mf-dr #sheet{display:none!important}
 body.mf-ck #ckC>.ckk,body.mf-ck #ckC>.ckr{display:none}body.mf-ck .ckmap{height:74vh}
+
+.pzarrow{position:absolute;display:none;transform:translate(-50%,calc(-100% - 8px));z-index:3;background:#a91a2c;color:#fff;border:0;border-radius:999px;padding:6px 12px;font:600 13px Cairo,Arial;box-shadow:0 4px 12px #0005;white-space:nowrap;cursor:pointer}
+.pzarrow b{font-weight:700;margin-inline-start:4px}.pzarrow::after{content:'';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-bottom:0;border-top-color:#a91a2c}
+.pzsel polygon,.pzsel rect,.pzsel path{stroke:#f59e0b!important;stroke-width:1.8!important}
+.pzhand{position:absolute;display:none;pointer-events:none;z-index:3;font-size:30px;transform:translate(-50%,-120%);filter:drop-shadow(0 2px 3px #0006)}
+svg.main,.ckmap svg{cursor:grab}svg.grabbing{cursor:grabbing!important}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -1053,9 +1059,22 @@ function items(code,p){
 function marksOf(code,p){return rec(code).p[p].marks}
 
 /* ---------- pan / zoom ---------- */
-function PanZoom(svg,onTap){
+function PanZoom(svg,onTap0,opt){
   const st={x:0,y:0,w:100,h:100,box:null};
-  const ptrs=new Map();let start=null,moved=false;
+  const ptrs=new Map();let start=null,moved=false,multiAt=0,downAt=0;
+  /* a tap on a villa only selects it and shows an arrow; the arrow (or a second tap on the same villa) opens it */
+  let sel=null,btn=null,hand=null;const host=svg.parentElement;
+  const place=()=>{if(!sel||!btn)return;let b;try{b=sel.g.getBBox()}catch(e){return}const r=svg.getBoundingClientRect(),pr=host.getBoundingClientRect(),sx=r.width/st.w,sy=r.height/st.h;
+    btn.style.left=((b.x+b.width/2-st.x)*sx+r.left-pr.left)+'px';btn.style.top=((b.y-st.y)*sy+r.top-pr.top)+'px'};
+  const clear=()=>{if(sel)sel.g.classList.remove('pzsel');sel=null;if(btn)btn.style.display='none'};
+  const onTap=(x,y,e,t)=>{const useA=opt&&opt.arrow&&opt.arrow();const g=useA&&t&&t.closest&&t.closest('[data-code]');
+    if(!useA){onTap0(x,y,e,t);return}if(!g){clear();return}
+    if(sel&&sel.g===g){const a=sel.a;clear();onTap0(...a);return}
+    clear();sel={g,a:[x,y,e,t]};g.classList.add('pzsel');
+    if(!btn){btn=document.createElement('button');btn.className='pzarrow';host.appendChild(btn);btn.addEventListener('pointerdown',ev=>ev.stopPropagation());btn.onclick=ev=>{ev.stopPropagation();if(sel){const a=sel.a;clear();onTap0(...a)}}}
+    btn.innerHTML=`فيلا ${esc(villaNo(g.dataset.code))} <b>⬅ التفاصيل</b>`;btn.style.display='block';place()};
+  svg.addEventListener('vb',place);
+  const showHand=(on,x,y)=>{if(on){if(!hand){hand=document.createElement('div');hand.className='pzhand';hand.textContent='✊';host.appendChild(hand)}const pr=host.getBoundingClientRect();hand.style.left=(x-pr.left)+'px';hand.style.top=(y-pr.top)+'px';hand.style.display='block'}else if(hand)hand.style.display='none'};
   function apply(){svg.setAttribute('viewBox',`${st.x} ${st.y} ${st.w} ${st.h}`);svg.dispatchEvent(new Event('vb'))}
   function fit(b){st.box=b;const r=svg.getBoundingClientRect();if(!r.width||!r.height)return;const ar=r.width/Math.max(r.height,1);
     let w=b[2],h=b[3];if(w/h>ar)h=w/ar;else w=h*ar;st.w=w*1.04;st.h=h*1.04;st.x=b[0]-(st.w-b[2])/2;st.y=b[1]-(st.h-b[3])/2;apply()}
@@ -1063,18 +1082,18 @@ function PanZoom(svg,onTap){
   function zoomAt(f,cx,cy){const [px,py]=toSvg(cx,cy);const nw=Math.min(Math.max(st.w*f,(st.box?st.box[2]:st.w)/60),(st.box?st.box[2]:st.w)*4);const k=nw/st.w;
     st.x=px-(px-st.x)*k;st.y=py-(py-st.y)*k;st.w*=k;st.h*=k;apply()}
   svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);svg.classList.add('grabbing');ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-    if(ptrs.size===1){start=[e.clientX,e.clientY,st.x,st.y];moved=false}else{moved=true;start=null}});
+    if(ptrs.size===1){start=[e.clientX,e.clientY,st.x,st.y];moved=false;downAt=Date.now()}else{moved=true;start=null;multiAt=Date.now();showHand(false)}});
   svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
     const r=svg.getBoundingClientRect();
-    if(ptrs.size===1&&start){const dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.hypot(dx,dy)>8)moved=true;
-      if(moved){st.x=start[2]-dx/r.width*st.w;st.y=start[3]-dy/r.height*st.h;apply()}}
-    else if(ptrs.size===2){const ps=[...ptrs.values()];const other=ps.find(p=>p!==ptrs.get(e.pointerId))||ps[0];
+    if(ptrs.size===1&&start){const dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.hypot(dx,dy)>10)moved=true;
+      if(moved){st.x=start[2]-dx/r.width*st.w;st.y=start[3]-dy/r.height*st.h;apply();showHand(true,e.clientX,e.clientY)}}
+    else if(ptrs.size===2){multiAt=Date.now();const ps=[...ptrs.values()];const other=ps.find(p=>p!==ptrs.get(e.pointerId))||ps[0];
       const d0=Math.hypot(prev[0]-other[0],prev[1]-other[1]),d1=Math.hypot(e.clientX-other[0],e.clientY-other[1]);
       if(d0>0&&d1>0)zoomAt(d0/d1,(e.clientX+other[0])/2,(e.clientY+other[1])/2)}});
-  const up=e=>{const was=ptrs.size;ptrs.delete(e.pointerId);if(!ptrs.size)svg.classList.remove('grabbing');if(was===1&&!moved&&start){const t=document.elementFromPoint(e.clientX,e.clientY)||svg;onTap(...toSvg(e.clientX,e.clientY),e,t)}if(ptrs.size===0)start=null};
-  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);if(!ptrs.size)svg.classList.remove('grabbing');start=null});
+  const up=e=>{const was=ptrs.size;ptrs.delete(e.pointerId);if(!ptrs.size){svg.classList.remove('grabbing');showHand(false)}if(was===1&&!moved&&start&&Date.now()-multiAt>450&&Date.now()-downAt<700){const t=document.elementFromPoint(e.clientX,e.clientY)||svg;onTap(...toSvg(e.clientX,e.clientY),e,t)}if(ptrs.size===0)start=null};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);if(!ptrs.size){svg.classList.remove('grabbing');showHand(false)}start=null});
   svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY>0?1.15:1/1.15,e.clientX,e.clientY)},{passive:false});
-  return {fit,zoom:f=>{const r=svg.getBoundingClientRect();zoomAt(f,r.left+r.width/2,r.top+r.height/2)},st,refit:()=>st.box&&fit(st.box)};
+  return {clear,fit,zoom:f=>{const r=svg.getBoundingClientRect();zoomAt(f,r.left+r.width/2,r.top+r.height/2)},st,refit:()=>st.box&&fit(st.box)};
 }
 
 /* ---------- block plan ---------- */
@@ -1096,7 +1115,7 @@ function drawPlan(){
        `<text x="${cx}" y="${cy+fs*0.95}" text-anchor="middle" font-size="${fs*0.72}" fill="#a91a2c" font-family="Cairo,Arial" direction="ltr">${esc(m)}</text></g>`;
   }
   h+='</g>';svg.innerHTML=h;
-  planPZ=PanZoom(svg,(x,y,e,t)=>{const g=t.closest&&t.closest('.vl');if(g)openVilla(g.dataset.code)});
+  planPZ=PanZoom(svg,(x,y,e,t)=>{const g=t.closest&&t.closest('.vl');if(g)openVilla(g.dataset.code)},{arrow:()=>true});
   const xs=P.segs.flatMap(s=>[s[0],s[2]]),ys=P.segs.flatMap(s=>[-s[1],-s[3]]);
   planPZ.fit([Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]);
   colorPlan();
@@ -1604,7 +1623,7 @@ function drawRepPlan(){const svg=$('#repSvg');
       `<text class="rm" x="${cx}" y="${cy+fs*0.5}" text-anchor="middle" font-size="${fs*0.6}" font-weight="600" fill="#a91a2c" font-family="Cairo,Arial" direction="ltr">${esc(modelOf(v.code))}</text>`+
       `<text class="rw" x="${cx}" y="${cy+fs*1.3}" text-anchor="middle" font-size="${fs*0.65}" font-weight="700" fill="#fff" font-family="Cairo,Arial" direction="rtl"></text></g>`}
   svg.innerHTML=h+'</g>';
-  repPZ=PanZoom(svg,(x,y,e,t)=>{const g=t.closest&&t.closest('.rv');if(g)repTap(g.dataset.code)});
+  repPZ=PanZoom(svg,(x,y,e,t)=>{const g=t.closest&&t.closest('.rv');if(g)repTap(g.dataset.code)},{arrow:()=>!canEditRep()});
   const xs=P.segs.flatMap(s=>[s[0],s[2]]),ys=P.segs.flatMap(s=>[-s[1],-s[3]]);
   setTimeout(()=>repPZ.fit([Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]),20)}
 $('#vRep').addEventListener('click',e=>{const b=e.target.closest('[data-rz]');if(!b||!repPZ)return;if(b.dataset.rz==='fit')repPZ.refit();else repPZ.zoom(b.dataset.rz==='in'?1/1.4:1.4)});
@@ -2132,7 +2151,7 @@ async function chkPage(d,mode){d=d||todayS();let F='all',Q='',pz=null,M=mode||'w
   const map=()=>{const sv=$('#ckSvg');let h='<g stroke="#a8b2c2" stroke-width="0.35" fill="none">'+P.segs.map(z=>`<line x1="${z[0]}" y1="${-z[1]}" x2="${z[2]}" y2="${-z[3]}"/>`).join('')+'</g>';
     for(const [n,v] of Object.entries(P.villas)){const xs=v.poly.map(q=>q[0]),ys=v.poly.map(q=>-q[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,fs=Math.min(6,(Math.max(...xs)-Math.min(...xs))/4.2);
       h+=`<g data-code="${esc(v.code)}" class="ckg"><polygon points="${v.poly.map(q=>q[0]+','+(-q[1])).join(' ')}" stroke="#fff" stroke-width="0.5" fill="#eef1f5"/><text class="ckt" x="${cx}" y="${cy-fs*0.2}" text-anchor="middle" font-size="${fs}" font-weight="700" font-family="Cairo,Arial" direction="ltr">${esc(n)}</text><text class="ckw" x="${cx}" y="${cy+fs*0.85}" text-anchor="middle" font-size="${fs*0.62}" font-weight="700" font-family="Cairo,Arial" direction="ltr"></text></g>`}
-    sv.innerHTML=h;pz=PanZoom(sv,(x,y,e,t)=>{const g=t.closest&&t.closest('.ckg');if(!g)return;const c=g.dataset.code,r=D.rows.find(z=>z.c===c),x2=D.idle.find(z=>z.c===c);if(M==='work'){if(r)chkVilla(d,r,canChk()&&chkOpenNow(d),reload)}else if(x2)chkIdle(x2)});
+    sv.innerHTML=h;pz=PanZoom(sv,(x,y,e,t)=>{const g=t.closest&&t.closest('.ckg');if(!g)return;const c=g.dataset.code,r=D.rows.find(z=>z.c===c),x2=D.idle.find(z=>z.c===c);if(M==='work'){if(r)chkVilla(d,r,canChk()&&chkOpenNow(d),reload)}else if(x2)chkIdle(x2)},{arrow:()=>true});
     const xs=P.segs.flatMap(z=>[z[0],z[2]]),ys=P.segs.flatMap(z=>[-z[1],-z[3]]);setTimeout(()=>pz.fit([Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]),20);paint()};
   const draw=()=>{const C2=$('#ckC');if(!C2)return;const rows=D.rows,chk=rows.filter(r=>r.last),ok=chk.filter(r=>r.last.st==='ok'),bad=chk.filter(r=>r.last.st!=='ok');
     const decT=rows.reduce((a,r)=>a+r.dec,0),actT=chk.reduce((a,r)=>a+(+r.last.n||0),0),decC=chk.reduce((a,r)=>a+r.dec,0);
@@ -2729,7 +2748,7 @@ function drawProgPlan(){const svg=$('#progSvg');
       `<image class="dl" x="${(-w/2+pad).toFixed(3)}" y="${(-hh/2+pad).toFixed(3)}" width="${X.L.toFixed(3)}" height="${X.L.toFixed(3)}" preserveAspectRatio="xMidYMid meet"/>`+
       `<g class="df" style="display:none"><circle cx="${(w/2-pad-X.L/2).toFixed(3)}" cy="${(-hh/2+pad+X.L/2).toFixed(3)}" r="${(X.L*0.42).toFixed(3)}" fill="#dc2626"/><text x="${(w/2-pad-X.L/2).toFixed(3)}" y="${(-hh/2+pad+X.L/2).toFixed(3)}" text-anchor="middle" dominant-baseline="central" font-size="${(X.L*0.55).toFixed(3)}" font-weight="700" fill="#fff">!</text></g></g></g></g></g>`}
   svg.innerHTML=h+'</g>';
-  progPZ=PanZoom(svg,(x,y,e,t)=>{const g=t.closest&&t.closest('.pv');if(g)progTap(g.dataset.code)});
+  progPZ=PanZoom(svg,(x,y,e,t)=>{const g=t.closest&&t.closest('.pv');if(g)progTap(g.dataset.code)},{arrow:()=>!(progMulti&&canProg())});
   FULLBOX=fullBox();svg.addEventListener('vb',()=>{if(progPZ)svg.classList.toggle('zm',progPZ.st.w<FULLBOX[2]*0.42)});
   setTimeout(progFitView,20)}
 $('#vProg').addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(!b||!progPZ)return;if(b.dataset.pz==='full'){progFullT();return}if(b.dataset.pz==='fit')progPZ.refit();else progPZ.zoom(b.dataset.pz==='in'?1/1.5:1.5)});
