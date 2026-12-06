@@ -68,7 +68,7 @@ body:has(#sbx) .nav,body:has(#sbx) #progFoot{padding-bottom:40px}
 .tovr-bar{background:#13294b;display:flex;gap:8px;align-items:center;padding:8px 12px}
 .mpa{margin-top:6px;font:600 12px Cairo;padding:5px 9px;border-radius:7px;line-height:1.5}.mpa.ok{background:#e7f4ec;color:#1c6b3a}.mpa.warn{background:#fff3df;color:#8a5a12}.mpa.bad{background:#fdecee;color:#a91a2c}
 .zsch{margin:8px 0;border:1px solid var(--line,#d7deea);border-radius:10px;padding:6px 10px}.zsch summary{cursor:pointer;font:700 13px Cairo;color:var(--ink)}.zsch .ttbl{font-size:12px}.zsch tr.cur td{background:#fff3df;font-weight:700;color:#8a5a12}
-.fvw{position:fixed;inset:0;z-index:1300;background:#1b2230;display:flex;flex-direction:column}
+.fvw{position:fixed;inset:0;z-index:1300;background:#1b2230;display:flex;flex-direction:column}.fvw~.fvw{z-index:1310}.fvw~.fvw~.fvw{z-index:1320}body:has(#dashOv) .dlg{z-index:1400}body:has(#dashOv) .fvw:not(#dashOv){z-index:1500}
 .fvb{display:flex;gap:6px;align-items:center;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#13294b;color:#fff;font:600 13px Cairo}.fvb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}.fvb .btn{padding:6px 10px;min-height:0}
 .fvc{flex:1;overflow:auto;padding:10px;-webkit-overflow-scrolling:touch}
 img.fvp{display:block;width:100%;max-width:none;margin:0 auto 12px;background:#fff;box-shadow:0 4px 20px #0006}
@@ -3200,8 +3200,8 @@ function dashDraw(D){const a=D.a,dv=a.pct-D.pl,need7=D.fc.need*7,C2=$('#dbC');co
   C2.querySelectorAll('[data-stg]').forEach(b=>b.onclick=()=>{progStg=+b.dataset.stg;$('#dashOv').remove();renderProg()});
   C2.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{progCo=b.dataset.co;$('#dashOv').remove();renderProg();setTimeout(progFitView,30)});
   dashS($('#dbS'),D);if($('#dbM'))dashM($('#dbM'),D)}
-function dbCanvas(cv){const w=cv.clientWidth||600,h=+cv.getAttribute('height');const q=Math.min(3,window.devicePixelRatio||1)*1.5;cv.width=w*q;cv.height=h*q;cv.style.height=h+'px';const x=cv.getContext('2d');x.scale(q,q);return [x,w,h]}
-function dashS(cv,D){const [x,w,h]=dbCanvas(cv);const L=44,R=12,T=10,B=28,pw=w-L-R,ph=h-T-B,n=D.pts.length;const X=i=>w-R-(n>1?i*pw/(n-1):0),Y=v=>T+ph*(1-v/100);
+function dbCanvas(cv){const w=cv._w||cv.clientWidth||600,h=+cv.getAttribute('height');const q=cv._q||Math.min(3,window.devicePixelRatio||1)*1.5;cv.width=w*q;cv.height=h*q;cv.style.height=h+'px';const x=cv.getContext('2d');x.scale(q,q);return [x,w,h]}
+function dashS(cv,D){const [x,w,h]=dbCanvas(cv);const L=44,R=24,T=10,B=28,pw=w-L-R,ph=h-T-B,n=D.pts.length;const X=i=>w-R-(n>1?i*pw/(n-1):0),Y=v=>T+ph*(1-v/100);
   x.font='12px Cairo,Arial';x.fillStyle='#64748b';x.strokeStyle='#e5e7eb';x.lineWidth=1;x.textAlign='left';x.textBaseline='middle';
   for(let v=0;v<=100;v+=25){x.beginPath();x.moveTo(L-4,Y(v));x.lineTo(w-R,Y(v));x.stroke();x.fillText(v+'%',2,Y(v))}
   x.textAlign='center';const step=Math.max(1,Math.ceil(n/7));D.pts.forEach((d,i)=>{if(i%step===0||i===n-1)x.fillText(shortD(d),X(i),h-10)});
@@ -3212,17 +3212,25 @@ function dashS(cv,D){const [x,w,h]=dbCanvas(cv);const L=44,R=12,T=10,B=28,pw=w-L
 function dashM(cv,D){const [x,w,h]=dbCanvas(cv);const L=30,R=8,T=16,B=24,pw=w-L-R,ph=h-T-B,n=D.mp.length,mx=Math.max(1,...D.mp.map(m=>m.w));const bw=pw/n;
   x.font='11px Cairo,Arial';x.textAlign='center';x.textBaseline='middle';
   D.mp.forEach((m,i)=>{const bx=w-R-(i+1)*bw+bw*0.18,bh=ph*m.w/mx;x.fillStyle=m.fri?'#e5e7eb':'#13294b';x.fillRect(bx,T+ph-bh,bw*0.64,Math.max(bh,m.fri?2:0));
-    x.fillStyle='#334155';if(m.w)x.fillText(m.w,bx+bw*0.32,T+ph-bh-8);x.fillStyle='#94a3b8';if(i%2===n%2||i===n-1)x.fillText(m.d.slice(8)+'/'+m.d.slice(5,7),bx+bw*0.32,h-10)})}
+    x.fillStyle='#334155';if(m.w)x.fillText(m.w,bx+bw*0.32,T+ph-bh-8);x.fillStyle='#94a3b8';if((n-1-i)%2===0)x.fillText(m.d.slice(8)+'/'+m.d.slice(5,7),bx+bw*0.32,h-10)})}
 async function dashPdf(D){busy('جارٍ تجهيز PDF…');try{await document.fonts.load('700 40px Cairo');const lg=await logoImg();const PW=2339,PH=1654,M=70,c=document.createElement('canvas');const q=PQ(PW,PH,2);c.width=Math.round(PW*q);c.height=Math.round(PH*q);const x=c.getContext('2d');x.scale(q,q);
   x.fillStyle='#fff';x.fillRect(0,0,PW,PH);if(lg){const hh=96;x.drawImage(lg,M,30,hh*lg.width/lg.height,hh)}x.direction='rtl';x.textAlign='right';x.textBaseline='middle';
   x.fillStyle='#13294b';x.font='700 40px Cairo,Arial';x.fillText('لوحة مؤشرات الموقف التنفيذي — أعمال الأسطح',PW-M,62);x.font='400 24px Cairo,Arial';x.fillStyle='#4b5563';x.fillText(`Dhahiat Sumou Makkah — Block 5 · ${dayLabel(D.day)}${progMine?' · '+(PCOS[progMine]||''):''}`,PW-M,110);x.fillStyle='#a91a2c';x.fillRect(M,146,PW-2*M,5);
   const a=D.a,dv=a.pct-D.pl,K=[['الإنجاز الفعلي',r1(a.pct)+'%',`${dv>=0?'متقدم':'متأخر'} ${r1(Math.abs(dv))}% عن المخطط`],['أسطح منتهية',`${a.done} / ${a.n}`,''],['إنتاج آخر 7 أيام',`${D.wk>=0?'+':''}${r1(D.wk)}%`,`المطلوب ${r1(D.fc.need*7)}% أسبوعياً`],['متأخرة · تحتاج متابعة',`${a.late} · ${a.flags}`,D.fc.eta?'الانتهاء المتوقع '+shortD(D.fc.eta):'']];
   const kw=(PW-2*M-3*20)/4;K.forEach((k,i)=>{const X=PW-M-(i+1)*kw-i*20;x.fillStyle='#f3f5f8';x.fillRect(X,176,kw,140);x.textAlign='center';x.fillStyle='#6b7280';x.font='400 24px Cairo,Arial';x.fillText(k[0],X+kw/2,206);x.fillStyle='#13294b';x.font='700 46px Cairo,Arial';x.fillText(k[1],X+kw/2,256);x.fillStyle='#4b5563';x.font='400 20px Cairo,Arial';x.fillText(k[2],X+kw/2,296)});
-  const sc=$('#dbS'),mc=$('#dbM'),put=(cv,X,Y,W2,t)=>{if(!cv)return;x.textAlign='right';x.fillStyle='#13294b';x.font='700 28px Cairo,Arial';x.fillText(t,X+W2,Y);const H2=W2*cv.height/cv.width;x.drawImage(cv,X,Y+24,W2,H2);return H2};
-  const cw=(PW-2*M-40)/2;put(sc,PW-M-cw,350,cw,'منحنى الإنجاز التراكمي (S-Curve) — الأحمر الفعلي والمتقطع المخطط');if(mc)put(mc,M,350,cw,'العمالة اليومية (آخر 14 يوم)');
-  let y=950;x.textAlign='right';x.fillStyle='#13294b';x.font='700 28px Cairo,Arial';x.fillText('أين تقف الفلل الآن',PW-M,y);x.fillText('المراحل — نسبة الإنجاز',PW/2-20,y);
-  const mxS=Math.max(1,...a.cnt);[...PSTG.map((s,i)=>[s.t,a.cnt[i],i]),['منتهي',a.cnt[PSTG.length],PSTG.length]].forEach(([t,n,i],j)=>{const yy=y+50+j*58;x.font='400 24px Cairo,Arial';x.fillStyle='#1f2937';x.fillText(t,PW-M,yy);const bx=PW-M-260,bw=PW/2-M-420;x.fillStyle='#eef1f5';x.fillRect(bx-bw,yy-12,bw,24);x.fillStyle=dbCols[i];x.fillRect(bx-bw*n/mxS,yy-12,bw*n/mxS,24);x.fillStyle='#1f2937';x.font='700 24px Cairo,Arial';x.fillText(n,bx-bw-14,yy)});
-  PSTG.forEach((s,i)=>{const yy=y+50+i*58,v=a.st[s.k]||0;x.font='400 24px Cairo,Arial';x.fillStyle='#1f2937';x.fillText(s.t,PW/2-20,yy);const bx=PW/2-280,bw=PW/2-M-420;x.fillStyle='#eef1f5';x.fillRect(bx-bw,yy-12,bw,24);x.fillStyle=dbCols[i];x.fillRect(bx-bw*v/100,yy-12,bw*v/100,24);x.fillStyle='#1f2937';x.font='700 24px Cairo,Arial';x.fillText(Math.round(v)+'%',bx-bw-14,yy)});
+  // charts are drawn again at a fixed page size (not copied from the phone screen, whose shape differs)
+  const mk=(w,h)=>{const cv=document.createElement('canvas');cv._w=w;cv._q=4;cv.setAttribute('height',h);return cv};
+  const cw=(PW-2*M-60)/2,CH=560,head=(t,X,W2,Y)=>{x.textAlign='right';x.fillStyle='#13294b';x.font='700 28px Cairo,Arial';x.fillText(t,X+W2,Y)};
+  const sc=mk(560,290);dashS(sc,D);head('منحنى الإنجاز التراكمي (S-Curve) — الأحمر: الفعلي · المتقطع: المخطط',PW-M-cw,cw,360);x.drawImage(sc,PW-M-cw,385,cw,CH);
+  head('العمالة اليومية (آخر 14 يوماً)',M,cw,360);if(D.mp.length){const mc=mk(560,290);dashM(mc,D);x.drawImage(mc,M,385,cw,CH)}else{x.textAlign='center';x.fillStyle='#9ca3af';x.font='400 26px Cairo,Arial';x.fillText('لا توجد تقارير مقاولين في هذه الفترة.',M+cw/2,385+CH/2)}
+  // two bar lists side by side: [label | bar | number], right column = where villas stand, left column = stage completion
+  const y=1010,RH=56,LW=330,NW=90,bars=(X0,title,rows,max,fmt)=>{head(title,X0-cw,cw,y);const bw=cw-LW-NW-30;
+    rows.forEach(([t,v,i],j)=>{const yy=y+56+j*RH;x.textAlign='right';x.font='400 25px Cairo,Arial';x.fillStyle='#1f2937';x.fillText(t,X0,yy);
+      const br=X0-LW;x.fillStyle='#eef1f5';x.fillRect(br-bw,yy-13,bw,26);const f=max?Math.min(1,v/max):0;x.fillStyle=dbCols[i];x.fillRect(br-bw*f,yy-13,bw*f,26);
+      x.textAlign='left';x.font='700 25px Cairo,Arial';x.fillStyle='#1f2937';x.fillText(fmt(v),X0-cw,yy)})};
+  bars(PW-M,'أين تقف الفلل الآن (عدد الفلل)',[...PSTG.map((s,i)=>[s.t,a.cnt[i],i]),['منتهي',a.cnt[PSTG.length],PSTG.length]],Math.max(1,...a.cnt),v=>String(v));
+  bars(M+cw,'المراحل — نسبة الإنجاز',PSTG.map((s,i)=>[s.t,a.st[s.k]||0,i]),100,v=>Math.round(v)+'%');
+  x.textAlign='right';
   x.font='400 20px Cairo,Arial';x.fillStyle='#9ca3af';x.fillText('Dhahiat Sumou Makkah TAAM — شركة تام للإنشاء والتعمير',PW-M,PH-30);
   const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'px',format:[PW,PH],compress:true});pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,PW,PH,undefined,'FAST');busy();
   await downloads.save({filename:`Progress_Dashboard_${D.day}.pdf`,data:pdf.output('blob')})}catch(e){busy();toast('تعذّر تجهيز الملف: '+(e.message||e),4000)}}
