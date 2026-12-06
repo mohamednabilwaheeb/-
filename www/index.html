@@ -156,6 +156,7 @@ body.mapdark .stage .ptime,body.mapdark .pfx{color:#fff}
 #ptr{position:fixed;top:0;left:50%;z-index:2000;width:42px;height:42px;border-radius:50%;background:#fff;color:#a91a2c;box-shadow:0 3px 12px #0004;display:none;align-items:center;justify-content:center;font:700 24px Arial;transform:translate(-50%,-50px);pointer-events:none}
 #ptr.on{display:flex}#ptr.go{background:#a91a2c;color:#fff}#ptr.spin{animation:ptrs .7s linear infinite}@keyframes ptrs{to{transform:translate(-50%,40px) rotate(360deg)}}
 body.mapdark .zoom button{background:#334155;color:#fff;border:1px solid #64748b}
+.ckld{font-size:16px!important;padding:40px 0}.ckerr{background:#fff;color:#13294b;border-radius:12px;padding:16px;margin:20px auto;max-width:520px;text-align:center}.ckerr p{color:#b91c1c;direction:ltr;font-size:12px;word-break:break-word}
 </style>
 <style>
 /* VOICE: site tool, clear and calm, works one-handed on a phone
@@ -2147,12 +2148,12 @@ async function chkData(d){const contr=!isTeam();let reps=[],L=[];
     rows.push({c,cid:r.cid,dec:villaTot(e),its,items:Object.keys(its),ch,last:ch[ch.length-1]||null})}));
   rows.sort((a,b)=>String(a.cid).localeCompare(String(b.cid))||(+villaNo(a.c)-+villaNo(b.c)));
   // villas with no work in the reports that, by their progress, are ready for the next work (listed only when their turn has come)
-  const idle=[];if(d===todayS()&&ROOF){const inRep=new Set(rows.map(r=>r.c)),pco=contr?myPco():'';
-    for(const c of Object.keys(ROOF)){if(pco&&ROOF[c].co!==pco)continue;if(inRep.has(c))continue;const k=vStage(c);if(k>=PSTG.length)continue;const w=SCHED?vWin(c,k):null;if(!w||w[0]>d)continue;
-      const its=PSTG[k].it.filter(x=>!naOf(c).includes(x)&&iVal(c,x)<99.95).map(x=>itT(x,c));idle.push({c,k,its})}
+  const idle=[];if(d===todayS()&&ROOF)try{const inRep=new Set(rows.map(r=>r.c)),pco=contr?myPco():'';
+    for(const c of Object.keys(ROOF)){try{if(pco&&ROOF[c].co!==pco)continue;if(inRep.has(c))continue;const k=vStage(c);if(k>=PSTG.length)continue;const w=SCHED?vWin(c,k):null;if(!w||w[0]>d)continue;
+      const its=PSTG[k].it.filter(x=>!naOf(c).includes(x)&&iVal(c,x)<99.95).map(x=>itT(x,c));idle.push({c,k,its})}catch(e){}}
     idle.sort((a,b)=>a.k-b.k||(+villaNo(a.c)-+villaNo(b.c)));
     if(idle.length){try{const R=await loadRange(addD(d,-45),addD(d,-1));const lw={};R.filter(r=>r.status==='sent').forEach(r=>Object.keys(r.villas||{}).forEach(c=>{if(!lw[c]||r.date>lw[c])lw[c]=r.date}));
-      idle.forEach(x=>{x.last=lw[x.c]||'';x.ago=x.last?Math.round((parseD(d)-parseD(x.last))/864e5):null})}catch(e){}}}
+      idle.forEach(x=>{x.last=lw[x.c]||'';x.ago=x.last?Math.round((parseD(d)-parseD(x.last))/864e5):null})}catch(e){}}}catch(e){console.error('idle',e)}
   const staff=reps.map(r=>({cid:r.cid,s:(r.staff||[]).filter(x=>+x.n>0)}));const done=new Set();if(ROOF){const pco=contr?myPco():'';Object.keys(ROOF).forEach(c=>{if((!pco||ROOF[c].co===pco)&&vStage(c)>=PSTG.length)done.add(c)})}
   return {reps,rows,L,idle,staff,done}}
 const STC=['#8c5a44','#6d5a9e','#2a8c82','#d08c2e','#3b6ea8','#b5485d'];const CKC={work:'#c9d3df',workI:'#475569',done:'#d7eadb',doneI:'#2f6b3d',wait:'#f4f6f9',waitI:'#a3adba',rep:'#546e7a'};const IDLE_T='🟨 فلل جاهزة ومفيهاش شغل';
@@ -2201,7 +2202,11 @@ async function chkPage(d,mode){d=d||todayS();let F='all',Q='',pz=null,M=mode||'w
     C2.querySelectorAll('.ckrow[data-c]').forEach(b=>b.onclick=()=>{const r=D.rows.find(z=>z.c===b.dataset.c&&z.cid===b.dataset.co);if(r)chkVilla(d,r,me,reload)});
     C2.querySelectorAll('.ckidle').forEach(b=>b.onclick=()=>{const x=D.idle.find(z=>z.c===b.dataset.i);if(x)chkIdle(x)})};
   const reload=async()=>{D=await chkData(d);draw()};
-  const load=async()=>{$('#ckC').innerHTML='<p class="fvm">جارٍ التحميل…</p>';for(let i=0;i<20&&!Object.keys(PROG).length;i++)await new Promise(r=>setTimeout(r,150));D=await chkData(d);draw()};
+  const fail=e=>{const C2=$('#ckC');if(C2)C2.innerHTML=`<div class="ckerr"><b>تعذّر فتح التحقق الميداني</b><p>${esc((e&&(e.code||e.message))||String(e))}</p><button class="btn" id="ckRe">↻ إعادة المحاولة</button></div>`;if($('#ckRe'))$('#ckRe').onclick=load};
+  const load=async()=>{$('#ckC').innerHTML='<p class="fvm ckld">⏳ جارٍ تحميل التقارير والفحوصات…</p>';
+    try{for(let i=0;i<20&&!Object.keys(PROG).length;i++)await new Promise(r=>setTimeout(r,150));
+      D=await Promise.race([chkData(d),new Promise((_,rj)=>setTimeout(()=>rj(new Error('التحميل أخد وقت طويل — اتأكد من النت وحاول تاني')),25000))]);
+      try{draw()}catch(e){console.error(e);fail(e)}}catch(e){console.error(e);fail(e)}};
   load()}
 function chkIdle(x){dlg(`<h3>فيلا ${esc(villaNo(x.c))} <small class="q">${esc(modelOf(x.c))}</small></h3><p>مفيهاش شغل في تقارير المقاولين النهارده.</p><div class="ckd"><span>جاهزة لـ</span><b style="font-size:18px;color:${STC[x.k]}">${esc(PSTG[x.k].t)}</b></div><p class="q">البنود الفاضلة: ${esc(x.its.join('، '))}</p><p><b>${agoT(x)}</b>${x.last?` <small class="q">(${dayLabel(x.last)})</small>`:''}</p><div class="row"><span class="sp"></span><button class="btn g" id="ckXX">إغلاق</button></div>`);$('#ckXX').onclick=close}
 function chkVilla(d,r,me,done){let ph=null;const A={};Object.entries(r.its).forEach(([n,w])=>A[n]=w);let closed=false;
