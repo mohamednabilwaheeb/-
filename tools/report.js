@@ -8,10 +8,12 @@ const legacy = m => /@dhahiat-sumou\.app$/i.test(m || '');
 // channels that get the reports: '-' = the live app, 't_' = the test copy (REPORT_PFX='-,t_' for both).
 const PFX = (process.env.REPORT_PFX || '-').split(',').map(s => s.trim() === '-' ? '' : s.trim());
 
-const PIT = { remp: 'إزالة اللياسة القديمة', remw: 'إزالة العزل القديم', prep: 'تجهيزات اللياسة', elec: 'أعمال الكهرباء', mech: 'أعمال الميكانيكا', plas: 'اللياسة', slope: 'الميول', foam: 'الرغوية', wp: 'العزل المائي', flood: 'اختبار الغمر', th: 'العزل الحراري', fin: 'التشطيب النهائي' };
-const PITR = Object.fromEntries(Object.entries(PIT).map(([k, v]) => [v, k]));
-const PSTG = [{ k: 's1', t: 'أعمال الإزالة', it: ['remw', 'remp'] }, { k: 's2', t: 'التأسيس', it: ['prep', 'elec', 'mech'], g: ['prep'] }, { k: 's3', t: 'اللياسة', it: ['plas'] },
-  { k: 's4', t: 'الميول والرغوية', it: ['slope', 'foam'] }, { k: 's5', t: 'العزل المائي والحراري', it: ['wp', 'flood', 'th'] }, { k: 's6', t: 'التشطيب النهائي', it: ['fin'] }];
+const PIT = { remp: 'إزالة اللياسة القديمة', remw: 'إزالة طبقات العزل القديمة', prep: 'تحضير السطح للياسة', elec: 'التمديدات الكهربائية', mech: 'التمديدات الميكانيكية', plas: 'اللياسة', slope: 'عمل الميول', foam: 'الخرسانة الرغوية', wp: 'العزل المائي', flood: 'اختبار الغمر بالماء', th: 'العزل الحراري', fin: 'التشطيب النهائي' };
+// old labels still appear in earlier history entries
+const PIT_OLD = { remw: 'إزالة العزل القديم', prep: 'تجهيزات اللياسة', elec: 'أعمال الكهرباء', mech: 'أعمال الميكانيكا', slope: 'الميول', foam: 'الرغوية', flood: 'اختبار الغمر' };
+const PITR = { ...Object.fromEntries(Object.entries(PIT_OLD).map(([k, v]) => [v, k])), ...Object.fromEntries(Object.entries(PIT).map(([k, v]) => [v, k])) };
+const PSTG = [{ k: 's1', t: 'أعمال الإزالة', it: ['remw', 'remp'] }, { k: 's2', t: 'التمديدات والتجهيز', it: ['prep', 'elec', 'mech'], g: ['prep'] }, { k: 's3', t: 'اللياسة', it: ['plas'] },
+  { k: 's4', t: 'الخرسانة الرغوية والميول', it: ['slope', 'foam'] }, { k: 's5', t: 'العزل المائي والحراري', it: ['wp', 'flood', 'th'] }, { k: 's6', t: 'التشطيب النهائي', it: ['fin'] }];
 const PKEYS = PSTG.flatMap(s => s.it), DEFW = { s1: 10, s2: 10, s3: 15, s4: 20, s5: 25, s6: 20 };
 const PCO = { PCC: 'شركة تخطيط للمقاولات والتطوير العقاري' }, PCOS = { PCC: 'تخطيط (PCC)' };
 const GRPB = new Set(require('./grpb.json')); const grp = c => GRPB.has(c) ? 'PCCB' : 'PCC';
